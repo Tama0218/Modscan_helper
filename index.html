@@ -115,6 +115,13 @@ details.raw summary { cursor: pointer; color: var(--ink2); font-size: 13px; marg
 details.raw pre { max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 8px; font-size: 12px; }
 .muted { color: var(--muted); }
 .mono { font-family: Consolas, "Courier New", monospace; }
+.chk { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 5px 0; }
+.chk label { color: var(--ink); }
+body.dsc-live .only-script, body:not(.dsc-live) .only-live { display: none !important; }
+.dsc-progress { display: flex; align-items: center; gap: 8px; flex: 1 1 260px; min-width: 220px; }
+.dsc-progress progress { flex: 1; height: 14px; accent-color: var(--accent); }
+#dsc-livelog { max-height: 220px; }
+button.btn:disabled { opacity: .5; cursor: default; }
 /* charts */
 .chart { position: relative; margin: 10px 0 18px; break-inside: avoid; }
 .chart h4 { margin: 0 0 4px; font-size: 13px; }
@@ -183,6 +190,7 @@ details.raw pre { max-height: 260px; overflow: auto; background: var(--surface);
 </header>
 <nav class="tabs no-print" id="tabs">
   <button data-tab="project" class="active" data-i18n="tab_project"></button>
+  <button data-tab="disc" data-i18n="tab_disc"></button>
   <button data-tab="map"><span data-i18n="tab_map"></span><span class="badge" id="badge-map" hidden></span></button>
   <button data-tab="gen" data-i18n="tab_gen"></button>
   <button data-tab="eval" data-i18n="tab_eval"></button>
@@ -227,6 +235,159 @@ details.raw pre { max-height: 260px; overflow: auto; background: var(--surface);
         </select></label>
     </div>
     <p class="hint" data-i18n="set_hint"></p>
+  </section>
+</div>
+
+<!-- DISCOVERY -->
+<div class="tab-panel" id="tab-disc">
+  <section class="card">
+    <h2 data-i18n="dsc_title"></h2>
+    <p class="hint" data-i18n="dsc_hint"></p>
+    <ul class="msg-list"><li class="warn" data-i18n="dsc_warn_master"></li><li class="warn" data-i18n="dsc_warn_read"></li></ul>
+    <div class="row" style="margin-top:10px">
+      <label class="inline"><input type="radio" name="dsc-mode" value="script"><span data-i18n="dsc_mode_script"></span></label>
+      <label class="inline"><input type="radio" name="dsc-mode" value="live"><span data-i18n="dsc_mode_live"></span></label>
+    </div>
+    <p class="hint" id="dsc-mode-note"></p>
+    <div class="only-live">
+      <div class="row">
+        <button class="btn" id="dsc-port" data-run data-i18n="dsc_port"></button><span class="muted" id="dsc-port-info"></span>
+      </div>
+      <div class="row">
+        <label class="field"><span data-i18n="dsc_timeout"></span><input type="number" min="20" max="5000" class="w-s" data-dsc="timeout"></label>
+        <label class="field"><span data-i18n="dsc_delay"></span><input type="number" min="0" max="2000" class="w-s" data-dsc="delay"></label>
+        <div class="dsc-progress"><progress id="dsc-prog" max="1" value="0"></progress><span id="dsc-status" class="muted"></span></div>
+        <button class="btn danger" data-stop disabled data-i18n="dsc_stop"></button>
+      </div>
+      <details class="raw"><summary data-i18n="dsc_livelog"></summary><pre id="dsc-livelog"></pre></details>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="dsc_bus_title"></h2>
+    <p class="hint" data-i18n="dsc_bus_hint"></p>
+    <div class="row">
+      <label class="field"><span data-i18n="dsc_from"></span><input type="number" min="1" max="247" class="w-s" data-dsc="nodeFrom"></label>
+      <label class="field"><span data-i18n="dsc_to"></span><input type="number" min="1" max="247" class="w-s" data-dsc="nodeTo"></label>
+      <div class="field"><span data-i18n="dsc_fcs"></span><div class="chk" data-arr="fcs"></div></div>
+      <label class="field"><span data-i18n="dsc_probe"></span><input type="number" min="1" max="65536" class="w-s" data-dsc="probeAddr"></label>
+      <label class="field only-script"><span data-i18n="dsc_ms_timeout"></span><input type="number" min="50" class="w-s" data-dsc="msTimeout"></label>
+      <label class="field only-script"><span data-i18n="dsc_setting_used"></span><input data-dsc="scriptSetting" style="width:130px"></label>
+    </div>
+    <div class="row only-live">
+      <div class="field"><span>Baud rate</span><div class="chk" data-arr="bauds"></div></div>
+      <div class="field"><span data-i18n="dsc_formats"></span><div class="chk" data-arr="formats"></div></div>
+    </div>
+    <div class="row only-live">
+      <label class="inline"><input type="checkbox" data-dsc="stopFirst"><span data-i18n="dsc_stopfirst"></span></label>
+      <label class="inline"><input type="checkbox" data-dsc="ident"><span data-i18n="dsc_ident_auto"></span></label>
+    </div>
+    <p class="hint" id="dsc-estimate"></p>
+    <div class="row only-script">
+      <button class="btn primary" id="dsc-bus-script" data-i18n="dsc_dl_script"></button>
+      <label class="btn"><span data-i18n="dsc_load_log"></span><input type="file" id="dsc-bus-log" accept=".txt,.log,.csv"></label>
+      <span class="muted" id="dsc-bus-logname"></span>
+    </div>
+    <p class="hint only-script" id="dsc-combos"></p>
+    <div class="row only-live">
+      <button class="btn primary" id="dsc-bus-run" data-run data-i18n="dsc_run_bus"></button>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Node</th><th data-i18n="dsc_setting"></th><th>FC01</th><th>FC02</th><th>FC03</th><th>FC04</th><th class="num" data-i18n="dsc_rt"></th><th data-i18n="dsc_vendor"></th><th data-i18n="dsc_product"></th><th data-i18n="dsc_version"></th><th></th></tr></thead>
+        <tbody id="dsc-dev-body"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn danger" id="dsc-clear-dev" data-i18n="dsc_clear_dev"></button></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="dsc_id_title"></h2>
+    <p class="hint" data-i18n="dsc_id_hint"></p>
+    <div class="row">
+      <label class="field"><span>Node</span><input type="number" min="1" max="247" class="w-s" id="dsc-id-node" value="1"></label>
+      <label class="field"><span data-i18n="dsc_id_fn"></span>
+        <select id="dsc-id-fn">
+          <option value="43-1">FC43/14 – Read Device Identification (basic)</option>
+          <option value="43-2">FC43/14 – Read Device Identification (regular)</option>
+          <option value="17">FC17 – Report Slave ID</option>
+        </select></label>
+      <button class="btn only-live" id="dsc-id-send" data-run data-i18n="dsc_id_send"></button>
+    </div>
+    <table class="data" style="max-width:640px"><tbody>
+      <tr><th data-i18n="dsc_id_nocrc"></th><td class="mono" id="dsc-id-hex1"></td></tr>
+      <tr><th data-i18n="dsc_id_crc"></th><td class="mono" id="dsc-id-hex2"></td></tr>
+    </tbody></table>
+    <label class="field" style="margin-top:10px"><span data-i18n="dsc_id_resp"></span><textarea id="dsc-id-resp" rows="2" spellcheck="false"></textarea></label>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="dsc-id-decode" data-i18n="dsc_id_decode"></button>
+      <button class="btn" id="dsc-id-assign" data-i18n="dsc_id_assign"></button>
+    </div>
+    <div id="dsc-id-out"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="dsc_map_title"></h2>
+    <p class="hint" data-i18n="dsc_map_hint"></p>
+    <div class="row">
+      <label class="field"><span>Node</span><input type="number" min="1" max="247" class="w-s" data-tgt="node"></label>
+      <label class="field only-live"><span data-i18n="dsc_setting"></span><input data-tgt="setting" list="dsc-settings-list" style="width:130px" placeholder="9600 8N1"></label>
+      <datalist id="dsc-settings-list"></datalist>
+      <div class="field"><span data-i18n="dsc_fcs"></span><div class="chk" data-arr="tfcs"></div></div>
+      <label class="field"><span data-i18n="dsc_rfrom"></span><input type="number" min="1" max="65536" class="w-s" data-tgt="from"></label>
+      <label class="field"><span data-i18n="dsc_rto"></span><input type="number" min="1" max="65536" class="w-s" data-tgt="to"></label>
+      <label class="field"><span data-i18n="dsc_block"></span><input type="number" min="1" max="125" class="w-s" data-tgt="block"></label>
+      <label class="field"><span data-i18n="dsc_refine"></span>
+        <select data-tgt="refine">
+          <option value="adjacent" data-i18n="ref_adjacent"></option>
+          <option value="all" data-i18n="ref_all"></option>
+          <option value="none" data-i18n="ref_none"></option>
+        </select></label>
+    </div>
+    <div class="row only-script">
+      <button class="btn primary" id="dsc-map-first" data-i18n="dsc_map_first"></button>
+      <label class="btn"><span data-i18n="dsc_load_log"></span><input type="file" id="dsc-map-log" accept=".txt,.log,.csv"></label>
+      <button class="btn" id="dsc-map-next" data-i18n="dsc_map_next"></button>
+    </div>
+    <div class="row only-live">
+      <button class="btn primary" id="dsc-map-run" data-run data-i18n="dsc_map_run"></button>
+    </div>
+    <ul class="msg-list" id="dsc-map-info"></ul>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>FC</th><th data-i18n="dsc_range"></th><th data-i18n="dsc_range_ms"></th><th class="num" data-i18n="b_len"></th></tr></thead>
+        <tbody id="dsc-valid-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="dsc_guess_title"></h2>
+    <p class="hint" data-i18n="dsc_guess_hint"></p>
+    <div class="row only-live">
+      <label class="field"><span data-i18n="dsc_scount"></span><input type="number" min="1" max="500" class="w-s" data-dsc="sampleCount"></label>
+      <label class="field"><span data-i18n="dsc_sint"></span><input type="number" min="0" max="3600" step="0.5" class="w-s" data-dsc="sampleInterval"></label>
+      <button class="btn primary" id="dsc-sample-run" data-run data-i18n="dsc_sample_run"></button>
+    </div>
+    <div class="only-script">
+      <ol class="hint" id="dsc-cap-plan" style="padding-left:20px"></ol>
+      <div class="row">
+        <label class="btn primary"><span data-i18n="btn_load_cap"></span><input type="file" id="dsc-cap-file" accept=".txt,.log,.csv"></label>
+        <label class="field"><span data-i18n="dsc_cap_chunk"></span><select id="dsc-cap-chunk"></select></label>
+        <span class="muted" id="dsc-cap-name"></span>
+      </div>
+    </div>
+    <ul class="msg-list" id="dsc-sample-info"></ul>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th><input type="checkbox" id="dsc-guess-all"></th><th data-i18n="c_ms"></th><th>FC</th><th data-i18n="c_type"></th><th data-i18n="c_wo"></th><th class="num" data-i18n="c_last"></th><th class="num">Min</th><th class="num">Max</th><th class="num">n</th><th data-i18n="dsc_conf"></th><th data-i18n="dsc_reason"></th></tr></thead>
+        <tbody id="dsc-guess-body"></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary" id="dsc-add-map" data-i18n="dsc_add_map"></button>
+      <button class="btn danger" id="dsc-clear-samples" data-i18n="dsc_clear_samples"></button>
+    </div>
   </section>
 </div>
 
@@ -353,6 +514,7 @@ details.raw pre { max-height: 260px; overflow: auto; background: var(--surface);
     <h2 data-i18n="rep_title"></h2>
     <p class="hint" data-i18n="rep_hint"></p>
     <div class="row">
+      <label class="inline"><input type="checkbox" data-rep="incDisc"><span data-i18n="rep_disc"></span></label>
       <label class="inline"><input type="checkbox" data-rep="incMap"><span data-i18n="rep_map"></span></label>
       <label class="inline"><input type="checkbox" data-rep="incScript"><span data-i18n="rep_script"></span></label>
       <label class="inline"><input type="checkbox" data-rep="incCapture"><span data-i18n="rep_capture"></span></label>
@@ -374,7 +536,7 @@ const I18N = {
   hu: {
     app_sub: 'szkriptgenerátor és kiértékelő',
     btn_new: 'Új projekt', btn_open: 'Projekt megnyitása…', btn_save: 'Projekt mentése',
-    tab_project: '1. Projekt', tab_map: '2. Regisztertérkép', tab_gen: '3. Generálás', tab_eval: '4. Kiértékelés', tab_report: '5. Riport',
+    tab_project: '1. Projekt', tab_disc: '2. Felderítés', tab_map: '3. Regisztertérkép', tab_gen: '4. Generálás', tab_eval: '5. Kiértékelés', tab_report: '6. Riport',
     proj_title: 'Projektadatok', proj_hint: 'Ezek az adatok a riport első oldalára kerülnek. A projekt automatikusan mentődik a böngészőben, de a „Projekt mentése” gombbal fájlba is elmentheted.',
     f_name: 'Projekt neve', f_number: 'Projektszám', f_author: 'Készítette', f_site: 'Helyszín / berendezés', f_datetime: 'Dátum / idő',
     f_autodate: 'Automatikus (riport készítésekor az aktuális idő)', f_notes: 'Megjegyzés',
@@ -396,7 +558,7 @@ const I18N = {
     ctl_auto: 'Auto', ctl_T: 'T – adat ellenőrzés', ctl_pct: '% – tűrés (FC3/4, 16 bit)', ctl_D: 'D – csak darabszám', ctl_R: 'R – nincs válasz',
     ctl_1: '1 – kivétel 01', ctl_2: '2 – kivétel 02', ctl_4: '4 – kivétel 04', ctl_6: '6 – kivétel 06', ctl_C: 'C – hibás CRC',
     act_up: 'Fel', act_down: 'Le', act_dup: 'Másolás', act_del: 'Törlés',
-    gen_script_title: 'ModScan tesztszkript', gen_script_hint: 'A ModScan Setup → Extended Options → Script Files menüjében futtatható CSV. A nevek ékezet nélkül kerülnek bele, mert a régi ModScan nem kezeli az ékezetes karaktereket. Futtatáskor a logot mentsd szöveges fájlba, és a 4. lapon töltsd vissza.',
+    gen_script_title: 'ModScan tesztszkript', gen_script_hint: 'A ModScan Setup → Extended Options → Script Files menüjében futtatható CSV. A nevek ékezet nélkül kerülnek bele, mert a régi ModScan nem kezeli az ékezetes karaktereket. Futtatáskor a logot mentsd szöveges fájlba, és az 5. lapon töltsd vissza.',
     gen_filename: 'Fájlnév', btn_dl_script: 'Szkript letöltése', btn_copy: 'Másolás vágólapra', copied: 'Vágólapra másolva.',
     gen_scan_title: 'Folyamatos lekérdezés (Text Capture) – ModScan dokumentumok', gen_scan_hint: 'Trendeléshez a pontokból a program összefüggő lekérdezési blokkokat képez. Mindegyikhez nyiss egy ModScan dokumentumot ezekkel a beállításokkal, és indítsd el a Text Capture-t.',
     b_type: 'Pont típus', b_addr: 'Kezdőcím (Address)', b_len: 'Hossz (Length)', b_points: 'Tartalmazott pontok',
@@ -406,7 +568,7 @@ const I18N = {
       'Minden fenti blokkhoz: File → New, majd add meg a Device Id, MODBUS Point Type, Address és Length értékeket.',
       'Setup → Display Options: válaszd a <b>Decimal</b> (vagy Hex) megjelenítést, hogy a nyers regiszterek kerüljenek a fájlba. A 32/64 bites értékeket ez a program dekódolja.',
       'Setup → Text Capture: adj meg egy fájlnevet. A gyűjtés a Capture Off paranccsal áll le.',
-      'A kész txt fájlt a 4. Kiértékelés lapon töltsd be.'
+      'A kész txt fájlt az 5. Kiértékelés lapon töltsd be.'
     ],
     log_title: 'Szkript futtatási eredmény (log)', log_hint: 'Töltsd be a ModScan szkriptfuttatás eredményfájlját. A program a tesztnevek alapján keresi a PASS/FAIL jellegű sorokat. Az automatikus eredményt kézzel felülírhatod, és megjegyzést is fűzhetsz hozzá; ezek is bekerülnek a riportba.',
     btn_load_log: 'Log betöltése…', btn_clear_data: 'Adatok törlése', raw_preview: 'Nyers fájl előnézet',
@@ -440,11 +602,52 @@ const I18N = {
     v_pct: 'a % tűrés a ModScanben csak FC3/4 16 bites regiszterre és egész százalékra működik', v_bits32: 'egy adatmező legfeljebb 32 bitet tartalmazhat', v_scale: 'a skála nem lehet 0',
     v_ok: 'Nincs hiba, a szkript generálható.', row: '{0}. sor', ctl_auto_note: 'Auto ellenőrzés: {0}',
     no_points: 'Nincs pont a regisztertérképen.', no_blocks: 'Nincs olvasható pont.',
+    dsc_title: 'Busz felderítés (discovery)', dsc_hint: 'Ismeretlen eszközök keresése a buszon, azonosításuk és a regisztereik feltérképezése. Két módban működik: ModScan szkripttel (soros és TCP buszon is), vagy élőben a böngészőből egy USB–RS485 átalakítón keresztül (Web Serial, csak RTU).',
+    dsc_warn_master: 'Egy buszon csak egy master lehet! Felderítés közben a felügyeleti rendszer (DDC/BMS) ne kérdezze a buszt, különben ütközések és üzemzavar lehet.',
+    dsc_warn_read: 'A felderítés csak olvasó funkciókódokat (01–04, 17, 43) használ. Írás és broadcast (Node 0) soha nem történik.',
+    dsc_mode_script: 'ModScan szkript', dsc_mode_live: 'Élő (Web Serial, RTU)',
+    dsc_script_note: 'A program szkriptet generál, a ModScan lefuttatja, a logot pedig visszatöltöd. A soros beállításokat (baud, paritás) a ModScan Connection menüjében kell váltogatni.',
+    dsc_live_note: 'A böngésző közvetlenül kommunikál a soros porton. A ModScan közben ne használja ugyanazt a COM portot. Modbus TCP-hez a ModScan szkript módot használd.',
+    dsc_noserial: 'Ez a böngésző nem támogatja a Web Serial API-t. Használj Chrome-ot vagy Edge-et asztali gépen, vagy a ModScan szkript módot.',
+    dsc_port: 'Soros port kiválasztása…', dsc_port_ok: 'Port kiválasztva', dsc_timeout: 'Válasz timeout (ms)', dsc_delay: 'Szünet a kérések között (ms)',
+    dsc_stop: 'Leállítás', dsc_stopped: 'leállítva', dsc_livelog: 'Kommunikációs napló', dsc_err: 'Hiba: {0}', dsc_open: 'Port megnyitva: {0}',
+    dsc_bus_title: '1. Eszközkeresés a buszon', dsc_bus_hint: 'A program minden Node címre egy olvasó kérést küld a próba címre. Bármilyen válasz (adat vagy kivétel, pl. „02 – érvénytelen cím”) azt jelenti, hogy ott eszköz van.',
+    dsc_from: 'Node-tól', dsc_to: 'Node-ig', dsc_fcs: 'Próbált funkciókódok', dsc_probe: 'Próba cím (ModScan)', dsc_ms_timeout: 'ModScan timeout (ms) – becsléshez',
+    dsc_setting_used: 'Használt soros beállítás', dsc_formats: 'Adatformátum', dsc_stopfirst: 'Álljon le az első beállításnál, ahol talált eszközt', dsc_ident_auto: 'Eszközazonosítás (FC43, FC17) a talált eszközökön',
+    dsc_est_script: '{0} szkriptsor. Becsült futásidő legrosszabb esetben (ha senki nem válaszol): {1}.', dsc_est_live: '{0} kérés. Becsült idő legrosszabb esetben: {1}.',
+    dsc_dl_script: 'Felderítő szkript letöltése', dsc_load_log: 'Log betöltése…', dsc_run_bus: 'Keresés indítása',
+    dsc_combos: 'Ha a soros beállítás ismeretlen, futtasd le a szkriptet a tipikus kombinációkkal: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Minden futás előtt add meg fent a használt beállítást. A szkript „R” (nem várunk választ) kódot használ, így a logban a FAIL jelenti, hogy egy eszköz válaszolt. TCP gateway esetén a 0B kivétel azt jelenti, hogy nincs ott eszköz.',
+    dsc_bus_found: '{0} eszköz, {1} / {2} sor párosítva',
+    dsc_setting: 'Soros beállítás', dsc_rt: 'Válaszidő', dsc_vendor: 'Gyártó', dsc_product: 'Termék', dsc_version: 'Verzió', dsc_resp: 'válasz',
+    dsc_to_map: 'Feltérképezés →', dsc_ident: 'Azonosítás', dsc_no_dev: 'Még nincs talált eszköz.', dsc_clear_dev: 'Eszközlista törlése', dsc_confirm_clear: 'Törlöd a talált eszközök listáját?',
+    dsc_setting_done: '{0}: {1} eszköz, {2} zajos/hibás válasz', dsc_need_combo: 'Válassz legalább egy baud rate-et és adatformátumot.',
+    dsc_id_title: '2. Eszközazonosítás', dsc_id_hint: 'Sok eszköz meg tudja mondani a gyártóját, típusát és verzióját. ModScan módban másold a kérést a Setup → Extended Options → User Commands ablakba (a CRC-t a ModScan verziótól függően neked kell hozzáadni, vagy ő adja hozzá), majd a kapott választ illeszd be ide.',
+    dsc_id_fn: 'Kérés', dsc_id_nocrc: 'Kérés CRC nélkül', dsc_id_crc: 'Kérés CRC-vel', dsc_id_resp: 'Válasz (hex)', dsc_id_decode: 'Dekódolás', dsc_id_assign: 'Hozzárendelés az eszközhöz',
+    dsc_id_send: 'Küldés élőben', dsc_id_bad: 'A válasz nem értelmezhető.', dsc_id_more: 'További objektumok következnek (következő objektum: 0x{0}).',
+    dsc_map_title: '3. Regiszter-feltérképezés', dsc_map_hint: 'A kiválasztott eszköz címtartományát blokkokban olvassuk. Ha egy blokk hibát ad, a program kisebb blokkokra bontja (100 → 10 → 1), hogy megtalálja az érvényes regiszterek határait.',
+    dsc_rfrom: 'Címtől (ModScan)', dsc_rto: 'Címig', dsc_block: 'Blokkméret', dsc_refine: 'Finomítás',
+    ref_adjacent: 'Csak érvényes blokkok mellett', ref_all: 'Minden hibás blokk (lassú)', ref_none: 'Nincs',
+    dsc_map_first: '1. kör szkript letöltése', dsc_map_next: 'Következő kör szkript', dsc_map_run: 'Feltérképezés indítása',
+    dsc_rinfo: 'Node {0}: {1} érvényes, {2} hibás, {3} függő, {4} felbontott blokk.', dsc_rpending: 'A függő blokkok szkriptjét futtasd le, majd töltsd be a logot.',
+    dsc_rnext: 'Van finomítható blokk: töltsd le a következő kör szkriptjét.', dsc_rdone: 'A feltérképezés kész, nincs több finomítható blokk.',
+    dsc_range: 'Cím (ModScan)', dsc_range_ms: 'Tartomány', dsc_no_ranges: 'Még nincs érvényes tartomány.', dsc_need_node: 'Adj meg egy érvényes Node címet (1–247).',
+    dsc_need_first: 'Előbb töltsd le az 1. kör szkriptjét.', dsc_log_nomatch: 'A logban nem találtam a függő blokkok neveit.', dsc_round: '{0}. kör', dsc_round_done: '{0}. kör kész: {1} / {2} blokk érvényes',
+    dsc_guess_title: '4. Mintavétel és típusbecslés', dsc_guess_hint: 'Az érvényes tartományokból több mintát veszünk, és a program megbecsüli az adattípust: float32 (ABCD/CDAB), 32 bites számláló, előjeles érték, állapotbit, skálázott érték. A becslés javaslat, az eszköz dokumentációjával ellenőrizd!',
+    dsc_scount: 'Minták száma', dsc_sint: 'Mintavételi idő (s)', dsc_sample_run: 'Mintavétel indítása', dsc_sample: 'Minta',
+    dsc_cap_chunk: 'Oszlopok kezdőcíme (ha a fájlban nincs cím)', dsc_cap_step: 'Setup → Display Options: Decimal, majd Setup → Text Capture. Néhány perc után töltsd be a fájlt.',
+    dsc_sinfo: '{0} címhez van minta, címenként legfeljebb {1} minta.', dsc_sfew: 'Kevés a minta: a számlálók és a változó értékek felismeréséhez legalább 3–10 minta kell.',
+    dsc_conf: 'Bizonyosság', dsc_reason: 'Indoklás', dsc_no_samples: 'Még nincs minta.', dsc_add_map: 'Kijelöltek hozzáadása a regisztertérképhez', dsc_clear_samples: 'Minták törlése',
+    dsc_added: '{0} pont hozzáadva a regisztertérképhez (a már létezőket kihagytam).', dsc_need_ranges: 'Előbb futtasd le a regiszter-feltérképezést.',
+    conf_high: 'magas', conf_medium: 'közepes', conf_low: 'alacsony',
+    g_float_round: 'float32 – kerek, értelmes érték (pl. alapjel)', g_float: 'float32 – értelmes lebegőpontos érték', g_counter: 'uint32 – növekvő számláló',
+    g_bool: '0/1 érték – állapot vagy kapcsoló', g_signed: 'előjeles érték (negatív szám)', g_const: 'állandó érték – paraméter vagy konfiguráció?',
+    g_scale: 'lassan változó egész – lehet ×0,1 skálázású (pl. hőmérséklet)', g_int: 'egész érték', g_nodata: 'nincs minta', g_bits: 'bitek (coil / input)',
+    rep_disc: 'Felderítés', rp_disc: 'Busz felderítés', rp_disc_mode: 'Mód', rp_disc_time: 'Utolsó futás', rp_disc_nodes: 'Vizsgált tartomány', rp_disc_ranges: 'Érvényes regisztertartományok (Node {0})',
   },
   en: {
     app_sub: 'script generator & evaluator',
     btn_new: 'New project', btn_open: 'Open project…', btn_save: 'Save project',
-    tab_project: '1. Project', tab_map: '2. Register map', tab_gen: '3. Generate', tab_eval: '4. Evaluate', tab_report: '5. Report',
+    tab_project: '1. Project', tab_disc: '2. Discovery', tab_map: '3. Register map', tab_gen: '4. Generate', tab_eval: '5. Evaluate', tab_report: '6. Report',
     proj_title: 'Project data', proj_hint: 'This data goes on the first page of the report. The project is saved in the browser automatically; use "Save project" to keep a file copy.',
     f_name: 'Project name', f_number: 'Project number', f_author: 'Prepared by', f_site: 'Site / equipment', f_datetime: 'Date / time',
     f_autodate: 'Automatic (current time when the report is generated)', f_notes: 'Notes',
@@ -466,7 +669,7 @@ const I18N = {
     ctl_auto: 'Auto', ctl_T: 'T – verify data', ctl_pct: '% – tolerance (FC3/4, 16 bit)', ctl_D: 'D – quantity only', ctl_R: 'R – no response',
     ctl_1: '1 – exception 01', ctl_2: '2 – exception 02', ctl_4: '4 – exception 04', ctl_6: '6 – exception 06', ctl_C: 'C – bad CRC',
     act_up: 'Up', act_down: 'Down', act_dup: 'Duplicate', act_del: 'Delete',
-    gen_script_title: 'ModScan test script', gen_script_hint: 'A CSV you can run from ModScan Setup → Extended Options → Script Files. Names are written without accents because the old ModScan cannot handle accented characters. Save the run log to a text file and load it on tab 4.',
+    gen_script_title: 'ModScan test script', gen_script_hint: 'A CSV you can run from ModScan Setup → Extended Options → Script Files. Names are written without accents because the old ModScan cannot handle accented characters. Save the run log to a text file and load it on tab 5.',
     gen_filename: 'File name', btn_dl_script: 'Download script', btn_copy: 'Copy to clipboard', copied: 'Copied to clipboard.',
     gen_scan_title: 'Continuous polling (Text Capture) – ModScan documents', gen_scan_hint: 'For trending, the points are merged into contiguous poll blocks. Open one ModScan document per block with these settings and start Text Capture.',
     b_type: 'Point type', b_addr: 'Start address', b_len: 'Length', b_points: 'Contained points',
@@ -476,7 +679,7 @@ const I18N = {
       'For each block above: File → New, then enter Device Id, MODBUS Point Type, Address and Length.',
       'Setup → Display Options: choose <b>Decimal</b> (or Hex) so raw registers are captured. This tool decodes 32/64-bit values.',
       'Setup → Text Capture: enter a file name. Stop collecting with Capture Off.',
-      'Load the resulting txt file on tab 4 (Evaluate).'
+      'Load the resulting txt file on tab 5 (Evaluate).'
     ],
     log_title: 'Script run result (log)', log_hint: 'Load the result file of the ModScan script run. Lines that look like PASS/FAIL are matched to tests by name. You can override the automatic result and add a comment; both go into the report.',
     btn_load_log: 'Load log…', btn_clear_data: 'Clear data', raw_preview: 'Raw file preview',
@@ -510,6 +713,47 @@ const I18N = {
     v_pct: 'ModScan % tolerance only works for FC3/4 16-bit registers with a whole-number percentage', v_bits32: 'one data field can hold at most 32 bits', v_scale: 'scale cannot be 0',
     v_ok: 'No problems, the script can be generated.', row: 'Row {0}', ctl_auto_note: 'Auto check: {0}',
     no_points: 'The register map is empty.', no_blocks: 'No readable points.',
+    dsc_title: 'Bus discovery', dsc_hint: 'Find unknown devices on the bus, identify them and map their registers. Two modes: ModScan scripts (serial and TCP), or live from the browser through a USB–RS485 adapter (Web Serial, RTU only).',
+    dsc_warn_master: 'Only one master per bus! Make sure the supervisory system (DDC/BMS) is not polling during discovery, otherwise collisions and disturbances can occur.',
+    dsc_warn_read: 'Discovery only uses read function codes (01–04, 17, 43). It never writes and never broadcasts (Node 0).',
+    dsc_mode_script: 'ModScan script', dsc_mode_live: 'Live (Web Serial, RTU)',
+    dsc_script_note: 'The tool generates a script, ModScan runs it and you load the log back. Serial settings (baud, parity) are changed in ModScan\'s Connection menu.',
+    dsc_live_note: 'The browser talks to the serial port directly. ModScan must not use the same COM port meanwhile. For Modbus TCP use the ModScan script mode.',
+    dsc_noserial: 'This browser does not support the Web Serial API. Use desktop Chrome or Edge, or the ModScan script mode.',
+    dsc_port: 'Select serial port…', dsc_port_ok: 'Port selected', dsc_timeout: 'Response timeout (ms)', dsc_delay: 'Delay between requests (ms)',
+    dsc_stop: 'Stop', dsc_stopped: 'stopped', dsc_livelog: 'Communication log', dsc_err: 'Error: {0}', dsc_open: 'Port opened: {0}',
+    dsc_bus_title: '1. Device scan', dsc_bus_hint: 'One read request is sent to the probe address of every node. Any answer (data or an exception such as "02 – illegal data address") means a device is present.',
+    dsc_from: 'Node from', dsc_to: 'Node to', dsc_fcs: 'Function codes to probe', dsc_probe: 'Probe address (ModScan)', dsc_ms_timeout: 'ModScan timeout (ms) – for the estimate',
+    dsc_setting_used: 'Serial setting used', dsc_formats: 'Data format', dsc_stopfirst: 'Stop at the first setting where devices are found', dsc_ident_auto: 'Identify found devices (FC43, FC17)',
+    dsc_est_script: '{0} script lines. Worst-case run time (nobody answers): {1}.', dsc_est_live: '{0} requests. Worst-case time: {1}.',
+    dsc_dl_script: 'Download discovery script', dsc_load_log: 'Load log…', dsc_run_bus: 'Start scan',
+    dsc_combos: 'If the serial setting is unknown, run the script with the typical combinations: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Enter the setting used above before loading each log. The script uses the "R" (expect no response) code, so FAIL in the log means a device answered. Behind a TCP gateway, exception 0B means no device.',
+    dsc_bus_found: '{0} devices, {1} / {2} lines matched',
+    dsc_setting: 'Serial setting', dsc_rt: 'Response time', dsc_vendor: 'Vendor', dsc_product: 'Product', dsc_version: 'Version', dsc_resp: 'answered',
+    dsc_to_map: 'Map registers →', dsc_ident: 'Identify', dsc_no_dev: 'No devices found yet.', dsc_clear_dev: 'Clear device list', dsc_confirm_clear: 'Clear the list of found devices?',
+    dsc_setting_done: '{0}: {1} devices, {2} noisy/invalid answers', dsc_need_combo: 'Select at least one baud rate and data format.',
+    dsc_id_title: '2. Device identification', dsc_id_hint: 'Many devices can report their vendor, model and version. In ModScan mode paste the request into Setup → Extended Options → User Commands (depending on the ModScan version you may need to add the CRC yourself), then paste the answer here.',
+    dsc_id_fn: 'Request', dsc_id_nocrc: 'Request without CRC', dsc_id_crc: 'Request with CRC', dsc_id_resp: 'Response (hex)', dsc_id_decode: 'Decode', dsc_id_assign: 'Assign to device',
+    dsc_id_send: 'Send live', dsc_id_bad: 'The response cannot be interpreted.', dsc_id_more: 'More objects follow (next object: 0x{0}).',
+    dsc_map_title: '3. Register mapping', dsc_map_hint: 'The selected device is read in blocks. Failing blocks are split (100 → 10 → 1) to find the exact borders of the valid registers.',
+    dsc_rfrom: 'From address (ModScan)', dsc_rto: 'To address', dsc_block: 'Block size', dsc_refine: 'Refinement',
+    ref_adjacent: 'Only next to valid blocks', ref_all: 'Every failed block (slow)', ref_none: 'None',
+    dsc_map_first: 'Download round 1 script', dsc_map_next: 'Next round script', dsc_map_run: 'Start mapping',
+    dsc_rinfo: 'Node {0}: {1} valid, {2} failed, {3} pending, {4} split blocks.', dsc_rpending: 'Run the script for the pending blocks, then load the log.',
+    dsc_rnext: 'Some blocks can be refined: download the next round script.', dsc_rdone: 'Mapping finished, nothing left to refine.',
+    dsc_range: 'Address (ModScan)', dsc_range_ms: 'Range', dsc_no_ranges: 'No valid ranges yet.', dsc_need_node: 'Enter a valid node address (1–247).',
+    dsc_need_first: 'Download the round 1 script first.', dsc_log_nomatch: 'None of the pending block names were found in the log.', dsc_round: 'Round {0}', dsc_round_done: 'Round {0} done: {1} / {2} blocks valid',
+    dsc_guess_title: '4. Sampling and type guessing', dsc_guess_hint: 'Several samples are read from the valid ranges and the data type is guessed: float32 (ABCD/CDAB), 32-bit counter, signed value, status bit, scaled value. Guesses are suggestions – verify them against the device documentation!',
+    dsc_scount: 'Number of samples', dsc_sint: 'Sample interval (s)', dsc_sample_run: 'Start sampling', dsc_sample: 'Sample',
+    dsc_cap_chunk: 'Start address of columns (if the file has no addresses)', dsc_cap_step: 'Setup → Display Options: Decimal, then Setup → Text Capture. Load the file after a few minutes.',
+    dsc_sinfo: 'Samples for {0} addresses, at most {1} samples per address.', dsc_sfew: 'Few samples: at least 3–10 are needed to recognise counters and changing values.',
+    dsc_conf: 'Confidence', dsc_reason: 'Reason', dsc_no_samples: 'No samples yet.', dsc_add_map: 'Add selected to register map', dsc_clear_samples: 'Clear samples',
+    dsc_added: '{0} points added to the register map (existing ones skipped).', dsc_need_ranges: 'Run the register mapping first.',
+    conf_high: 'high', conf_medium: 'medium', conf_low: 'low',
+    g_float_round: 'float32 – round, meaningful value (e.g. setpoint)', g_float: 'float32 – meaningful floating point value', g_counter: 'uint32 – increasing counter',
+    g_bool: '0/1 value – status or switch', g_signed: 'signed value (negative number)', g_const: 'constant – parameter or configuration?',
+    g_scale: 'slowly changing integer – possibly ×0.1 scaled (e.g. temperature)', g_int: 'integer value', g_nodata: 'no samples', g_bits: 'bits (coil / input)',
+    rep_disc: 'Discovery', rp_disc: 'Bus discovery', rp_disc_mode: 'Mode', rp_disc_time: 'Last run', rp_disc_nodes: 'Scanned range', rp_disc_ranges: 'Valid register ranges (node {0})',
   }
 };
 let LANG = 'hu';
@@ -533,7 +777,8 @@ function defaultState() {
     points: [],
     log: { fileName: '', text: '', overrides: {} },
     capture: { fileName: '', text: '', display: 'auto', mapping: 'auto', block: '0', node: '', selected: {}, demo: false },
-    report: { incMap: true, incScript: true, incCapture: true, incCharts: true },
+    report: { incDisc: true, incMap: true, incScript: true, incCapture: true, incCharts: true },
+    discovery: defaultDiscovery(),
   };
 }
 let state = defaultState();
@@ -549,6 +794,12 @@ function mergeState(obj) {
   const d = defaultState();
   if (!obj || typeof obj !== 'object') return d;
   for (const k of ['project', 'settings', 'log', 'capture', 'report']) d[k] = Object.assign(d[k], obj[k] || {});
+  if (obj.discovery) {
+    const dd = d.discovery;
+    Object.assign(dd, obj.discovery, { target: Object.assign(dd.target, obj.discovery.target || {}) });
+    for (const k of ['fcs', 'bauds', 'formats', 'devices', 'ranges']) if (!Array.isArray(dd[k])) dd[k] = defaultDiscovery()[k];
+    if (!Array.isArray(dd.target.fcs)) dd.target.fcs = [3, 4];
+  }
   d.points = Array.isArray(obj.points) ? obj.points.map(p => Object.assign(newPoint(), p)) : [];
   d.lang = obj.lang === 'en' ? 'en' : 'hu';
   return d;
@@ -970,10 +1221,14 @@ function stepsText() {
 const PASS_RE = /\b(pass(ed)?|ok|success(ful)?|valid|good|megfelelt)\b/i;
 const FAIL_RE = /\b(fail(ed|ure)?|error|err|timeout|time-out|timed out|no response|exception|mismatch|invalid|bad|crc)\b/i;
 function parseLog(text) {
+  return matchLog(text, state.points.map((p, i) => ({ key: p.id, name: scriptName(p, i) })));
+}
+/** Matches log lines to script entries by test name and classifies them as pass / fail / unclear. */
+function matchLog(text, items) {
   const lines = text.split(/\r?\n/);
-  const pts = state.points.map((p, i) => ({ p, name: scriptName(p, i).toLowerCase() })).filter(x => x.name);
+  const pts = items.map(x => ({ key: x.key, name: String(x.name).toLowerCase() })).filter(x => x.name);
   const byLen = [...pts].sort((a, b) => b.name.length - a.name.length);
-  const res = new Map(state.points.map(p => [p.id, { pass: 0, fail: 0, unk: 0, lines: [] }]));
+  const res = new Map(items.map(x => [x.key, { pass: 0, fail: 0, unk: 0, lines: [] }]));
   let matched = 0;
   const classify = s => {
     const f = FAIL_RE.test(s), ok = PASS_RE.test(s);
@@ -993,7 +1248,7 @@ function parseLog(text) {
     }
     if (!hit) continue;
     matched++;
-    const r = res.get(hit.p.id);
+    const r = res.get(hit.key);
     const rest = line.slice(0, pos) + ' ' + line.slice(pos + hit.name.length);
     let cls = classify(rest);
     if (!cls && li + 1 < lines.length) {
@@ -1441,6 +1696,716 @@ function lineChart(g, r, interactive, W) {
   return wrap;
 }
 
+/* ===================== Discovery ===================== */
+const BAUDS = [1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200];
+const FORMATS = { '8N1': { parity: 'none', stopBits: 1 }, '8E1': { parity: 'even', stopBits: 1 }, '8O1': { parity: 'odd', stopBits: 1 }, '8N2': { parity: 'none', stopBits: 2 } };
+const EXC_NAMES = { 1: 'Illegal function', 2: 'Illegal data address', 3: 'Illegal data value', 4: 'Slave device failure', 5: 'Acknowledge', 6: 'Slave device busy', 10: 'Gateway path unavailable', 11: 'Gateway target failed to respond' };
+const FC43_NAMES = ['VendorName', 'ProductCode', 'MajorMinorRevision', 'VendorUrl', 'ProductName', 'ModelName', 'UserApplicationName'];
+const pad = (n, w) => String(n).padStart(w, '0');
+const hex2 = b => b.toString(16).toUpperCase().padStart(2, '0');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rangeArr = (a, b) => { const out = []; for (let i = a; i <= b; i++) out.push(i); return out; };
+
+function defaultDiscovery() {
+  return {
+    mode: 'script', nodeFrom: 1, nodeTo: 247, fcs: [3], probeAddr: 1, timeout: 300, delay: 20, msTimeout: 1000, scriptSetting: '9600 8N1',
+    bauds: [9600, 19200], formats: ['8N1', '8E1'], stopFirst: true, ident: true,
+    devices: [], busLog: { fileName: '', lines: 0, matched: 0 }, lastRun: '',
+    target: { node: '', setting: '', fcs: [3, 4], from: 1, to: 9999, block: 100, refine: 'adjacent' },
+    ranges: [], rangeNode: null, rangeSetting: '',
+    samples: {}, sampleCount: 10, sampleInterval: 2, sampleFile: '', guessSel: {},
+  };
+}
+
+/* ---- Modbus RTU framing ---- */
+function crc16(bytes) {
+  let crc = 0xFFFF;
+  for (const b of bytes) { crc ^= b; for (let i = 0; i < 8; i++) crc = (crc & 1) ? (crc >>> 1) ^ 0xA001 : crc >>> 1; }
+  return crc;
+}
+const withCrc = f => { const c = crc16(f); return [...f, c & 0xFF, c >> 8]; };
+const crcOk = b => b.length >= 4 && crc16(b.slice(0, -2)) === (b[b.length - 2] | (b[b.length - 1] << 8));
+const hexStr = bytes => bytes.map(hex2).join(' ');
+function parseHex(s) {
+  const toks = String(s).replace(/0x/gi, ' ').replace(/[^0-9a-f]/gi, ' ').trim().split(/\s+/).filter(Boolean);
+  const out = [];
+  toks.forEach(tk => { if (tk.length % 2) tk = '0' + tk; for (let i = 0; i < tk.length; i += 2) out.push(parseInt(tk.slice(i, i + 2), 16)); });
+  return out;
+}
+const readFrame = (node, fc, addr0, qty) => [node, fc, (addr0 >> 8) & 0xFF, addr0 & 0xFF, (qty >> 8) & 0xFF, qty & 0xFF];
+const fc43Frame = (node, code, obj) => [node, 0x2B, 0x0E, code, obj];
+const fc17Frame = node => [node, 0x11];
+/** Returns a function telling how many bytes the (partial) response frame will have, 0 if not known yet. */
+function expectLen(fc) {
+  return b => {
+    if (b.length < 2) return 0;
+    if (b[1] & 0x80) return 5;
+    if (b[1] !== fc) return 0;
+    if (fc <= 4 || fc === 0x11) return b.length < 3 ? 0 : 5 + b[2];
+    if (fc === 0x2B) {
+      if (b.length < 8) return 0;
+      let pos = 8;
+      for (let k = 0; k < b[7]; k++) { if (pos + 2 > b.length) return 0; pos += 2 + b[pos + 1]; }
+      return pos + 2;
+    }
+    return 0;
+  };
+}
+function interpret(req, bytes) {
+  if (!bytes || !bytes.length) return { kind: 'timeout' };
+  if (bytes.length < 5 || !crcOk(bytes) || bytes[0] !== req[0]) return { kind: 'noise', bytes };
+  if (bytes[1] === (req[1] | 0x80)) return { kind: 'exception', code: bytes[2] };
+  if (bytes[1] !== req[1]) return { kind: 'noise', bytes };
+  return { kind: 'ok', pdu: bytes.slice(1, -2) };
+}
+function decodeFc43(pdu) {
+  if (!pdu || pdu[0] !== 0x2B || pdu[1] !== 0x0E || pdu.length < 7) return null;
+  const objects = []; let pos = 7;
+  for (let k = 0; k < pdu[6] && pos + 2 <= pdu.length; k++) {
+    const id = pdu[pos], len = pdu[pos + 1];
+    objects.push({ id, name: FC43_NAMES[id] || 'Object 0x' + hex2(id), value: bytesToText(pdu.slice(pos + 2, pos + 2 + len)) });
+    pos += 2 + len;
+  }
+  return { conformity: pdu[3], more: pdu[4], next: pdu[5], objects };
+}
+function decodeFc17(pdu) {
+  if (!pdu || pdu[0] !== 0x11 || pdu.length < 2) return null;
+  const data = pdu.slice(2, 2 + pdu[1]);
+  return { hex: hexStr(data), ascii: data.map(b => (b >= 32 && b < 127 ? String.fromCharCode(b) : '.')).join('') };
+}
+function bytesToText(b) { return b.every(x => x >= 32 && x < 127) ? String.fromCharCode(...b) : hexStr(b); }
+
+/** Minimal Modbus RTU master over a Web Serial port. */
+class RtuClient {
+  constructor(port) { this.port = port; this.buf = []; this.notify = null; }
+  async open(baud, fmt) {
+    const f = FORMATS[fmt] || FORMATS['8N1'];
+    await this.port.open({ baudRate: baud, dataBits: 8, parity: f.parity, stopBits: f.stopBits, bufferSize: 4096 });
+    this.gapMs = Math.max(2, 3.5 * 11 * 1000 / baud);
+    this.reader = this.port.readable.getReader();
+    this.writer = this.port.writable.getWriter();
+    this.pump = this._pump();
+  }
+  async _pump() {
+    try {
+      for (;;) {
+        const { value, done } = await this.reader.read();
+        if (done) break;
+        if (value) { for (const b of value) this.buf.push(b); if (this.notify) this.notify(); }
+      }
+    } catch (e) { /* port closed */ }
+  }
+  async close() {
+    try { await this.reader.cancel(); } catch (e) { /* ignore */ }
+    try { this.reader.releaseLock(); } catch (e) { /* ignore */ }
+    try { this.writer.releaseLock(); } catch (e) { /* ignore */ }
+    try { await this.port.close(); } catch (e) { /* ignore */ }
+  }
+  async transact(frame, expect, timeout, delay) {
+    await sleep(this.gapMs + (delay || 0));
+    this.buf = [];
+    const t0 = performance.now();
+    await this.writer.write(new Uint8Array(withCrc(frame)));
+    return new Promise(resolve => {
+      let done = false;
+      const finish = b => { if (done) return; done = true; clearTimeout(to); this.notify = null; resolve({ bytes: b, ms: Math.round(performance.now() - t0) }); };
+      const check = () => { const n = expect(this.buf); if (n && this.buf.length >= n) finish(this.buf.slice(0, n)); };
+      const to = setTimeout(() => finish(this.buf.length ? this.buf.slice() : null), timeout);
+      this.notify = check; check();
+    });
+  }
+  async read(node, fc, addr0, qty, timeout, delay) {
+    const frame = readFrame(node, fc, addr0, qty);
+    const r = await this.transact(frame, expectLen(fc), timeout, delay);
+    const res = interpret(frame, r.bytes); res.ms = r.ms;
+    if (res.kind === 'ok') {
+      const p = res.pdu; res.values = [];
+      if (p[1] !== (fc <= 2 ? Math.ceil(qty / 8) : qty * 2)) return { kind: 'noise', ms: r.ms };
+      for (let i = 0; i < qty; i++) res.values.push(fc <= 2 ? (p[2 + (i >> 3)] >> (i & 7)) & 1 : (p[2 + i * 2] << 8) | p[3 + i * 2]);
+    }
+    return res;
+  }
+}
+
+/* ---- live session ---- */
+const live = { port: null, running: false, stop: false, lines: [] };
+const D = () => state.discovery;
+function liveLog(s) {
+  live.lines.push(new Date().toLocaleTimeString(locale()) + '  ' + s);
+  if (live.lines.length > 400) live.lines.shift();
+  const el = $('#dsc-livelog'); if (el) el.textContent = live.lines.join('\n');
+}
+function progress(done, total, text) { const p = $('#dsc-prog'); p.max = total || 1; p.value = done; $('#dsc-status').textContent = text || ''; }
+function setRunning(on) { $$('[data-run]').forEach(b => { b.disabled = on; }); $$('[data-stop]').forEach(b => { b.disabled = !on; }); }
+function parseSetting(s) {
+  const m = String(s || '').match(/(\d{3,6})\D*(8[NEO][12])?/i);
+  return { baud: m ? +m[1] : 9600, fmt: m && m[2] ? m[2].toUpperCase() : '8N1' };
+}
+async function pickPort() {
+  live.port = await navigator.serial.requestPort();
+  const i = live.port.getInfo ? live.port.getInfo() : {};
+  $('#dsc-port-info').textContent = i.usbVendorId ? `USB VID ${i.usbVendorId.toString(16).padStart(4, '0')} / PID ${(i.usbProductId || 0).toString(16).padStart(4, '0')}` : t('dsc_port_ok');
+}
+async function runLive(fn) {
+  if (live.running) return;
+  if (!('serial' in navigator)) { alert(t('dsc_noserial')); return; }
+  if (!live.port) { try { await pickPort(); } catch (e) { return; } }
+  live.running = true; live.stop = false; setRunning(true);
+  try { await fn(); }
+  catch (e) { liveLog('ERROR: ' + e.message); alert(t('dsc_err', e.message)); }
+  finally {
+    live.running = false; setRunning(false);
+    $('#dsc-status').textContent += live.stop ? ' — ' + t('dsc_stopped') : '';
+    D().lastRun = new Date().toISOString(); save(); renderDiscovery();
+  }
+}
+async function withClient(setting, fn) {
+  const { baud, fmt } = parseSetting(setting);
+  const c = new RtuClient(live.port);
+  await c.open(baud, fmt);
+  liveLog(t('dsc_open', baud + ' ' + fmt));
+  try { return await fn(c); } finally { await c.close(); }
+}
+const liveTimeout = () => Math.max(20, pi(D().timeout) || 300);
+const liveDelay = () => Math.max(0, pi(D().delay) || 0);
+
+function mergeDevices(list) {
+  const devs = D().devices;
+  list.forEach(d => {
+    const i = devs.findIndex(x => x.node === d.node && x.setting === d.setting);
+    if (i >= 0) { if (!d.ident && devs[i].ident) d.ident = devs[i].ident; devs[i] = d; } else devs.push(d);
+  });
+  devs.sort((a, b) => a.node - b.node || String(a.setting).localeCompare(String(b.setting)));
+}
+async function liveIdentify(c, dev) {
+  const ident = { objects: null, slaveId: null };
+  for (const code of [2, 1]) {
+    const objs = []; let obj = 0, ok = false;
+    for (let k = 0; k < 8; k++) {
+      const fr = fc43Frame(dev.node, code, obj);
+      const r = await c.transact(fr, expectLen(0x2B), liveTimeout() * 2, liveDelay());
+      const res = interpret(fr, r.bytes);
+      const d = res.kind === 'ok' ? decodeFc43(res.pdu) : null;
+      if (!d) break;
+      ok = true; objs.push(...d.objects);
+      if (d.more !== 0xFF) break;
+      obj = d.next;
+    }
+    if (ok) { ident.objects = objs; break; }
+  }
+  const fr = fc17Frame(dev.node);
+  const r = await c.transact(fr, expectLen(0x11), liveTimeout() * 2, liveDelay());
+  const res = interpret(fr, r.bytes);
+  if (res.kind === 'ok') ident.slaveId = decodeFc17(res.pdu);
+  dev.ident = ident.objects || ident.slaveId ? ident : null;
+  liveLog(`Node ${dev.node} ident: ` + (ident.objects ? ident.objects.map(o => o.name + '=' + o.value).join(', ') : '—') + (ident.slaveId ? ' | FC17: ' + ident.slaveId.ascii : ''));
+}
+async function liveBusScan() {
+  const S = D();
+  const nodes = rangeArr(Math.max(1, pi(S.nodeFrom) || 1), Math.min(247, pi(S.nodeTo) || 247));
+  const fcs = S.fcs.length ? S.fcs : [3];
+  const combos = []; S.bauds.forEach(b => S.formats.forEach(f => combos.push(b + ' ' + f)));
+  if (!combos.length || !nodes.length) { alert(t('dsc_need_combo')); return; }
+  const probe = Math.max(1, pi(S.probeAddr) || 1) - 1;
+  const total = combos.length * nodes.length * fcs.length; let done = 0;
+  for (const setting of combos) {
+    if (live.stop) break;
+    const found = new Map(); let noise = 0;
+    await withClient(setting, async c => {
+      for (const node of nodes) {
+        for (const fc of fcs) {
+          if (live.stop) return;
+          const r = await c.read(node, fc, probe, 1, liveTimeout(), liveDelay());
+          progress(++done, total, `${setting} – Node ${node} – FC${pad(fc, 2)}`);
+          if (r.kind === 'noise') noise++;
+          if (r.kind === 'ok' || r.kind === 'exception') {
+            const dev = found.get(node) || { node, setting, fc: {}, ms: r.ms, ident: null, source: 'live' };
+            dev.fc[fc] = r.kind === 'ok' ? 'ok' : 'e' + hex2(r.code);
+            found.set(node, dev);
+            liveLog(`Node ${node} FC${pad(fc, 2)}: ${r.kind === 'ok' ? 'OK' : 'exception ' + hex2(r.code)} (${r.ms} ms)`);
+          }
+        }
+      }
+      for (const dev of found.values()) {
+        for (const fc of [1, 2, 3, 4]) {
+          if (fc in dev.fc) continue;
+          if (live.stop) return;
+          if (fcs.includes(fc)) { dev.fc[fc] = 'none'; continue; }
+          const r = await c.read(dev.node, fc, probe, 1, liveTimeout(), liveDelay());
+          dev.fc[fc] = r.kind === 'ok' ? 'ok' : r.kind === 'exception' ? 'e' + hex2(r.code) : 'none';
+        }
+        if (S.ident && !live.stop) await liveIdentify(c, dev);
+      }
+    });
+    liveLog(t('dsc_setting_done', setting, found.size, noise));
+    mergeDevices([...found.values()]);
+    renderDevices();
+    if (found.size && S.stopFirst) break;
+  }
+}
+
+/* ---- ModScan script based bus scan ---- */
+function busItems() {
+  const S = D(), out = [];
+  rangeArr(Math.max(1, pi(S.nodeFrom) || 1), Math.min(247, pi(S.nodeTo) || 247)).forEach(node =>
+    (S.fcs.length ? S.fcs : [3]).forEach(fc => out.push({ node, fc, name: `SCAN N${pad(node, 3)} FC${pad(fc, 2)}` })));
+  return out;
+}
+function scriptHeader(title) {
+  return ['//', '// ' + title + ' - generated by ModScan Helper', '// Project: ' + asciiName(state.project.name) + (state.project.number ? ' (' + asciiName(state.project.number) + ')' : ''),
+    '// Generated: ' + new Date().toISOString().replace('T', ' ').slice(0, 19), '// READ ONLY - no write function codes are used', '//', '// TEST NAME, NODE, FUNCTION, ADDRESS, LENGTH, DATA, CONTROL CODE', '//'];
+}
+function busScript() {
+  const S = D(), probe = Math.max(1, pi(S.probeAddr) || 1);
+  const out = scriptHeader('Bus discovery (R = expect no response: FAIL means a device answered)');
+  busItems().forEach(it => out.push(`${it.name},${it.node},${it.fc},${probe},1,0,R`));
+  out.push('//', 'end', '');
+  return out.join('\r\n');
+}
+function applyBusLog(text, fileName) {
+  const S = D(), items = busItems();
+  const m = matchLog(text, items.map(i => ({ key: i.name, name: i.name })));
+  const devs = new Map();
+  items.forEach(it => {
+    if (m.status.get(it.name) !== 'fail') return;
+    const dev = devs.get(it.node) || { node: it.node, setting: S.scriptSetting, fc: {}, ms: null, ident: null, source: 'script' };
+    dev.fc[it.fc] = 'resp'; devs.set(it.node, dev);
+  });
+  devs.forEach(dev => items.filter(i => i.node === dev.node).forEach(i => { if (!(i.fc in dev.fc)) dev.fc[i.fc] = m.status.get(i.name) === 'pass' ? 'none' : '?'; }));
+  mergeDevices([...devs.values()]);
+  S.busLog = { fileName, lines: m.lines, matched: m.matched, found: devs.size };
+  S.lastRun = new Date().toISOString();
+}
+
+/* ---- register range scan ---- */
+function initRanges() {
+  const S = D(), T = S.target;
+  const from = Math.max(1, pi(T.from) || 1), to = Math.min(65536, Math.max(from, pi(T.to) || 9999));
+  S.ranges = []; S.rangeNode = pi(T.node); S.samples = {}; S.guessSel = {};
+  (T.fcs.length ? T.fcs : [3]).forEach(fc => {
+    const bs = Math.min(fc <= 2 ? 2000 : 125, Math.max(1, pi(T.block) || 100));
+    for (let s = from; s <= to; s += bs) S.ranges.push({ fc, start: s, len: Math.min(bs, to - s + 1), level: 0, status: 'pending' });
+  });
+}
+const rangeName = r => `MAP FC${pad(r.fc, 2)} ${pad(r.start, 5)} L${r.len}`;
+/** Splits failed blocks into smaller ones (100 → 10 → 1). Returns the number of new blocks. */
+function refineRanges() {
+  const S = D(), mode = S.target.refine, add = [];
+  if (mode === 'none') return 0;
+  S.ranges.forEach(r => {
+    if (r.status !== 'invalid' || r.len <= 1) return;
+    const valid = S.ranges.filter(x => x.fc === r.fc && x.status === 'valid');
+    const adj = valid.some(x => x.start + x.len === r.start || r.start + r.len === x.start);
+    if (!(mode === 'all' || adj || (!valid.length && r.level === 0))) return;
+    r.status = 'split';
+    const cs = r.len > 10 ? 10 : 1;
+    for (let s = r.start; s < r.start + r.len; s += cs) add.push({ fc: r.fc, start: s, len: Math.min(cs, r.start + r.len - s), level: r.level + 1, status: 'pending' });
+  });
+  S.ranges.push(...add);
+  return add.length;
+}
+function rangeScript() {
+  const S = D(), node = S.rangeNode;
+  const out = scriptHeader('Register map discovery, node ' + node + ' (D = quantity check: PASS means the block is readable)');
+  S.ranges.filter(r => r.status === 'pending').forEach(r => out.push(`${rangeName(r)},${node},${r.fc},${r.start},${r.len},0,D`));
+  out.push('//', 'end', '');
+  return out.join('\r\n');
+}
+function applyRangeLog(text) {
+  const pend = D().ranges.filter(r => r.status === 'pending');
+  const m = matchLog(text, pend.map(r => ({ key: rangeName(r), name: rangeName(r) })));
+  let n = 0;
+  pend.forEach(r => { const st = m.status.get(rangeName(r)); if (st === 'pass') { r.status = 'valid'; n++; } else if (st === 'fail') { r.status = 'invalid'; n++; } });
+  return n;
+}
+function validMerged() {
+  const out = [];
+  [1, 2, 3, 4].forEach(fc => {
+    const v = D().ranges.filter(r => r.fc === fc && r.status === 'valid').sort((a, b) => a.start - b.start);
+    let cur = null;
+    v.forEach(r => { if (cur && r.start <= cur.end + 1) cur.end = Math.max(cur.end, r.start + r.len - 1); else { cur = { fc, start: r.start, end: r.start + r.len - 1 }; out.push(cur); } });
+  });
+  out.forEach(c => { c.len = c.end - c.start + 1; });
+  return out;
+}
+function validChunks() {
+  const out = [];
+  validMerged().forEach(m => { const lim = m.fc <= 2 ? 2000 : 125; for (let s = m.start; s <= m.end; s += lim) out.push({ fc: m.fc, start: s, len: Math.min(lim, m.end - s + 1) }); });
+  return out;
+}
+function targetSetting() {
+  const S = D(), node = S.rangeNode ?? pi(S.target.node);
+  return S.target.setting || (S.devices.find(d => d.node === node) || {}).setting || '9600 8N1';
+}
+function addSample(fc, addr, v) {
+  const k = fc + ':' + addr, s = D().samples;
+  (s[k] || (s[k] = [])).push(v);
+  if (s[k].length > 500) s[k].shift();
+}
+async function liveRangeScan() {
+  const S = D(), node = pi(S.target.node);
+  if (!(node >= 1 && node <= 247)) { alert(t('dsc_need_node')); return; }
+  initRanges();
+  const setting = targetSetting(); S.rangeSetting = setting;
+  await withClient(setting, async c => {
+    for (;;) {
+      const pend = S.ranges.filter(r => r.status === 'pending');
+      if (!pend.length) { if (!refineRanges()) break; continue; }
+      let k = 0;
+      for (const r of pend) {
+        if (live.stop) return;
+        let res = await c.read(node, r.fc, r.start - 1, r.len, liveTimeout(), liveDelay());
+        if (res.kind === 'timeout' || res.kind === 'noise') res = await c.read(node, r.fc, r.start - 1, r.len, liveTimeout(), liveDelay());
+        progress(++k, pend.length, `${t('dsc_round', r.level + 1)} – ${modiconLabel(r.fc, r.start)} (${r.len})`);
+        if (res.kind === 'ok') { r.status = 'valid'; res.values.forEach((v, j) => addSample(r.fc, r.start + j, v)); }
+        else { r.status = 'invalid'; r.code = res.kind === 'exception' ? 'E' + hex2(res.code) : 'T/O'; }
+      }
+      liveLog(t('dsc_round_done', pend[0].level + 1, pend.filter(r => r.status === 'valid').length, pend.length));
+      renderRangeInfo();
+    }
+  });
+}
+async function liveSample() {
+  const S = D(), chunks = validChunks();
+  if (!chunks.length) { alert(t('dsc_need_ranges')); return; }
+  const node = S.rangeNode, n = Math.max(1, pi(S.sampleCount) || 10), iv = Math.max(0, pf(S.sampleInterval, 2)) * 1000;
+  const total = n * chunks.length; let done = 0;
+  await withClient(S.rangeSetting || targetSetting(), async c => {
+    for (let k = 0; k < n; k++) {
+      const t0 = performance.now();
+      for (const ch of chunks) {
+        if (live.stop) return;
+        const r = await c.read(node, ch.fc, ch.start - 1, ch.len, liveTimeout(), liveDelay());
+        if (r.kind === 'ok') r.values.forEach((v, j) => addSample(ch.fc, ch.start + j, v));
+        progress(++done, total, `${t('dsc_sample')} ${k + 1}/${n}`);
+      }
+      renderGuesses();
+      const end = t0 + iv;
+      while (k < n - 1 && performance.now() < end && !live.stop) await sleep(Math.min(200, end - performance.now()));
+    }
+  });
+}
+function loadDiscoveryCapture(text, name) {
+  const S = D(), parsed = parseCapture(text, 'auto');
+  S.samples = {};
+  if (parsed.addrKeys) parsed.recs.forEach(rec => rec.vals.forEach((v, key) => { const [fc, a] = key.split(':').map(Number); addSample(fc, a, v); }));
+  else {
+    const ch = validChunks()[pi($('#dsc-cap-chunk').value) || 0];
+    if (ch) parsed.recs.forEach(rec => rec.vals.forEach((v, key) => addSample(ch.fc, ch.start + (+key.slice(1)), v)));
+  }
+  S.sampleFile = name;
+}
+
+/* ---- type guessing ---- */
+function f32(hi, lo) { const dv = new DataView(new ArrayBuffer(4)); dv.setUint16(0, hi); dv.setUint16(2, lo); return dv.getFloat32(0); }
+const plausibleF = v => Number.isFinite(v) && v !== 0 && Math.abs(v) >= 1e-3 && Math.abs(v) < 1e7;
+const isRound = v => Math.abs(v * 100 - Math.round(v * 100)) < 1e-3 * Math.max(1, Math.abs(v));
+function maxRelStep(vs) { let m = 0; for (let k = 1; k < vs.length; k++) m = Math.max(m, Math.abs(vs[k] - vs[k - 1]) / Math.max(Math.abs(vs[k - 1]), 1e-9)); return m; }
+function pairGuess(A, B) {
+  const n = Math.min(A.length, B.length); if (!n) return null;
+  A = A.slice(-n); B = B.slice(-n);
+  const cands = [];
+  for (const wo of ['ABCD', 'CDAB']) {
+    const hi = wo === 'ABCD' ? A : B, lo = wo === 'ABCD' ? B : A;
+    const vs = hi.map((h, k) => f32(h, lo[k]));
+    if (!vs.every(plausibleF)) continue;
+    // A changing float whose low word is always 0 is a truncated read of the wrong register pair.
+    if (new Set(vs).size > 1 && lo.every(w => w === 0)) continue;
+    let score = 1; const round = vs.every(isRound);
+    if (round) score += 2;
+    if (new Set(vs).size > 1 && maxRelStep(vs) < 0.2) score += 1;
+    cands.push({ wo, vs, score, round });
+  }
+  if (cands.length) {
+    const pref = state.settings.wordOrder;
+    cands.sort((x, y) => y.score - x.score || (x.wo === pref ? -1 : y.wo === pref ? 1 : 0));
+    const c = cands[0];
+    let conf = c.score >= 3 ? 'high' : c.score >= 2 ? 'medium' : 'low';
+    if (cands.length > 1 && cands[1].score === c.score) conf = 'low';
+    return { dtype: 'float32', count: 1, wo: c.wo, values: c.vs, conf, reason: c.round ? 'g_float_round' : 'g_float' };
+  }
+  if (n >= 3) {
+    for (const wo of ['ABCD', 'CDAB']) {
+      const hi = wo === 'ABCD' ? A : B, lo = wo === 'ABCD' ? B : A;
+      const v = hi.map((h, k) => h * 65536 + lo[k]);
+      const inc = v.every((x, k) => k === 0 || x >= v[k - 1]) && v[n - 1] > v[0];
+      if (inc && new Set(hi).size <= 2 && new Set(lo).size > 1) return { dtype: 'uint32', count: 1, wo, values: v, conf: hi[n - 1] ? 'medium' : 'low', reason: 'g_counter' };
+    }
+  }
+  return null;
+}
+const pairRank = g => ({ high: 3, medium: 2, low: 1 })[g.conf] * 2 + (g.dtype === 'float32' ? 1 : 0);
+function singleGuess(A) {
+  if (!A.length) return { dtype: 'uint16', count: 1, wo: '', values: [], conf: 'low', reason: 'g_nodata' };
+  const s = A.map(v => (v >= 32768 ? v - 65536 : v)), uniq = new Set(A);
+  const base = { dtype: 'uint16', count: 1, wo: '', values: A };
+  if (uniq.size > 1 && A.every(v => v === 0 || v === 1)) return { ...base, conf: 'medium', reason: 'g_bool' };
+  if (A.some(v => v >= 32768) && s.every(v => v > -5000)) return { ...base, dtype: 'int16', values: s, conf: 'medium', reason: 'g_signed' };
+  if (uniq.size === 1) return { ...base, conf: 'low', reason: 'g_const' };
+  if (A.every(v => v >= 100 && v <= 1500) && maxRelStep(A) < 0.1) return { ...base, dtype: 'int16', conf: 'low', reason: 'g_scale' };
+  return { ...base, conf: 'low', reason: 'g_int' };
+}
+function guessTypes() {
+  const S = D(), byFc = { 1: [], 2: [], 3: [], 4: [] };
+  Object.keys(S.samples).forEach(k => { const [fc, a] = k.split(':').map(Number); if (byFc[fc]) byFc[fc].push(a); });
+  const out = [];
+  [1, 2, 3, 4].forEach(fc => {
+    const addrs = byFc[fc].sort((a, b) => a - b);
+    const S16 = a => (S.samples[fc + ':' + a] || []).map(u16);
+    if (fc <= 2) {
+      for (let i = 0; i < addrs.length;) {
+        let j = i; while (j + 1 < addrs.length && addrs[j + 1] === addrs[j] + 1 && j - i < 15) j++;
+        const vals = addrs.slice(i, j + 1).map(a => { const v = S16(a); return v.length ? (v[v.length - 1] ? 1 : 0) : 0; });
+        out.push({ fc, addr: addrs[i], dtype: 'bool', count: j - i + 1, wo: '', values: [], bits: vals, n: S16(addrs[i]).length, conf: 'high', reason: 'g_bits' });
+        i = j + 1;
+      }
+      return;
+    }
+    const has = new Set(addrs);
+    for (let i = 0; i < addrs.length; i++) {
+      const a = addrs[i], A = S16(a);
+      if (has.has(a + 1)) {
+        const g = pairGuess(A, S16(a + 1));
+        // A pair starting one register later may fit better (e.g. 0x0000 followed by an ABCD float whose low word is 0).
+        const g2 = has.has(a + 2) ? pairGuess(S16(a + 1), S16(a + 2)) : null;
+        const better = g && g2 && (pairRank(g2) > pairRank(g) || (pairRank(g2) === pairRank(g) && g2.wo === state.settings.wordOrder && g.wo !== g2.wo));
+        if (g && !better) { out.push({ fc, addr: a, n: g.values.length, ...g }); i++; continue; }
+      }
+      const g = singleGuess(A);
+      out.push({ fc, addr: a, n: A.length, ...g });
+    }
+  });
+  out.forEach(g => {
+    g.key = g.fc + ':' + g.addr;
+    if (g.values.length) { g.last = g.values[g.values.length - 1]; g.min = Math.min(...g.values); g.max = Math.max(...g.values); }
+    g.defaultSel = g.reason !== 'g_nodata' && !(g.reason === 'g_const' && g.last === 0);
+  });
+  return out;
+}
+const guessSelected = g => { const v = D().guessSel[g.key]; return v === undefined ? g.defaultSel : v; };
+function addrForMode(a, fc) {
+  const m = state.settings.addrMode;
+  return m === 'pdu0' ? String(a - 1) : m === 'modicon' ? modiconLabel(fc, a) : String(a);
+}
+function addGuessesToMap() {
+  const S = D(), node = S.rangeNode ?? pi(S.target.node);
+  const sel = (derived.guesses || guessTypes()).filter(guessSelected);
+  let n = 0;
+  sel.forEach(g => {
+    const exists = state.points.some(p => pi(p.node) === node && readFcOf(p.fc) === g.fc && modscanAddr(p) === g.addr);
+    if (exists) return;
+    state.points.push(newPoint({
+      name: `N${node} ${modiconLabel(g.fc, g.addr)}`, node, fc: g.fc, address: addrForMode(g.addr, g.fc), dtype: g.dtype, count: String(g.count || 1),
+      wo: REG_PER[g.dtype] > 1 ? g.wo : '', desc: t(g.reason) + ' (' + t('conf_' + g.conf) + ')'
+    }));
+    n++;
+  });
+  save();
+  alert(t('dsc_added', n));
+}
+
+/* ---- discovery UI ---- */
+function fcCell(v) {
+  if (v === undefined) return '<span class="muted">·</span>';
+  if (v === 'ok') return `<span class="st st-pass">✔ OK</span>`;
+  if (v === 'resp') return `<span class="st st-pass">✔ ${esc(t('dsc_resp'))}</span>`;
+  if (v === 'none') return '<span class="muted">–</span>';
+  if (v === '?') return '<span class="st st-unk">?</span>';
+  const code = parseInt(v.slice(1), 16);
+  return `<span class="st st-unk" title="${esc(EXC_NAMES[code] || '')}">E${v.slice(1)}</span>`;
+}
+function identParts(dev) {
+  const o = (dev.ident && dev.ident.objects) || [];
+  const get = id => (o.find(x => x.id === id) || {}).value || '';
+  const sid = dev.ident && dev.ident.slaveId;
+  return { vendor: get(0), product: [get(1), get(4) || get(5)].filter(Boolean).join(' / ') || (sid ? 'ID: ' + sid.ascii : ''), version: get(2) };
+}
+function renderDevices() {
+  const S = D();
+  $('#dsc-dev-body').innerHTML = S.devices.length ? S.devices.map((d, i) => {
+    const id = identParts(d);
+    return `<tr><td class="num"><b>${d.node}</b></td><td>${esc(d.setting || '')}</td>${[1, 2, 3, 4].map(fc => `<td>${fcCell(d.fc[fc])}</td>`).join('')}
+      <td class="num">${d.ms != null ? d.ms + ' ms' : ''}</td><td>${esc(id.vendor)}</td><td>${esc(id.product)}</td><td>${esc(id.version)}</td>
+      <td class="actions"><button class="btn" data-dev="${i}" data-dact="target">${esc(t('dsc_to_map'))}</button>${S.mode === 'live' ? ` <button class="btn" data-run data-dev="${i}" data-dact="ident">${esc(t('dsc_ident'))}</button>` : ''}</td></tr>`;
+  }).join('') : `<tr><td colspan="11" class="muted">${esc(t('dsc_no_dev'))}</td></tr>`;
+  $('#dsc-settings-list').innerHTML = [...new Set(S.devices.map(d => d.setting).filter(Boolean))].map(s => `<option value="${esc(s)}">`).join('');
+  setRunning(live.running);
+}
+function renderRangeInfo() {
+  const S = D(), R = S.ranges;
+  const c = st => R.filter(r => r.status === st).length;
+  const info = [];
+  if (R.length) {
+    info.push(['ok', t('dsc_rinfo', S.rangeNode, c('valid'), c('invalid'), c('pending'), c('split'))]);
+    if (S.mode === 'script' && c('pending')) info.push(['warn', t('dsc_rpending')]);
+    if (S.mode === 'script' && !c('pending')) {
+      const elig = R.some(r => r.status === 'invalid' && r.len > 1) && S.target.refine !== 'none';
+      info.push(['ok', elig ? t('dsc_rnext') : t('dsc_rdone')]);
+    }
+  }
+  $('#dsc-map-info').innerHTML = info.map(([l, m]) => `<li class="${l}">${esc(m)}</li>`).join('');
+  const vm = validMerged();
+  $('#dsc-valid-body').innerHTML = vm.length ? vm.map(m => `<tr><td>${pad(m.fc, 2)}</td><td class="mono">${m.start} – ${m.end}</td><td class="mono">${modiconLabel(m.fc, m.start)} – ${modiconLabel(m.fc, m.end)}</td><td class="num">${m.len}</td></tr>`).join('')
+    : `<tr><td colspan="4" class="muted">${esc(t('dsc_no_ranges'))}</td></tr>`;
+  const chunks = validChunks();
+  $('#dsc-cap-plan').innerHTML = chunks.length ? chunks.map(ch => `<li>Device Id = ${S.rangeNode}, MODBUS Point Type = ${TYPE_NAMES[ch.fc]}, Address = ${pad(ch.start, 4)}, Length = ${ch.len}</li>`).join('') + `<li>${t('dsc_cap_step')}</li>` : `<li class="muted">${esc(t('dsc_no_ranges'))}</li>`;
+  const sel = $('#dsc-cap-chunk'), prev = sel.value;
+  sel.innerHTML = chunks.map((ch, i) => `<option value="${i}">${modiconLabel(ch.fc, ch.start)} (${ch.len})</option>`).join('') || '<option value="0">—</option>';
+  if (prev && prev < chunks.length) sel.value = prev;
+}
+function renderGuesses() {
+  const S = D();
+  const g = derived.guesses = guessTypes();
+  const nSamples = Math.max(0, ...Object.values(S.samples).map(a => a.length));
+  $('#dsc-sample-info').innerHTML = Object.keys(S.samples).length ? `<li class="ok">${esc(t('dsc_sinfo', Object.keys(S.samples).length, nSamples) + (S.sampleFile && S.mode === 'script' ? ' — ' + S.sampleFile : ''))}</li>` + (nSamples < 3 ? `<li class="warn">${esc(t('dsc_sfew'))}</li>` : '') : '';
+  const val = (x, d) => (x === undefined ? '' : esc(fmtNum(x)));
+  $('#dsc-guess-body').innerHTML = g.length ? g.map(x => `<tr><td><input type="checkbox" data-g="${x.key}"${guessSelected(x) ? ' checked' : ''}></td>
+    <td class="mono">${modiconLabel(x.fc, x.addr)}${x.count > 1 ? '…' + modiconLabel(x.fc, x.addr + x.count - 1) : x.dtype === 'float32' || x.dtype === 'uint32' ? '…' + modiconLabel(x.fc, x.addr + 1) : ''}</td><td>${pad(x.fc, 2)}</td>
+    <td>${esc(x.dtype)}${x.count > 1 ? ' ×' + x.count : ''}</td><td>${esc(x.wo || '')}</td>
+    <td class="num">${x.bits ? esc(x.bits.join('')) : val(x.last)}</td><td class="num">${val(x.min)}</td><td class="num">${val(x.max)}</td><td class="num">${x.n || 0}</td>
+    <td><span class="st st-${x.conf === 'high' ? 'pass' : x.conf === 'medium' ? 'unk' : 'na'}">${esc(t('conf_' + x.conf))}</span></td><td>${esc(t(x.reason))}</td></tr>`).join('')
+    : `<tr><td colspan="11" class="muted">${esc(t('dsc_no_samples'))}</td></tr>`;
+  $('#dsc-guess-all').checked = g.length > 0 && g.every(guessSelected);
+}
+function renderDiscovery() {
+  const S = D();
+  document.body.classList.toggle('dsc-live', S.mode === 'live');
+  $$('input[name="dsc-mode"]').forEach(r => { r.checked = r.value === S.mode; });
+  const hasSerial = 'serial' in navigator;
+  $('#dsc-mode-note').textContent = S.mode === 'live' ? (hasSerial ? t('dsc_live_note') : t('dsc_noserial')) : t('dsc_script_note');
+  $$('[data-dsc]').forEach(el => { const v = S[el.dataset.dsc]; if (el.type === 'checkbox') el.checked = !!v; else if (document.activeElement !== el) el.value = v ?? ''; });
+  $$('[data-tgt]').forEach(el => { if (document.activeElement !== el) el.value = S.target[el.dataset.tgt] ?? ''; });
+  const groups = { fcs: [[1, 2, 3, 4], S.fcs], tfcs: [[1, 2, 3, 4], S.target.fcs], bauds: [BAUDS, S.bauds], formats: [Object.keys(FORMATS), S.formats] };
+  $$('.chk[data-arr]').forEach(el => {
+    const [all, cur] = groups[el.dataset.arr];
+    el.innerHTML = all.map(v => `<label class="inline"><input type="checkbox" value="${v}"${cur.includes(v) ? ' checked' : ''}>${typeof v === 'number' && v < 10 ? 'FC' + pad(v, 2) : v}</label>`).join('');
+  });
+  const nodes = Math.max(0, Math.min(247, pi(S.nodeTo) || 0) - Math.max(1, pi(S.nodeFrom) || 1) + 1), nfc = (S.fcs.length || 1);
+  const combos = S.bauds.length * S.formats.length;
+  $('#dsc-estimate').textContent = S.mode === 'live'
+    ? t('dsc_est_live', nodes * nfc * combos, fmtDuration(nodes * nfc * combos * (liveTimeout() + liveDelay() + 5)))
+    : t('dsc_est_script', nodes * nfc, fmtDuration(nodes * nfc * (pi(S.msTimeout) || 1000)));
+  $('#dsc-combos').textContent = t('dsc_combos');
+  $('#dsc-bus-logname').textContent = S.busLog.fileName ? `${S.busLog.fileName} — ${t('dsc_bus_found', S.busLog.found ?? 0, S.busLog.matched, S.busLog.lines)}` : '';
+  renderDevices(); renderRangeInfo(); renderGuesses(); renderIdentTool();
+  $('#dsc-livelog').textContent = live.lines.join('\n');
+  setRunning(live.running);
+}
+function renderIdentTool() {
+  const node = Math.max(1, Math.min(247, pi($('#dsc-id-node').value) || 1));
+  const fn = $('#dsc-id-fn').value;
+  const fr = fn === '17' ? fc17Frame(node) : fc43Frame(node, fn === '43-2' ? 2 : 1, 0);
+  $('#dsc-id-hex1').textContent = hexStr(fr);
+  $('#dsc-id-hex2').textContent = hexStr(withCrc(fr));
+}
+let lastIdent = null;
+function decodeIdentInput() {
+  let b = parseHex($('#dsc-id-resp').value);
+  lastIdent = null;
+  if (b.length >= 5 && crcOk(b)) b = b.slice(0, -2);
+  let node = pi($('#dsc-id-node').value) || 1;
+  if (b.length && ![0x2B, 0x11, 0xAB, 0x91].includes(b[0])) { node = b[0]; b = b.slice(1); }
+  let html;
+  if (!b.length) html = '';
+  else if (b[0] & 0x80) html = `<p class="st st-fail">Exception ${hex2(b[1] || 0)} – ${esc(EXC_NAMES[b[1]] || '')}</p>`;
+  else if (b[0] === 0x2B) {
+    const d = decodeFc43(b);
+    if (d) { lastIdent = { node, objects: d.objects }; html = `<table class="data" style="max-width:640px"><tbody>${d.objects.map(o => `<tr><th>${esc(o.name)}</th><td>${esc(o.value)}</td></tr>`).join('')}</tbody></table>` + (d.more === 0xFF ? `<p class="muted">${esc(t('dsc_id_more', hex2(d.next)))}</p>` : ''); }
+  } else if (b[0] === 0x11) {
+    const d = decodeFc17(b);
+    if (d) { lastIdent = { node, slaveId: d }; html = `<table class="data" style="max-width:640px"><tbody><tr><th>HEX</th><td class="mono">${esc(d.hex)}</td></tr><tr><th>ASCII</th><td class="mono">${esc(d.ascii)}</td></tr></tbody></table>`; }
+  }
+  $('#dsc-id-out').innerHTML = html ?? `<p class="st st-fail">${esc(t('dsc_id_bad'))}</p>`;
+}
+function assignIdent() {
+  if (!lastIdent) { alert(t('dsc_id_bad')); return; }
+  const S = D();
+  let dev = S.devices.find(d => d.node === lastIdent.node);
+  if (!dev) { dev = { node: lastIdent.node, setting: S.scriptSetting, fc: {}, ms: null, ident: null, source: 'manual' }; mergeDevices([dev]); }
+  dev.ident = Object.assign(dev.ident || {}, lastIdent.objects ? { objects: lastIdent.objects } : { slaveId: lastIdent.slaveId });
+  save(); renderDevices();
+}
+function initDiscovery() {
+  $$('input[name="dsc-mode"]').forEach(r => r.addEventListener('change', () => { D().mode = r.value; save(); renderDiscovery(); }));
+  $$('[data-dsc]').forEach(el => el.addEventListener('change', () => { D()[el.dataset.dsc] = el.type === 'checkbox' ? el.checked : el.value; save(); renderDiscovery(); }));
+  $$('[data-tgt]').forEach(el => el.addEventListener('change', () => { D().target[el.dataset.tgt] = el.value; save(); }));
+  $('#tab-disc').addEventListener('change', e => {
+    const box = e.target.closest('.chk[data-arr]'); if (!box) return;
+    const k = box.dataset.arr;
+    const vals = $$('input:checked', box).map(i => (k === 'formats' ? i.value : +i.value));
+    if (k === 'tfcs') D().target.fcs = vals; else D()[k] = vals;
+    save(); renderDiscovery();
+  });
+  $('#dsc-port').addEventListener('click', async () => { if (!('serial' in navigator)) { alert(t('dsc_noserial')); return; } try { await pickPort(); } catch (e) { /* cancelled */ } });
+  $$('[data-stop]').forEach(b => b.addEventListener('click', () => { live.stop = true; }));
+  $('#dsc-bus-run').addEventListener('click', () => runLive(liveBusScan));
+  $('#dsc-bus-script').addEventListener('click', () => download('discovery_bus.csv', busScript(), 'text/csv'));
+  $('#dsc-bus-log').addEventListener('change', e => readFile(e.target, (text, name) => { applyBusLog(text, name); save(); renderDiscovery(); }));
+  $('#dsc-clear-dev').addEventListener('click', () => { if (confirm(t('dsc_confirm_clear'))) { D().devices = []; D().busLog = { fileName: '', lines: 0, matched: 0 }; save(); renderDiscovery(); } });
+  $('#dsc-dev-body').addEventListener('click', e => {
+    const b = e.target.closest('button[data-dact]'); if (!b) return;
+    const dev = D().devices[+b.dataset.dev]; if (!dev) return;
+    if (b.dataset.dact === 'target') { D().target.node = dev.node; D().target.setting = dev.setting || ''; save(); renderDiscovery(); $('[data-tgt="node"]').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (b.dataset.dact === 'ident') runLive(() => withClient(dev.setting, c => liveIdentify(c, dev)));
+  });
+  $('#dsc-id-node').addEventListener('input', renderIdentTool);
+  $('#dsc-id-fn').addEventListener('change', renderIdentTool);
+  $('#dsc-id-decode').addEventListener('click', decodeIdentInput);
+  $('#dsc-id-assign').addEventListener('click', assignIdent);
+  $('#dsc-id-send').addEventListener('click', () => {
+    const node = Math.max(1, Math.min(247, pi($('#dsc-id-node').value) || 1));
+    const dev = D().devices.find(d => d.node === node);
+    runLive(() => withClient(dev ? dev.setting : (D().target.setting || '9600 8N1'), async c => {
+      const fn = $('#dsc-id-fn').value;
+      const fr = fn === '17' ? fc17Frame(node) : fc43Frame(node, fn === '43-2' ? 2 : 1, 0);
+      const r = await c.transact(fr, expectLen(fr[1]), liveTimeout() * 2, liveDelay());
+      $('#dsc-id-resp').value = r.bytes ? hexStr(r.bytes) : '';
+      liveLog(`Node ${node} → ${hexStr(withCrc(fr))} ← ${r.bytes ? hexStr(r.bytes) : 'timeout'}`);
+      decodeIdentInput();
+    }));
+  });
+  $('#dsc-map-first').addEventListener('click', () => {
+    const node = pi(D().target.node);
+    if (!(node >= 1 && node <= 247)) { alert(t('dsc_need_node')); return; }
+    initRanges(); save(); renderDiscovery();
+    download(`discovery_map_N${pad(node, 3)}_1.csv`, rangeScript(), 'text/csv');
+  });
+  $('#dsc-map-log').addEventListener('change', e => readFile(e.target, text => { const n = applyRangeLog(text); save(); renderDiscovery(); if (!n) alert(t('dsc_log_nomatch')); }));
+  $('#dsc-map-next').addEventListener('click', () => {
+    const S = D();
+    if (!S.ranges.length) { alert(t('dsc_need_first')); return; }
+    if (!S.ranges.some(r => r.status === 'pending') && !refineRanges()) { alert(t('dsc_rdone')); renderDiscovery(); return; }
+    const round = Math.max(...S.ranges.filter(r => r.status === 'pending').map(r => r.level)) + 1;
+    save(); renderDiscovery();
+    download(`discovery_map_N${pad(S.rangeNode, 3)}_${round}.csv`, rangeScript(), 'text/csv');
+  });
+  $('#dsc-map-run').addEventListener('click', () => runLive(liveRangeScan));
+  $('#dsc-sample-run').addEventListener('click', () => runLive(liveSample));
+  $('#dsc-cap-file').addEventListener('change', e => readFile(e.target, (text, name) => { loadDiscoveryCapture(text, name); save(); renderDiscovery(); }));
+  $('#dsc-guess-body').addEventListener('change', e => { const k = e.target.dataset.g; if (!k) return; D().guessSel[k] = e.target.checked; save(); $('#dsc-guess-all').checked = (derived.guesses || []).every(guessSelected); });
+  $('#dsc-guess-all').addEventListener('change', e => { (derived.guesses || []).forEach(g => { D().guessSel[g.key] = e.target.checked; }); save(); renderGuesses(); });
+  $('#dsc-add-map').addEventListener('click', addGuessesToMap);
+  $('#dsc-clear-samples').addEventListener('click', () => { D().samples = {}; D().guessSel = {}; D().sampleFile = ''; save(); renderGuesses(); });
+}
+function reportDiscoveryHtml() {
+  const S = D();
+  const vm = validMerged();
+  if (!S.devices.length && !vm.length) return '';
+  let h = `<div class="section"><h2>${esc(t('rp_disc'))}</h2>`;
+  h += `<table class="meta" style="font-size:9pt"><tr><th>${esc(t('rp_disc_mode'))}</th><td>${esc(t(S.mode === 'live' ? 'dsc_mode_live' : 'dsc_mode_script'))}</td></tr>` +
+    (S.lastRun ? `<tr><th>${esc(t('rp_disc_time'))}</th><td>${esc(fmtTime(Date.parse(S.lastRun), true))}</td></tr>` : '') +
+    `<tr><th>${esc(t('rp_disc_nodes'))}</th><td>${esc(S.nodeFrom)} – ${esc(S.nodeTo)}, FC ${esc(S.fcs.join(', '))}, ${esc(t('dsc_probe'))}: ${esc(S.probeAddr)}</td></tr></table>`;
+  if (S.devices.length) {
+    h += `<table><thead><tr><th>Node</th><th>${esc(t('dsc_setting'))}</th><th>FC01</th><th>FC02</th><th>FC03</th><th>FC04</th><th>${esc(t('dsc_vendor'))}</th><th>${esc(t('dsc_product'))}</th><th>${esc(t('dsc_version'))}</th></tr></thead><tbody>` +
+      S.devices.map(d => { const id = identParts(d); return `<tr><td class="num">${d.node}</td><td>${esc(d.setting)}</td>${[1, 2, 3, 4].map(fc => `<td>${fcCell(d.fc[fc])}</td>`).join('')}<td>${esc(id.vendor)}</td><td>${esc(id.product)}</td><td>${esc(id.version)}</td></tr>`; }).join('') + '</tbody></table>';
+  }
+  if (vm.length) {
+    h += `<h3>${esc(t('rp_disc_ranges', S.rangeNode))}</h3><table><thead><tr><th>FC</th><th>${esc(t('dsc_range_ms'))}</th><th class="num">${esc(t('b_len'))}</th></tr></thead><tbody>` +
+      vm.map(m => `<tr><td>${pad(m.fc, 2)}</td><td>${modiconLabel(m.fc, m.start)} – ${modiconLabel(m.fc, m.end)}</td><td class="num">${m.len}</td></tr>`).join('') + '</tbody></table>';
+  }
+  return h + '</div>';
+}
+
 /* ===================== Report ===================== */
 function renderReport() {
   const P = state.project, R = state.report;
@@ -1468,6 +2433,7 @@ function renderReport() {
     <div class="sign"><div>${esc(t('rp_sign1'))}<br>${esc(P.author)}</div><div>${esc(t('rp_sign2'))}</div></div>
   </div>`);
   const body = [];
+  if (R.incDisc) { const dh = reportDiscoveryHtml(); if (dh) body.push(dh); }
   if (R.incMap && state.points.length) {
     body.push(`<div class="section"><h2>${esc(t('rp_map'))}</h2><table><thead><tr><th>#</th><th>${esc(t('c_name'))}</th><th>${esc(t('c_node'))}</th><th>FC</th><th>${esc(t('c_ms'))}</th><th>${esc(t('c_type'))}</th><th>${esc(t('c_scale'))}</th><th>${esc(t('c_unit'))}</th><th>${esc(t('c_expected'))}</th><th>${esc(t('c_desc'))}</th></tr></thead><tbody>` +
       state.points.map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(p.name)}</td><td class="num">${esc(p.node)}</td><td class="num">${+p.fc}</td><td>${esc(msLabel(p))}</td><td>${esc(p.dtype)}${pointCount(p) > 1 ? ' ×' + pointCount(p) : ''}${REG_PER[p.dtype] > 1 && !isBitFc(p.fc) ? ' ' + wordOrder(p) : ''}</td><td class="num">${esc(p.scale)}${pf(p.offset, 0) ? ' / ' + esc(p.offset) : ''}</td><td>${esc(p.unit)}</td><td>${esc(parseList(p.expected).join('; '))}${pf(p.tol, 0) > 0 ? ' ± ' + esc(p.tol) + (p.tolType === 'pct' ? ' %' : '') : ''}</td><td>${esc(p.desc)}</td></tr>`).join('') + '</tbody></table></div>');
@@ -1543,6 +2509,7 @@ function showTab(name) {
   refreshActive();
 }
 function refreshActive() {
+  if (activeTab === 'disc') renderDiscovery();
   if (activeTab === 'map') renderMap();
   if (activeTab === 'gen') renderGen();
   if (activeTab === 'eval') { renderLog(); renderCapture(); }
@@ -1591,6 +2558,7 @@ function init() {
   $('#file-project').addEventListener('change', e => readFile(e.target, text => {
     try { state = mergeState(JSON.parse(text)); LANG = state.lang; save(); $('#script-name').value = ''; renderAll(); } catch (err) { alert(t('import_err', err.message)); }
   }));
+  initDiscovery();
   window.addEventListener('beforeprint', () => { if (activeTab !== 'report') showTab('report'); });
   renderAll();
 }

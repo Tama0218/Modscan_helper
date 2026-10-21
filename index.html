@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModScan Helper</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f4f1;
+  --panel: #ffffff;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --border: #d6d4cc;
+  --accent: #2a78d6;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6f0fc;
+  --good: #0ca30c;
+  --good-ink: #006300;
+  --warn: #fab219;
+  --warn-ink: #8a5a00;
+  --crit: #d03b3b;
+  --crit-ink: #b02a2a;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+  --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d0d0d; --panel: #161615; --surface: #1a1a19;
+    --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781; --grid: #2c2c2a; --border: #3a3936;
+    --accent: #3987e5; --accent-soft: #1b2a3d;
+    --good-ink: #4cc94c; --warn-ink: #fab219; --crit-ink: #ee7a7a;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+    --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0d0d; --panel: #161615; --surface: #1a1a19;
+  --ink: #f0efec; --ink2: #c3c2b7; --muted: #898781; --grid: #2c2c2a; --border: #3a3936;
+  --accent: #3987e5; --accent-soft: #1b2a3d;
+  --good-ink: #4cc94c; --warn-ink: #fab219; --crit-ink: #ee7a7a;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500;
+  --s5: #d55181; --s6: #008300; --s7: #9085e9; --s8: #e66767;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+header.app { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 16px; background: var(--panel); border-bottom: 1px solid var(--border); }
+header.app h1 { font-size: 18px; margin: 0; }
+header.app h1 small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+nav.tabs { display: flex; gap: 2px; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border); overflow-x: auto; }
+nav.tabs button { border: 0; background: none; padding: 10px 14px; font: inherit; color: var(--ink2); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+nav.tabs button.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+nav.tabs .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--warn); color: #000; font-size: 11px; text-align: center; }
+main { padding: 16px; max-width: 1500px; margin: 0 auto; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+section.card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 16px; }
+section.card > h2 { font-size: 16px; margin: 0 0 10px; }
+section.card > h3 { font-size: 14px; margin: 14px 0 8px; }
+.hint { color: var(--ink2); font-size: 13px; margin: 4px 0 10px; }
+.grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px 16px; }
+.grid-form label, .field { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--ink2); }
+.inline { display: inline-flex; flex-direction: row !important; align-items: center; gap: 6px; }
+input, select, textarea, button { font: inherit; color: inherit; }
+input[type=text], input:not([type]), input[type=datetime-local], input[type=number], select, textarea {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px; min-width: 0;
+}
+textarea { width: 100%; font-family: Consolas, "Courier New", monospace; font-size: 12.5px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+button.btn, label.btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border); background: var(--surface); padding: 5px 11px; border-radius: 5px; cursor: pointer; font-size: 13px; color: var(--ink); }
+button.btn:hover, label.btn:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+button.danger:hover { border-color: var(--crit); color: var(--crit-ink); }
+label.btn input[type=file] { display: none; }
+.lang-switch button { padding: 4px 9px; }
+.lang-switch button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+table.data { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.data th, table.data td { border-bottom: 1px solid var(--grid); padding: 4px 6px; text-align: left; vertical-align: middle; }
+table.data th { background: var(--surface); color: var(--ink2); font-weight: 600; position: sticky; top: 0; white-space: nowrap; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.data tr.warn td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+table.data tr.err td:first-child { box-shadow: inset 3px 0 0 var(--crit); }
+#map-table { width: max-content; min-width: 100%; }
+#map-table input { width: 100%; padding: 3px 5px; }
+#map-table select { padding: 3px 4px; }
+nav.tabs .badge[hidden] { display: none; }
+#map-table td { padding: 2px 3px; }
+.w-name { width: 190px !important; } .w-xs { width: 52px !important; } .w-s { width: 72px !important; } .w-m { width: 120px !important; } .w-desc { width: 220px !important; }
+td.calc { color: var(--ink2); font-family: Consolas, monospace; font-size: 12px; white-space: nowrap; }
+td.actions { white-space: nowrap; }
+td.actions button { border: 1px solid transparent; background: none; cursor: pointer; padding: 2px 5px; border-radius: 4px; color: var(--ink2); }
+td.actions button:hover { border-color: var(--border); color: var(--ink); }
+.msg-list { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13px; }
+.msg-list li { padding: 3px 0 3px 22px; position: relative; }
+.msg-list li::before { position: absolute; left: 2px; top: 3px; }
+.msg-list li.err::before { content: "✖"; color: var(--crit-ink); }
+.msg-list li.warn::before { content: "▲"; color: var(--warn-ink); }
+.msg-list li.ok::before { content: "✔"; color: var(--good-ink); }
+.st { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 12px; white-space: nowrap; }
+.st-pass { color: var(--good-ink); } .st-fail { color: var(--crit-ink); } .st-unk { color: var(--warn-ink); }
+.st-na, .st-nodata { color: var(--muted); font-weight: 400; }
+.kpis { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.kpi { border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; min-width: 120px; background: var(--surface); }
+.kpi b { display: block; font-size: 20px; }
+.kpi span { font-size: 12px; color: var(--ink2); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
+details.raw summary { cursor: pointer; color: var(--ink2); font-size: 13px; margin: 8px 0; }
+details.raw pre { max-height: 260px; overflow: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 8px; font-size: 12px; }
+.muted { color: var(--muted); }
+.mono { font-family: Consolas, "Courier New", monospace; }
+/* charts */
+.chart { position: relative; margin: 10px 0 18px; break-inside: avoid; }
+.chart h4 { margin: 0 0 4px; font-size: 13px; }
+.chart .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+.chart .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.chart svg { max-width: 100%; height: auto; display: block; }
+.chart svg text { font-size: 11px; fill: var(--muted); font-family: inherit; }
+.chart svg text.end-label { fill: var(--ink2); }
+.chart svg .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart svg .axis { stroke: var(--muted); stroke-width: 1; }
+.chart svg .xh { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font-size: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.15); white-space: nowrap; display: none; z-index: 2; }
+.chart .tip i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.chart .tip .v { float: right; margin-left: 14px; font-variant-numeric: tabular-nums; color: var(--ink); }
+/* report */
+#report-preview { background: #8a8a86; padding: 18px; border-radius: 8px; overflow-x: auto; }
+.page { background: #fff; color: #111; width: 210mm; min-height: 297mm; margin: 0 auto 18px; padding: 16mm 14mm; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.report { color-scheme: light; --ink: #111; --ink2: #444; --muted: #777; --grid: #ddd; --border: #ccc; --panel: #fff; --surface: #fafaf8;
+  --good-ink: #006300; --warn-ink: #8a5a00; --crit-ink: #b02a2a;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948; }
+.report h1 { font-size: 22pt; margin: 0 0 4px; }
+.report h2 { font-size: 14pt; margin: 0 0 8px; border-bottom: 2px solid #2a78d6; padding-bottom: 3px; }
+.report h3 { font-size: 11pt; margin: 14px 0 6px; }
+.report .sub { color: #555; margin-bottom: 18mm; }
+.report table { border-collapse: collapse; width: 100%; font-size: 9pt; margin-bottom: 10px; }
+.report th, .report td { border: 1px solid #ccc; padding: 3px 5px; text-align: left; vertical-align: top; }
+.report th { background: #f0f0ec; }
+.report td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.report table.meta { font-size: 11pt; }
+.report table.meta th { width: 38%; }
+.report .kpi { background: #fafaf8; border-color: #ccc; }
+.report .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 20mm; margin-top: 30mm; }
+.report .sign div { border-top: 1px solid #333; padding-top: 4px; font-size: 10pt; text-align: center; }
+.report .notes { white-space: pre-wrap; border: 1px solid #ccc; padding: 6px 8px; font-size: 10pt; min-height: 12mm; }
+.report .section + .section { margin-top: 10mm; }
+@page { size: A4; margin: 12mm 10mm 14mm; }
+@media print {
+  :root { color-scheme: light; --bg: #fff; --panel: #fff; --surface: #fff; --ink: #111; }
+  body { background: #fff; font-size: 10pt; }
+  header.app, nav.tabs, .no-print, .tab-panel { display: none !important; }
+  #tab-report { display: block !important; }
+  main { padding: 0; max-width: none; }
+  #report-preview { background: none; padding: 0; }
+  .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; break-after: page; }
+  .page:last-child { break-after: auto; }
+  .report tr, .chart { break-inside: avoid; }
+}
+@media (max-width: 640px) {
+  main { padding: 10px; }
+  .page { width: 100%; padding: 8mm; }
+}
+</style>
+<style id="page-style"></style>
+</head>
+<body>
+<header class="app no-print">
+  <h1>ModScan Helper <small data-i18n="app_sub"></small></h1>
+  <div class="toolbar">
+    <button class="btn" id="btn-new" data-i18n="btn_new"></button>
+    <label class="btn"><span data-i18n="btn_open"></span><input type="file" id="file-project" accept=".json"></label>
+    <button class="btn" id="btn-save" data-i18n="btn_save"></button>
+    <span class="lang-switch">
+      <button class="btn" data-lang="hu">HU</button><button class="btn" data-lang="en">EN</button>
+    </span>
+  </div>
+</header>
+<nav class="tabs no-print" id="tabs">
+  <button data-tab="project" class="active" data-i18n="tab_project"></button>
+  <button data-tab="map"><span data-i18n="tab_map"></span><span class="badge" id="badge-map" hidden></span></button>
+  <button data-tab="gen" data-i18n="tab_gen"></button>
+  <button data-tab="eval" data-i18n="tab_eval"></button>
+  <button data-tab="report" data-i18n="tab_report"></button>
+</nav>
+<main>
+<!-- PROJECT -->
+<div class="tab-panel active" id="tab-project">
+  <section class="card">
+    <h2 data-i18n="proj_title"></h2>
+    <p class="hint" data-i18n="proj_hint"></p>
+    <div class="grid-form">
+      <label><span data-i18n="f_name"></span><input data-proj="name"></label>
+      <label><span data-i18n="f_number"></span><input data-proj="number"></label>
+      <label><span data-i18n="f_author"></span><input data-proj="author"></label>
+      <label><span data-i18n="f_site"></span><input data-proj="site"></label>
+      <label><span data-i18n="f_datetime"></span><input type="datetime-local" step="1" data-proj="datetime"></label>
+      <label class="inline" style="align-self:end"><input type="checkbox" data-proj="autoDate"><span data-i18n="f_autodate"></span></label>
+    </div>
+    <label class="field" style="margin-top:10px"><span data-i18n="f_notes"></span><textarea rows="3" data-proj="notes" style="font-family:inherit;font-size:13px"></textarea></label>
+  </section>
+  <section class="card">
+    <h2 data-i18n="set_title"></h2>
+    <div class="grid-form">
+      <label><span data-i18n="set_addr"></span>
+        <select data-set="addrMode">
+          <option value="modscan" data-i18n="addr_modscan"></option>
+          <option value="modicon" data-i18n="addr_modicon"></option>
+          <option value="pdu0" data-i18n="addr_pdu0"></option>
+        </select></label>
+      <label><span data-i18n="set_wo"></span>
+        <select data-set="wordOrder">
+          <option value="ABCD" data-i18n="wo_abcd"></option>
+          <option value="CDAB" data-i18n="wo_cdab"></option>
+        </select></label>
+      <label><span data-i18n="set_gap"></span><input type="number" min="0" max="100" data-set="maxGap"></label>
+      <label><span data-i18n="set_eval"></span>
+        <select data-set="evalMode">
+          <option value="all" data-i18n="eval_all"></option>
+          <option value="last" data-i18n="eval_last"></option>
+          <option value="avg" data-i18n="eval_avg"></option>
+        </select></label>
+    </div>
+    <p class="hint" data-i18n="set_hint"></p>
+  </section>
+</div>
+
+<!-- REGISTER MAP -->
+<div class="tab-panel" id="tab-map">
+  <section class="card">
+    <h2 data-i18n="map_title"></h2>
+    <p class="hint" data-i18n="map_hint"></p>
+    <div class="row">
+      <button class="btn primary" id="btn-add" data-i18n="btn_add"></button>
+      <label class="btn"><span data-i18n="btn_import_csv"></span><input type="file" id="file-map" accept=".csv,.txt"></label>
+      <button class="btn" id="btn-export-csv" data-i18n="btn_export_csv"></button>
+      <button class="btn" id="btn-demo" data-i18n="btn_demo"></button>
+      <button class="btn danger" id="btn-clear" data-i18n="btn_clear"></button>
+    </div>
+    <div class="table-wrap">
+      <table class="data" id="map-table">
+        <thead><tr>
+          <th>#</th><th data-i18n="c_name"></th><th data-i18n="c_node"></th><th data-i18n="c_fc"></th><th data-i18n="c_addr"></th>
+          <th data-i18n="c_ms"></th><th data-i18n="c_type"></th><th data-i18n="c_count"></th><th data-i18n="c_wo"></th>
+          <th data-i18n="c_scale"></th><th data-i18n="c_offset"></th><th data-i18n="c_unit"></th><th data-i18n="c_expected"></th>
+          <th data-i18n="c_tol"></th><th data-i18n="c_toltype"></th><th data-i18n="c_control"></th><th data-i18n="c_desc"></th><th></th>
+        </tr></thead>
+        <tbody id="map-body"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="map-empty" data-i18n="map_empty"></p>
+    <ul class="msg-list" id="map-msgs"></ul>
+  </section>
+</div>
+
+<!-- GENERATE -->
+<div class="tab-panel" id="tab-gen">
+  <section class="card">
+    <h2 data-i18n="gen_script_title"></h2>
+    <p class="hint" data-i18n="gen_script_hint"></p>
+    <div class="row">
+      <label class="field"><span data-i18n="gen_filename"></span><input id="script-name" style="min-width:240px"></label>
+      <button class="btn primary" id="btn-dl-script" data-i18n="btn_dl_script"></button>
+      <button class="btn" id="btn-copy-script" data-i18n="btn_copy"></button>
+    </div>
+    <ul class="msg-list" id="gen-msgs"></ul>
+    <textarea id="script-out" rows="16" readonly spellcheck="false"></textarea>
+  </section>
+  <section class="card">
+    <h2 data-i18n="gen_scan_title"></h2>
+    <p class="hint" data-i18n="gen_scan_hint"></p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>#</th><th data-i18n="c_node"></th><th data-i18n="b_type"></th><th data-i18n="b_addr"></th><th class="num" data-i18n="b_len"></th><th data-i18n="b_points"></th></tr></thead>
+        <tbody id="blocks-body"></tbody>
+      </table>
+    </div>
+    <h3 data-i18n="gen_steps_title"></h3>
+    <ol id="scan-steps" class="hint" style="padding-left:20px"></ol>
+    <button class="btn" id="btn-dl-steps" data-i18n="btn_dl_steps"></button>
+  </section>
+</div>
+
+<!-- EVALUATE -->
+<div class="tab-panel" id="tab-eval">
+  <section class="card">
+    <h2 data-i18n="log_title"></h2>
+    <p class="hint" data-i18n="log_hint"></p>
+    <div class="row">
+      <label class="btn primary"><span data-i18n="btn_load_log"></span><input type="file" id="file-log" accept=".txt,.log,.csv"></label>
+      <button class="btn" id="btn-clear-log" data-i18n="btn_clear_data"></button>
+      <span class="muted" id="log-file"></span>
+    </div>
+    <div class="kpis" id="log-kpis"></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>#</th><th data-i18n="c_name"></th><th data-i18n="c_fc"></th><th data-i18n="c_ms"></th><th data-i18n="c_control"></th><th data-i18n="c_expected"></th><th data-i18n="r_auto"></th><th data-i18n="r_override"></th><th data-i18n="r_comment"></th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+    <details class="raw"><summary data-i18n="raw_preview"></summary><pre id="log-raw"></pre></details>
+  </section>
+
+  <section class="card">
+    <h2 data-i18n="cap_title"></h2>
+    <p class="hint" data-i18n="cap_hint"></p>
+    <div class="row">
+      <label class="btn primary"><span data-i18n="btn_load_cap"></span><input type="file" id="file-cap" accept=".txt,.log,.csv"></label>
+      <button class="btn" id="btn-demo-cap" data-i18n="btn_demo_cap"></button>
+      <button class="btn" id="btn-clear-cap" data-i18n="btn_clear_data"></button>
+      <span class="muted" id="cap-file"></span>
+    </div>
+    <div class="row">
+      <label class="field"><span data-i18n="cap_disp"></span>
+        <select data-cap="display">
+          <option value="auto" data-i18n="disp_auto"></option>
+          <option value="dec" data-i18n="disp_dec"></option>
+          <option value="hex" data-i18n="disp_hex"></option>
+          <option value="bin" data-i18n="disp_bin"></option>
+          <option value="eng" data-i18n="disp_eng"></option>
+        </select></label>
+      <label class="field"><span data-i18n="cap_map"></span>
+        <select data-cap="mapping">
+          <option value="auto" data-i18n="map_auto"></option>
+          <option value="addr" data-i18n="map_addr"></option>
+          <option value="block" data-i18n="map_block"></option>
+          <option value="name" data-i18n="map_name"></option>
+        </select></label>
+      <label class="field"><span data-i18n="cap_block"></span><select data-cap="block" id="cap-block"></select></label>
+      <label class="field"><span data-i18n="cap_node"></span><select data-cap="node" id="cap-node"></select></label>
+    </div>
+    <ul class="msg-list" id="cap-info"></ul>
+    <div class="kpis" id="cap-kpis"></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th data-i18n="c_chart"></th><th data-i18n="c_name"></th><th data-i18n="c_unit"></th><th class="num">n</th><th class="num">Min</th><th class="num">Max</th><th class="num" data-i18n="c_avg"></th><th class="num" data-i18n="c_last"></th><th data-i18n="c_expected"></th><th data-i18n="c_status"></th></tr></thead>
+        <tbody id="cap-body"></tbody>
+      </table>
+    </div>
+    <div id="cap-charts"></div>
+    <details class="raw"><summary data-i18n="raw_preview"></summary><pre id="cap-raw"></pre></details>
+  </section>
+</div>
+
+<!-- REPORT -->
+<div class="tab-panel" id="tab-report">
+  <section class="card no-print">
+    <h2 data-i18n="rep_title"></h2>
+    <p class="hint" data-i18n="rep_hint"></p>
+    <div class="row">
+      <label class="inline"><input type="checkbox" data-rep="incMap"><span data-i18n="rep_map"></span></label>
+      <label class="inline"><input type="checkbox" data-rep="incScript"><span data-i18n="rep_script"></span></label>
+      <label class="inline"><input type="checkbox" data-rep="incCapture"><span data-i18n="rep_capture"></span></label>
+      <label class="inline"><input type="checkbox" data-rep="incCharts"><span data-i18n="rep_charts"></span></label>
+    </div>
+    <div class="row">
+      <button class="btn" id="btn-rep-refresh" data-i18n="btn_refresh"></button>
+      <button class="btn primary" id="btn-print" data-i18n="btn_print"></button>
+    </div>
+  </section>
+  <div id="report-preview"></div>
+</div>
+</main>
+
+<script>
+'use strict';
+/* ===================== i18n ===================== */
+const I18N = {
+  hu: {
+    app_sub: 'szkriptgenerátor és kiértékelő',
+    btn_new: 'Új projekt', btn_open: 'Projekt megnyitása…', btn_save: 'Projekt mentése',
+    tab_project: '1. Projekt', tab_map: '2. Regisztertérkép', tab_gen: '3. Generálás', tab_eval: '4. Kiértékelés', tab_report: '5. Riport',
+    proj_title: 'Projektadatok', proj_hint: 'Ezek az adatok a riport első oldalára kerülnek. A projekt automatikusan mentődik a böngészőben, de a „Projekt mentése” gombbal fájlba is elmentheted.',
+    f_name: 'Projekt neve', f_number: 'Projektszám', f_author: 'Készítette', f_site: 'Helyszín / berendezés', f_datetime: 'Dátum / idő',
+    f_autodate: 'Automatikus (riport készítésekor az aktuális idő)', f_notes: 'Megjegyzés',
+    set_title: 'Beállítások', set_addr: 'Címek megadási módja', addr_modscan: 'ModScan cím (1-alapú, pl. 100 → 40100)',
+    addr_modicon: 'Modicon formátum (pl. 40100 vagy 400100)', addr_pdu0: 'Protokoll offset (0-alapú, pl. 99 → 40100)',
+    set_wo: 'Alapértelmezett szósorrend (32/64 bit)', wo_abcd: 'ABCD – felső szó elöl (big-endian)', wo_cdab: 'CDAB – szócserélt (alsó szó elöl)',
+    set_gap: 'Lekérdezési blokk: max. kihagyott cím', set_eval: 'Mérés kiértékelése',
+    eval_all: 'Minden minta a tűrésen belül', eval_last: 'Utolsó minta', eval_avg: 'Átlag',
+    set_hint: 'A gyártói regisztertáblák gyakran 0-alapú címet vagy 40001-es formát használnak. Ha minden cím eggyel elcsúszik, itt kell átállítani.',
+    map_title: 'Regisztertérkép', map_hint: 'Soronként egy mérési vagy írási pont. Az elvárt értéket mérnöki egységben add meg (skála és offset után). Több értéket „;” jellel választhatsz el. A tizedesvessző is elfogadott.',
+    btn_add: '+ Új sor', btn_import_csv: 'CSV import…', btn_export_csv: 'CSV export', btn_demo: 'Demó adatok', btn_clear: 'Összes törlése',
+    c_name: 'Név', c_node: 'Node', c_fc: 'FC', c_addr: 'Cím', c_ms: 'ModScan cím', c_type: 'Típus', c_count: 'Db', c_wo: 'Szósorr.',
+    c_scale: 'Skála', c_offset: 'Offset', c_unit: 'Egység', c_expected: 'Elvárt / írandó', c_tol: 'Tűrés', c_toltype: 'Tűrés típ.',
+    c_control: 'Ellenőrzés', c_desc: 'Leírás', c_chart: 'Grafikon', c_avg: 'Átlag', c_last: 'Utolsó', c_status: 'Eredmény',
+    map_empty: 'Még nincs pont. Adj hozzá egy sort, importálj CSV-t, vagy töltsd be a demó adatokat.',
+    fc1: '01 – Coil Status (0x)', fc2: '02 – Input Status (1x)', fc3: '03 – Holding Reg. (4x)', fc4: '04 – Input Reg. (3x)',
+    fc5: '05 – Coil írás', fc6: '06 – Regiszter írás', fc15: '15 – Több coil írása', fc16: '16 – Több regiszter írása',
+    wo_def: 'alap.', tol_abs: 'abszolút', tol_pct: '%',
+    ctl_auto: 'Auto', ctl_T: 'T – adat ellenőrzés', ctl_pct: '% – tűrés (FC3/4, 16 bit)', ctl_D: 'D – csak darabszám', ctl_R: 'R – nincs válasz',
+    ctl_1: '1 – kivétel 01', ctl_2: '2 – kivétel 02', ctl_4: '4 – kivétel 04', ctl_6: '6 – kivétel 06', ctl_C: 'C – hibás CRC',
+    act_up: 'Fel', act_down: 'Le', act_dup: 'Másolás', act_del: 'Törlés',
+    gen_script_title: 'ModScan tesztszkript', gen_script_hint: 'A ModScan Setup → Extended Options → Script Files menüjében futtatható CSV. A nevek ékezet nélkül kerülnek bele, mert a régi ModScan nem kezeli az ékezetes karaktereket. Futtatáskor a logot mentsd szöveges fájlba, és a 4. lapon töltsd vissza.',
+    gen_filename: 'Fájlnév', btn_dl_script: 'Szkript letöltése', btn_copy: 'Másolás vágólapra', copied: 'Vágólapra másolva.',
+    gen_scan_title: 'Folyamatos lekérdezés (Text Capture) – ModScan dokumentumok', gen_scan_hint: 'Trendeléshez a pontokból a program összefüggő lekérdezési blokkokat képez. Mindegyikhez nyiss egy ModScan dokumentumot ezekkel a beállításokkal, és indítsd el a Text Capture-t.',
+    b_type: 'Pont típus', b_addr: 'Kezdőcím (Address)', b_len: 'Hossz (Length)', b_points: 'Tartalmazott pontok',
+    gen_steps_title: 'Lépések', btn_dl_steps: 'Utasítások letöltése (.txt)',
+    steps: [
+      'Connection → Connect: válaszd ki a soros portot / TCP kapcsolatot a slave beállításaival.',
+      'Minden fenti blokkhoz: File → New, majd add meg a Device Id, MODBUS Point Type, Address és Length értékeket.',
+      'Setup → Display Options: válaszd a <b>Decimal</b> (vagy Hex) megjelenítést, hogy a nyers regiszterek kerüljenek a fájlba. A 32/64 bites értékeket ez a program dekódolja.',
+      'Setup → Text Capture: adj meg egy fájlnevet. A gyűjtés a Capture Off paranccsal áll le.',
+      'A kész txt fájlt a 4. Kiértékelés lapon töltsd be.'
+    ],
+    log_title: 'Szkript futtatási eredmény (log)', log_hint: 'Töltsd be a ModScan szkriptfuttatás eredményfájlját. A program a tesztnevek alapján keresi a PASS/FAIL jellegű sorokat. Az automatikus eredményt kézzel felülírhatod, és megjegyzést is fűzhetsz hozzá; ezek is bekerülnek a riportba.',
+    btn_load_log: 'Log betöltése…', btn_clear_data: 'Adatok törlése', raw_preview: 'Nyers fájl előnézet',
+    r_auto: 'Automatikus', r_override: 'Kézi eredmény', r_comment: 'Megjegyzés', ov_auto: '(automatikus)',
+    st_pass: 'MEGFELELT', st_fail: 'NEM FELELT MEG', st_unk: 'NEM EGYÉRTELMŰ', st_na: 'NINCS ELVÁRÁS', st_nodata: 'NINCS ADAT', st_notfound: 'NEM TALÁLHATÓ',
+    k_total: 'pont összesen', k_pass: 'megfelelt', k_fail: 'nem felelt meg', k_other: 'egyéb / nincs adat', k_samples: 'minta', k_span: 'időtartam',
+    log_lines: '{0} sor beolvasva, ebből {1} sor köthető tesztponthoz.',
+    cap_title: 'Folyamatos mérés (Text Capture)', cap_hint: 'Töltsd be a ModScan Text Capture fájlját. A program felismeri a „40101: <215>” párokat és a tagolt (CSV/TAB) táblázatokat, majd a regisztertérkép alapján dekódol és skáláz. Ha a felismerés nem tökéletes, állítsd át a formátumot vagy a hozzárendelést.',
+    btn_load_cap: 'Mérésfájl betöltése…', btn_demo_cap: 'Demó mérés generálása',
+    cap_disp: 'Értékek formátuma', disp_auto: 'Automatikus', disp_dec: 'Decimális (nyers regiszter)', disp_hex: 'Hexadecimális', disp_bin: 'Bináris', disp_eng: 'Már dekódolt / mérnöki érték',
+    cap_map: 'Hozzárendelés', map_auto: 'Automatikus', map_addr: 'Cím szerint (40101: <…>)', map_block: 'Oszlop = blokk címei', map_name: 'Fejléc = pont neve',
+    cap_block: 'Blokk (oszlop-hozzárendeléshez)', cap_node: 'Node (cím szerinti hozzárendeléshez)', node_all: 'összes',
+    cap_fmt_pairs: 'Felismert formátum: cím–érték párok ({0} rekord).', cap_fmt_table: 'Felismert formátum: tagolt táblázat, elválasztó: „{0}”, {1} értékoszlop, {2} rekord.',
+    cap_fmt_none: 'Nem sikerült értékeket felismerni a fájlban.', cap_time_yes: 'Időbélyeg felismerve: {0} – {1}.', cap_time_no: 'Nem található időbélyeg, a vízszintes tengelyen a minta sorszáma lesz.',
+    cap_mapped: 'Hozzárendelés: {0}. {1} csatornához találtam adatot, {2} csatornához nem.', cap_demo_note: 'Ez demó adat, feltételezett ModScan formátumban.',
+    sample_no: 'Minta #', chart_none: 'Válassz ki legalább egy csatornát a táblázatban.',
+    rep_title: 'Riport / PDF export', rep_hint: 'Az előnézet a nyomtatási képet mutatja. PDF készítéséhez kattints a „Nyomtatás / PDF” gombra, és a nyomtatási ablakban a „Mentés PDF-ként” célt válaszd. A fejlécek és láblécek kikapcsolását javaslom.',
+    rep_map: 'Regisztertérkép', rep_script: 'Szkript eredmények', rep_capture: 'Mérési statisztika', rep_charts: 'Grafikonok',
+    btn_refresh: 'Előnézet frissítése', btn_print: 'Nyomtatás / PDF',
+    rp_title: 'Modbus mérési jegyzőkönyv', rp_sub: 'ModScan alapú regiszterellenőrzés és mérés', rp_summary: 'Összefoglaló', rp_notes: 'Megjegyzés',
+    rp_sign1: 'Készítette', rp_sign2: 'Ellenőrizte / átvette', rp_map: 'Regisztertérkép', rp_script: 'Szkript teszt eredmények', rp_capture: 'Folyamatos mérés',
+    rp_charts: 'Grafikonok', rp_script_k: 'Szkript teszt', rp_cap_k: 'Mérés', rp_file: 'Forrásfájl', rp_period: 'Időszak', rp_samples: 'Minták száma',
+    rp_nodata: 'Nincs betöltött adat.', rp_page: 'oldal',
+    confirm_new: 'Biztosan új projektet kezdesz? A jelenlegi adatok törlődnek (előtte érdemes elmenteni).',
+    confirm_clear: 'Biztosan törlöd az összes pontot?', confirm_demo: 'A demó adatok felülírják a jelenlegi regisztertérképet. Folytatod?',
+    imported: '{0} pont importálva.', import_err: 'A fájl nem olvasható: {0}',
+    v_noname: 'nincs neve', v_dupname: 'a név ismétlődik („{0}”), a logot nem lehet egyértelműen párosítani', v_node: 'a Node 0–255 közötti legyen',
+    v_addr: 'érvénytelen cím', v_addr4: 'a ModScan cím nagyobb, mint 9999 – ellenőrizd, hogy a ModScan verziód kezeli-e', v_bittype: 'bit funkciókódhoz (01/02/05/15) csak „bool” típus tartozhat',
+    v_regtype: 'regiszter funkciókódhoz nem lehet „bool” típus', v_len: 'a hossz ({0}) meghaladja a Modbus limitet ({1})', v_fc6: 'a 06-os kód csak 1 regisztert ír, 32/64 bites értékhez a 16-os kódot használd',
+    v_fc5: 'az 05-ös kód csak 1 coilt ír, többhöz a 15-öset használd', v_wnodata: 'írási kódhoz meg kell adni az írandó értéket', v_count: '{0} érték van megadva, de a darabszám {1}',
+    v_pct: 'a % tűrés a ModScanben csak FC3/4 16 bites regiszterre és egész százalékra működik', v_bits32: 'egy adatmező legfeljebb 32 bitet tartalmazhat', v_scale: 'a skála nem lehet 0',
+    v_ok: 'Nincs hiba, a szkript generálható.', row: '{0}. sor', ctl_auto_note: 'Auto ellenőrzés: {0}',
+    no_points: 'Nincs pont a regisztertérképen.', no_blocks: 'Nincs olvasható pont.',
+  },
+  en: {
+    app_sub: 'script generator & evaluator',
+    btn_new: 'New project', btn_open: 'Open project…', btn_save: 'Save project',
+    tab_project: '1. Project', tab_map: '2. Register map', tab_gen: '3. Generate', tab_eval: '4. Evaluate', tab_report: '5. Report',
+    proj_title: 'Project data', proj_hint: 'This data goes on the first page of the report. The project is saved in the browser automatically; use "Save project" to keep a file copy.',
+    f_name: 'Project name', f_number: 'Project number', f_author: 'Prepared by', f_site: 'Site / equipment', f_datetime: 'Date / time',
+    f_autodate: 'Automatic (current time when the report is generated)', f_notes: 'Notes',
+    set_title: 'Settings', set_addr: 'Address entry mode', addr_modscan: 'ModScan address (1-based, e.g. 100 → 40100)',
+    addr_modicon: 'Modicon notation (e.g. 40100 or 400100)', addr_pdu0: 'Protocol offset (0-based, e.g. 99 → 40100)',
+    set_wo: 'Default word order (32/64 bit)', wo_abcd: 'ABCD – high word first (big-endian)', wo_cdab: 'CDAB – word swapped (low word first)',
+    set_gap: 'Poll block: max. skipped addresses', set_eval: 'Measurement evaluation',
+    eval_all: 'Every sample within tolerance', eval_last: 'Last sample', eval_avg: 'Average',
+    set_hint: 'Vendor register tables often use 0-based addresses or 40001-style notation. If every address is off by one, change it here.',
+    map_title: 'Register map', map_hint: 'One read or write point per row. Enter expected values in engineering units (after scale and offset). Separate multiple values with ";".',
+    btn_add: '+ Add row', btn_import_csv: 'Import CSV…', btn_export_csv: 'Export CSV', btn_demo: 'Demo data', btn_clear: 'Clear all',
+    c_name: 'Name', c_node: 'Node', c_fc: 'FC', c_addr: 'Address', c_ms: 'ModScan addr.', c_type: 'Type', c_count: 'Qty', c_wo: 'Word ord.',
+    c_scale: 'Scale', c_offset: 'Offset', c_unit: 'Unit', c_expected: 'Expected / write', c_tol: 'Tolerance', c_toltype: 'Tol. type',
+    c_control: 'Check', c_desc: 'Description', c_chart: 'Chart', c_avg: 'Average', c_last: 'Last', c_status: 'Result',
+    map_empty: 'No points yet. Add a row, import a CSV or load the demo data.',
+    fc1: '01 – Coil Status (0x)', fc2: '02 – Input Status (1x)', fc3: '03 – Holding Reg. (4x)', fc4: '04 – Input Reg. (3x)',
+    fc5: '05 – Write coil', fc6: '06 – Write register', fc15: '15 – Write coils', fc16: '16 – Write registers',
+    wo_def: 'default', tol_abs: 'absolute', tol_pct: '%',
+    ctl_auto: 'Auto', ctl_T: 'T – verify data', ctl_pct: '% – tolerance (FC3/4, 16 bit)', ctl_D: 'D – quantity only', ctl_R: 'R – no response',
+    ctl_1: '1 – exception 01', ctl_2: '2 – exception 02', ctl_4: '4 – exception 04', ctl_6: '6 – exception 06', ctl_C: 'C – bad CRC',
+    act_up: 'Up', act_down: 'Down', act_dup: 'Duplicate', act_del: 'Delete',
+    gen_script_title: 'ModScan test script', gen_script_hint: 'A CSV you can run from ModScan Setup → Extended Options → Script Files. Names are written without accents because the old ModScan cannot handle accented characters. Save the run log to a text file and load it on tab 4.',
+    gen_filename: 'File name', btn_dl_script: 'Download script', btn_copy: 'Copy to clipboard', copied: 'Copied to clipboard.',
+    gen_scan_title: 'Continuous polling (Text Capture) – ModScan documents', gen_scan_hint: 'For trending, the points are merged into contiguous poll blocks. Open one ModScan document per block with these settings and start Text Capture.',
+    b_type: 'Point type', b_addr: 'Start address', b_len: 'Length', b_points: 'Contained points',
+    gen_steps_title: 'Steps', btn_dl_steps: 'Download instructions (.txt)',
+    steps: [
+      'Connection → Connect: select the serial port / TCP connection matching the slave settings.',
+      'For each block above: File → New, then enter Device Id, MODBUS Point Type, Address and Length.',
+      'Setup → Display Options: choose <b>Decimal</b> (or Hex) so raw registers are captured. This tool decodes 32/64-bit values.',
+      'Setup → Text Capture: enter a file name. Stop collecting with Capture Off.',
+      'Load the resulting txt file on tab 4 (Evaluate).'
+    ],
+    log_title: 'Script run result (log)', log_hint: 'Load the result file of the ModScan script run. Lines that look like PASS/FAIL are matched to tests by name. You can override the automatic result and add a comment; both go into the report.',
+    btn_load_log: 'Load log…', btn_clear_data: 'Clear data', raw_preview: 'Raw file preview',
+    r_auto: 'Automatic', r_override: 'Manual result', r_comment: 'Comment', ov_auto: '(automatic)',
+    st_pass: 'PASS', st_fail: 'FAIL', st_unk: 'UNCLEAR', st_na: 'NO EXPECTATION', st_nodata: 'NO DATA', st_notfound: 'NOT FOUND',
+    k_total: 'points total', k_pass: 'passed', k_fail: 'failed', k_other: 'other / no data', k_samples: 'samples', k_span: 'duration',
+    log_lines: '{0} lines read, {1} of them matched to a test point.',
+    cap_title: 'Continuous measurement (Text Capture)', cap_hint: 'Load a ModScan Text Capture file. "40101: <215>" pairs and delimited (CSV/TAB) tables are recognised, then decoded and scaled using the register map. If detection is off, change the format or mapping.',
+    btn_load_cap: 'Load capture file…', btn_demo_cap: 'Generate demo capture',
+    cap_disp: 'Value format', disp_auto: 'Automatic', disp_dec: 'Decimal (raw register)', disp_hex: 'Hexadecimal', disp_bin: 'Binary', disp_eng: 'Already decoded / engineering value',
+    cap_map: 'Mapping', map_auto: 'Automatic', map_addr: 'By address (40101: <…>)', map_block: 'Columns = block addresses', map_name: 'Header = point name',
+    cap_block: 'Block (for column mapping)', cap_node: 'Node (for address mapping)', node_all: 'all',
+    cap_fmt_pairs: 'Detected format: address–value pairs ({0} records).', cap_fmt_table: 'Detected format: delimited table, delimiter "{0}", {1} value columns, {2} records.',
+    cap_fmt_none: 'No values could be recognised in the file.', cap_time_yes: 'Timestamps found: {0} – {1}.', cap_time_no: 'No timestamps found; the x axis shows the sample number.',
+    cap_mapped: 'Mapping: {0}. Data found for {1} channels, missing for {2}.', cap_demo_note: 'This is demo data in an assumed ModScan format.',
+    sample_no: 'Sample #', chart_none: 'Select at least one channel in the table.',
+    rep_title: 'Report / PDF export', rep_hint: 'The preview shows the printed layout. For a PDF click "Print / PDF" and choose "Save as PDF" as the destination. Turning off headers and footers is recommended.',
+    rep_map: 'Register map', rep_script: 'Script results', rep_capture: 'Measurement statistics', rep_charts: 'Charts',
+    btn_refresh: 'Refresh preview', btn_print: 'Print / PDF',
+    rp_title: 'Modbus Test Report', rp_sub: 'ModScan-based register verification and measurement', rp_summary: 'Summary', rp_notes: 'Notes',
+    rp_sign1: 'Prepared by', rp_sign2: 'Checked / accepted by', rp_map: 'Register map', rp_script: 'Script test results', rp_capture: 'Continuous measurement',
+    rp_charts: 'Charts', rp_script_k: 'Script test', rp_cap_k: 'Measurement', rp_file: 'Source file', rp_period: 'Period', rp_samples: 'Number of samples',
+    rp_nodata: 'No data loaded.', rp_page: 'page',
+    confirm_new: 'Start a new project? Current data will be discarded (save it first if needed).',
+    confirm_clear: 'Delete all points?', confirm_demo: 'Demo data will replace the current register map. Continue?',
+    imported: '{0} points imported.', import_err: 'Could not read file: {0}',
+    v_noname: 'has no name', v_dupname: 'duplicate name ("{0}"), the log cannot be matched unambiguously', v_node: 'Node must be 0–255',
+    v_addr: 'invalid address', v_addr4: 'ModScan address above 9999 – check that your ModScan version supports it', v_bittype: 'bit function codes (01/02/05/15) require type "bool"',
+    v_regtype: 'register function codes cannot use type "bool"', v_len: 'length ({0}) exceeds the Modbus limit ({1})', v_fc6: 'FC06 writes a single register; use FC16 for 32/64-bit values',
+    v_fc5: 'FC05 writes a single coil; use FC15 for more', v_wnodata: 'write function codes need a value to write', v_count: '{0} values given but quantity is {1}',
+    v_pct: 'ModScan % tolerance only works for FC3/4 16-bit registers with a whole-number percentage', v_bits32: 'one data field can hold at most 32 bits', v_scale: 'scale cannot be 0',
+    v_ok: 'No problems, the script can be generated.', row: 'Row {0}', ctl_auto_note: 'Auto check: {0}',
+    no_points: 'The register map is empty.', no_blocks: 'No readable points.',
+  }
+};
+let LANG = 'hu';
+function t(k, ...a) {
+  let s = (I18N[LANG] && I18N[LANG][k]) ?? I18N.en[k] ?? k;
+  if (typeof s === 'string') a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); });
+  return s;
+}
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const locale = () => (LANG === 'hu' ? 'hu-HU' : 'en-GB');
+
+/* ===================== State ===================== */
+const STORE_KEY = 'modscanHelper.v1';
+function defaultState() {
+  return {
+    version: 1, lang: 'hu',
+    project: { name: '', number: '', author: '', site: '', datetime: '', autoDate: true, notes: '' },
+    settings: { addrMode: 'modscan', wordOrder: 'ABCD', maxGap: 10, evalMode: 'all' },
+    points: [],
+    log: { fileName: '', text: '', overrides: {} },
+    capture: { fileName: '', text: '', display: 'auto', mapping: 'auto', block: '0', node: '', selected: {}, demo: false },
+    report: { incMap: true, incScript: true, incCapture: true, incCharts: true },
+  };
+}
+let state = defaultState();
+const derived = { log: null, capture: null };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) state = mergeState(JSON.parse(raw));
+  } catch (e) { /* storage unavailable: start fresh */ }
+}
+function mergeState(obj) {
+  const d = defaultState();
+  if (!obj || typeof obj !== 'object') return d;
+  for (const k of ['project', 'settings', 'log', 'capture', 'report']) d[k] = Object.assign(d[k], obj[k] || {});
+  d.points = Array.isArray(obj.points) ? obj.points.map(p => Object.assign(newPoint(), p)) : [];
+  d.lang = obj.lang === 'en' ? 'en' : 'hu';
+  return d;
+}
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch (e) {
+      // Too big for storage (large capture file): keep everything except the raw texts.
+      try { localStorage.setItem(STORE_KEY, JSON.stringify({ ...state, log: { ...state.log, text: '' }, capture: { ...state.capture, text: '' } })); } catch (e2) { /* ignore */ }
+    }
+  }, 300);
+}
+
+/* ===================== Modbus helpers ===================== */
+const DTYPES = ['bool', 'int16', 'uint16', 'int32', 'uint32', 'float32', 'float64'];
+const REG_PER = { bool: 1, int16: 1, uint16: 1, int32: 2, uint32: 2, float32: 2, float64: 4 };
+const FCS = [1, 2, 3, 4, 5, 6, 15, 16];
+const CONTROLS = ['auto', 'T', '%', 'D', 'R', '1', '2', '4', '6', 'C'];
+const isBitFc = fc => [1, 2, 5, 15].includes(+fc);
+const isReadFc = fc => [1, 2, 3, 4].includes(+fc);
+const readFcOf = fc => ({ 1: 1, 2: 2, 3: 3, 4: 4, 5: 1, 15: 1, 6: 3, 16: 3 }[+fc]);
+const PREFIX = { 1: 0, 2: 1, 3: 4, 4: 3 };
+const pi = v => { const n = parseInt(String(v).trim(), 10); return Number.isFinite(n) ? n : NaN; };
+function pf(v, def = NaN) {
+  const s = String(v ?? '').trim();
+  if (s === '') return def;
+  if (/^0x[0-9a-f]+$/i.test(s)) return parseInt(s, 16);
+  const n = Number(s.replace(',', '.'));
+  return Number.isFinite(n) ? n : def;
+}
+const parseList = s => String(s ?? '').split(';').map(x => x.trim()).filter(x => x !== '');
+
+let idSeq = 0;
+function newPoint(extra) {
+  return Object.assign({
+    id: 'p' + Date.now().toString(36) + (idSeq++).toString(36), name: '', node: 1, fc: 3, address: '',
+    dtype: 'int16', count: 1, wo: '', scale: '1', offset: '0', unit: '', expected: '', tol: '', tolType: 'abs', control: 'auto', desc: ''
+  }, extra || {});
+}
+function pointCount(p) { const c = pi(p.count); return c > 0 ? c : 1; }
+function pointLength(p) { return isBitFc(p.fc) ? pointCount(p) : pointCount(p) * REG_PER[p.dtype]; }
+function wordOrder(p) { return p.wo || state.settings.wordOrder; }
+/** Physical (ModScan, 1-based) address of the point, NaN if invalid. */
+function modscanAddr(p) {
+  const n = pi(p.address);
+  if (!Number.isFinite(n) || n < 0) return NaN;
+  switch (state.settings.addrMode) {
+    case 'pdu0': return n + 1;
+    case 'modicon': return n >= 100000 ? n % 100000 : n >= 10000 ? n % 10000 : n;
+    default: return n;
+  }
+}
+function modiconLabel(fcRead, addr) {
+  const pre = PREFIX[fcRead];
+  return addr <= 9999 ? pre + String(addr).padStart(4, '0') : pre + String(addr).padStart(5, '0');
+}
+function msLabel(p) {
+  const a = modscanAddr(p);
+  if (!Number.isFinite(a) || a < 1) return '—';
+  const fr = readFcOf(p.fc), len = pointLength(p);
+  return len > 1 ? modiconLabel(fr, a) + '…' + modiconLabel(fr, a + len - 1) : modiconLabel(fr, a);
+}
+function limitFor(fc) { return ({ 1: 2000, 2: 2000, 3: 125, 4: 125, 5: 1, 6: 1, 15: 1968, 16: 123 })[+fc]; }
+function asciiName(s, max = 40) {
+  return String(s ?? '').replace(/°/g, 'deg').replace(/[…–—]/g, '-').replace(/±/g, '+/-').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '_')
+    .replace(/[,\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+function scriptName(p, i) { return asciiName(p.name) || ('Point ' + (i + 1)); }
+function engToRaw(p, v) {
+  const sc = pf(p.scale, 1) || 1, off = pf(p.offset, 0);
+  const raw = (v - off) / sc;
+  return /float/.test(p.dtype) ? raw : Math.round(raw);
+}
+function expectedAt(p, i) {
+  const list = parseList(p.expected);
+  if (!list.length) return null;
+  const v = pf(list[Math.min(i, list.length - 1)]);
+  return Number.isFinite(v) ? v : null;
+}
+function tolAbs(p, exp) {
+  const tol = pf(p.tol, 0);
+  if (!(tol > 0)) return 0;
+  return p.tolType === 'pct' ? Math.abs(exp) * tol / 100 : tol;
+}
+function withinTol(p, v, exp) {
+  const tol = tolAbs(p, exp);
+  const eps = /float/.test(p.dtype) ? 1e-6 * Math.max(1, Math.abs(exp)) : 1e-9;
+  return Math.abs(v - exp) <= tol + eps;
+}
+
+/** The control code that actually goes into the script. */
+function effectiveControl(p) {
+  if (p.control === '%') return '%' + Math.round(pf(p.tol, 0));
+  if (p.control !== 'auto') return p.control;
+  if (!isReadFc(p.fc)) return 'T';
+  if (!parseList(p.expected).length) return 'D';
+  const tol = pf(p.tol, 0);
+  if (tol > 0) {
+    if (p.tolType === 'pct' && [3, 4].includes(+p.fc) && ['int16', 'uint16'].includes(p.dtype) && Number.isInteger(tol) && !pf(p.offset, 0)) return '%' + tol;
+    return 'D'; // ModScan cannot check this tolerance; the evaluator does it from the data.
+  }
+  if (p.dtype === 'float64') return 'D';
+  if (REG_PER[p.dtype] === 2 && wordOrder(p) === 'CDAB') return 'D';
+  return 'T';
+}
+function fmtFloat(v) {
+  let s = String(+v.toPrecision(7));
+  if (!/[.eE]/.test(s)) s += '.0';
+  return s;
+}
+function scriptData(p, ctrl) {
+  const vals = parseList(p.expected);
+  const verify = ctrl === 'T' || ctrl[0] === '%';
+  if (isReadFc(p.fc) && !verify) return ['0'];
+  if (!vals.length) return ['0'];
+  if (isBitFc(p.fc)) {
+    if (vals.length === 1 && (/^0x/i.test(vals[0]) || pointCount(p) === 1 || !/^[01]$/.test(vals[0]))) {
+      return [/^0x/i.test(vals[0]) ? '0x' + vals[0].slice(2).toUpperCase() : String(pi(vals[0]) || 0)];
+    }
+    let n = 0;
+    vals.slice(0, 32).forEach((b, i) => { if (pf(b, 0)) n += 2 ** i; });
+    return ['0x' + n.toString(16).toUpperCase()];
+  }
+  return vals.map(s => {
+    const v = pf(s);
+    if (!Number.isFinite(v)) return '0';
+    const raw = engToRaw(p, v);
+    return /float/.test(p.dtype) ? fmtFloat(raw) : String(raw);
+  });
+}
+function scriptLines(p, i) {
+  const ctrl = effectiveControl(p);
+  const data = scriptData(p, ctrl);
+  const head = [scriptName(p, i), pi(p.node), +p.fc, modscanAddr(p), pointLength(p)];
+  if (data.length <= 1) return [[...head, data[0] ?? '0', ctrl].join(',')];
+  const lines = [[...head, data[0], '\\'].join(',')];
+  const rest = data.slice(1);
+  while (rest.length) {
+    const chunk = rest.splice(0, 5);
+    while (chunk.length < 5) chunk.push('');
+    lines.push(['', ...chunk, rest.length ? '\\' : ctrl].join(','));
+  }
+  return lines;
+}
+function buildScript() {
+  const P = state.project, now = new Date();
+  const out = [
+    '//',
+    '// ModScan test script - generated by ModScan Helper',
+    '// Project: ' + asciiName(P.name) + (P.number ? ' (' + asciiName(P.number) + ')' : ''),
+    '// Prepared by: ' + asciiName(P.author),
+    '// Generated: ' + now.toISOString().replace('T', ' ').slice(0, 19),
+    '//',
+    '// TEST NAME, NODE, FUNCTION, ADDRESS, LENGTH, DATA, CONTROL CODE',
+    '//',
+  ];
+  state.points.forEach((p, i) => {
+    const exp = parseList(p.expected).join('; ');
+    const info = [p.unit && 'unit ' + p.unit, exp && (isReadFc(p.fc) ? 'expected ' : 'write ') + exp, pf(p.tol, 0) > 0 && 'tol ' + p.tol + (p.tolType === 'pct' ? '%' : ''), p.desc].filter(Boolean).join(', ');
+    out.push('// ' + asciiName((p.name || 'Point ' + (i + 1)) + ' - ' + msLabel(p) + ' ' + p.dtype + (info ? ' - ' + info.replace(/,/g, ';') : ''), 200));
+    out.push(...scriptLines(p, i));
+  });
+  out.push('//', '// END OF SCRIPT', 'end', '');
+  return out.join('\r\n');
+}
+
+/* ===================== Validation ===================== */
+function validatePoints() {
+  const msgs = [];
+  const names = new Map();
+  state.points.forEach((p, i) => {
+    const add = (level, text) => msgs.push({ i, level, text: t('row', i + 1) + ' (' + (p.name || '?') + '): ' + text });
+    const fc = +p.fc;
+    if (!String(p.name).trim()) add('warn', t('v_noname'));
+    const key = scriptName(p, i).toLowerCase();
+    if (names.has(key)) add('warn', t('v_dupname', scriptName(p, i))); else names.set(key, i);
+    const node = pi(p.node);
+    if (!(node >= 0 && node <= 255)) add('err', t('v_node'));
+    const a = modscanAddr(p);
+    if (!Number.isFinite(a) || a < 1 || a + pointLength(p) - 1 > 65536) add('err', t('v_addr'));
+    else if (a + pointLength(p) - 1 > 9999) add('warn', t('v_addr4'));
+    if (isBitFc(fc) && p.dtype !== 'bool') add('err', t('v_bittype'));
+    if (!isBitFc(fc) && p.dtype === 'bool') add('err', t('v_regtype'));
+    const len = pointLength(p);
+    if (fc === 6 && len > 1) add('err', t('v_fc6'));
+    else if (fc === 5 && len > 1) add('err', t('v_fc5'));
+    else if (len > limitFor(fc)) add('err', t('v_len', len, limitFor(fc)));
+    if (!isReadFc(fc) && !parseList(p.expected).length) add('err', t('v_wnodata'));
+    const nv = parseList(p.expected).length;
+    if (nv > 1 && !isBitFc(fc) && nv !== pointCount(p)) add('warn', t('v_count', nv, pointCount(p)));
+    if (p.control === '%' && !([3, 4].includes(fc) && ['int16', 'uint16'].includes(p.dtype) && Number.isInteger(pf(p.tol, 0.5)))) add('warn', t('v_pct'));
+    if (isBitFc(fc) && pointCount(p) > 32 && nv > 0 && effectiveControl(p) === 'T') add('warn', t('v_bits32'));
+    if (pf(p.scale, 1) === 0) add('err', t('v_scale'));
+  });
+  return msgs;
+}
+function renderMsgs(el, msgs) {
+  el.innerHTML = msgs.length ? msgs.map(m => `<li class="${m.level}">${esc(m.text)}</li>`).join('') : `<li class="ok">${esc(t('v_ok'))}</li>`;
+}
+
+/* ===================== Register map UI ===================== */
+function selectHtml(field, value, opts, disabled) {
+  return `<select data-f="${field}"${disabled ? ' disabled' : ''}>` + opts.map(([v, l]) => `<option value="${esc(v)}"${String(value) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('') + '</select>';
+}
+function inputHtml(field, value, cls) { return `<input data-f="${field}" class="${cls || ''}" value="${esc(value)}">`; }
+function controlLabel(c) { return c === '%' ? t('ctl_pct') : t('ctl_' + c); }
+function rowHtml(p, i, levels) {
+  const bit = isBitFc(p.fc);
+  const types = bit ? ['bool'] : DTYPES.filter(d => d !== 'bool');
+  const wide = REG_PER[p.dtype] > 1 && !bit;
+  const cls = levels.get(i) || '';
+  const ctlTitle = p.control === 'auto' ? ` title="${esc(t('ctl_auto_note', effectiveControl(p)))}"` : '';
+  return `<tr data-id="${p.id}" class="${cls}">
+    <td class="num">${i + 1}</td>
+    <td>${inputHtml('name', p.name, 'w-name')}</td>
+    <td>${inputHtml('node', p.node, 'w-xs')}</td>
+    <td>${selectHtml('fc', p.fc, FCS.map(f => [f, t('fc' + f)]))}</td>
+    <td>${inputHtml('address', p.address, 'w-s')}</td>
+    <td class="calc" data-calc="ms">${esc(msLabel(p))}</td>
+    <td>${selectHtml('dtype', p.dtype, types.map(d => [d, d]))}</td>
+    <td>${inputHtml('count', p.count, 'w-xs')}</td>
+    <td>${selectHtml('wo', p.wo, [['', t('wo_def')], ['ABCD', 'ABCD'], ['CDAB', 'CDAB']], !wide)}</td>
+    <td>${inputHtml('scale', p.scale, 'w-s')}</td>
+    <td>${inputHtml('offset', p.offset, 'w-s')}</td>
+    <td>${inputHtml('unit', p.unit, 'w-s')}</td>
+    <td>${inputHtml('expected', p.expected, 'w-m')}</td>
+    <td>${inputHtml('tol', p.tol, 'w-s')}</td>
+    <td>${selectHtml('tolType', p.tolType, [['abs', t('tol_abs')], ['pct', t('tol_pct')]])}</td>
+    <td${ctlTitle}>${selectHtml('control', p.control, CONTROLS.map(c => [c, controlLabel(c)]))}</td>
+    <td>${inputHtml('desc', p.desc, 'w-desc')}</td>
+    <td class="actions"><button data-act="up" title="${esc(t('act_up'))}">↑</button><button data-act="down" title="${esc(t('act_down'))}">↓</button><button data-act="dup" title="${esc(t('act_dup'))}">⧉</button><button data-act="del" title="${esc(t('act_del'))}">✕</button></td>
+  </tr>`;
+}
+function renderMap() {
+  const msgs = validatePoints();
+  const levels = new Map();
+  msgs.forEach(m => { if (m.level === 'err' || !levels.has(m.i)) levels.set(m.i, m.level); });
+  $('#map-body').innerHTML = state.points.map((p, i) => rowHtml(p, i, levels)).join('');
+  $('#map-empty').hidden = state.points.length > 0;
+  updateMapMsgs(msgs);
+}
+function updateMapMsgs(msgs) {
+  msgs = msgs || validatePoints();
+  renderMsgs($('#map-msgs'), state.points.length ? msgs : []);
+  if (!state.points.length) $('#map-msgs').innerHTML = '';
+  const b = $('#badge-map');
+  b.hidden = !msgs.length; b.textContent = msgs.length;
+  const levels = new Map();
+  msgs.forEach(m => { if (m.level === 'err' || !levels.has(m.i)) levels.set(m.i, m.level); });
+  $$('#map-body tr').forEach((tr, i) => { tr.className = levels.get(i) || ''; });
+}
+function onMapInput(e) {
+  const f = e.target.dataset.f; if (!f) return;
+  const tr = e.target.closest('tr'); const p = state.points.find(x => x.id === tr.dataset.id); if (!p) return;
+  p[f] = e.target.value;
+  if (f === 'fc') {
+    if (isBitFc(p.fc)) p.dtype = 'bool'; else if (p.dtype === 'bool') p.dtype = 'int16';
+  }
+  if (f === 'address' && e.type === 'change' && state.settings.addrMode === 'modicon') {
+    const n = pi(p.address);
+    if (n >= 10000) {
+      const pre = n >= 100000 ? Math.floor(n / 100000) : Math.floor(n / 10000);
+      const fcByPre = { 0: 1, 1: 2, 3: 4, 4: 3 }[pre];
+      if (fcByPre && isReadFc(p.fc) && fcByPre !== +p.fc) { p.fc = fcByPre; if (isBitFc(p.fc)) p.dtype = 'bool'; else if (p.dtype === 'bool') p.dtype = 'int16'; }
+    }
+  }
+  if (e.target.tagName === 'SELECT' || (f === 'address' && e.type === 'change')) { renderMap(); }
+  else { tr.querySelector('[data-calc="ms"]').textContent = msLabel(p); updateMapMsgs(); }
+  save();
+}
+function onMapAction(e) {
+  const btn = e.target.closest('button[data-act]'); if (!btn) return;
+  const id = btn.closest('tr').dataset.id; const i = state.points.findIndex(x => x.id === id); if (i < 0) return;
+  const act = btn.dataset.act, P = state.points;
+  if (act === 'up' && i > 0) [P[i - 1], P[i]] = [P[i], P[i - 1]];
+  if (act === 'down' && i < P.length - 1) [P[i + 1], P[i]] = [P[i], P[i + 1]];
+  if (act === 'dup') {
+    const c = newPoint({ ...P[i], id: undefined });
+    c.id = newPoint().id; c.name = P[i].name ? P[i].name + ' (2)' : '';
+    const len = pointLength(P[i]); const a = pi(P[i].address);
+    if (Number.isFinite(a)) c.address = String(a + len);
+    P.splice(i + 1, 0, c);
+  }
+  if (act === 'del') P.splice(i, 1);
+  renderMap(); save();
+}
+function addPoint() {
+  const last = state.points[state.points.length - 1];
+  const p = newPoint();
+  if (last) {
+    Object.assign(p, { node: last.node, fc: last.fc, dtype: last.dtype, wo: last.wo, tolType: last.tolType });
+    const a = pi(last.address); if (Number.isFinite(a)) p.address = String(a + pointLength(last));
+  }
+  state.points.push(p); renderMap(); save();
+  const inp = $(`#map-body tr[data-id="${p.id}"] input[data-f="name"]`); if (inp) inp.focus();
+}
+
+/* ---- CSV import / export ---- */
+const CSV_COLS = ['name', 'node', 'fc', 'address', 'dtype', 'count', 'wo', 'scale', 'offset', 'unit', 'expected', 'tol', 'tolType', 'control', 'desc'];
+function csvCell(v) { v = String(v ?? ''); return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function exportCsv() {
+  const lines = [CSV_COLS.join(';')].concat(state.points.map(p => CSV_COLS.map(c => csvCell(p[c])).join(';')));
+  download((state.project.number || 'registermap') + '_map.csv', '\ufeff' + lines.join('\r\n'), 'text/csv');
+}
+function splitCsvLine(line, d) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === d) { out.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  out.push(cur); return out;
+}
+const HEADER_ALIASES = {
+  name: ['name', 'név', 'nev', 'tag', 'point'], node: ['node', 'slave', 'device', 'unit id', 'id'], fc: ['fc', 'function', 'funkció', 'funkcio'],
+  address: ['address', 'cím', 'cim', 'register', 'regiszter', 'addr'], dtype: ['dtype', 'type', 'típus', 'tipus', 'data type'], count: ['count', 'db', 'qty', 'darab'],
+  wo: ['wo', 'word order', 'szósorrend'], scale: ['scale', 'skála', 'skala', 'factor', 'szorzó'], offset: ['offset'], unit: ['unit', 'egység', 'egyseg', 'mértékegység'],
+  expected: ['expected', 'elvárt', 'elvart', 'value', 'érték'], tol: ['tol', 'tolerance', 'tűrés', 'tures'], tolType: ['toltype', 'tol. type', 'tűrés típ.'],
+  control: ['control', 'check', 'ellenőrzés'], desc: ['desc', 'description', 'leírás', 'leiras', 'megjegyzés', 'comment']
+};
+function importCsv(text) {
+  const lines = text.replace(/^\ufeff/, '').split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('//'));
+  if (!lines.length) return 0;
+  const d = (lines[0].split(';').length >= lines[0].split(',').length) ? ';' : ',';
+  const head = splitCsvLine(lines[0], d).map(h => h.trim().toLowerCase());
+  const idx = {};
+  for (const [k, al] of Object.entries(HEADER_ALIASES)) { const j = head.findIndex(h => al.includes(h)); if (j >= 0) idx[k] = j; }
+  if (idx.address === undefined) throw new Error('address / cím column missing');
+  const pts = lines.slice(1).map(l => {
+    const c = splitCsvLine(l, d); const p = newPoint();
+    for (const [k, j] of Object.entries(idx)) if (c[j] !== undefined && c[j].trim() !== '') p[k] = c[j].trim();
+    p.fc = FCS.includes(pi(p.fc)) ? pi(p.fc) : 3;
+    p.dtype = String(p.dtype).toLowerCase(); if (!DTYPES.includes(p.dtype)) p.dtype = isBitFc(p.fc) ? 'bool' : 'int16';
+    if (isBitFc(p.fc)) p.dtype = 'bool'; else if (p.dtype === 'bool') p.dtype = 'int16';
+    if (!['', 'ABCD', 'CDAB'].includes(p.wo)) p.wo = '';
+    if (!['abs', 'pct'].includes(p.tolType)) p.tolType = /%|pct/.test(p.tolType) ? 'pct' : 'abs';
+    if (!CONTROLS.includes(p.control)) p.control = 'auto';
+    return p;
+  });
+  state.points = pts; return pts.length;
+}
+
+/* ---- Demo data ---- */
+function demoPoints() {
+  return [
+    newPoint({ name: 'Előremenő hőmérséklet', node: 1, fc: 3, address: '100', dtype: 'int16', scale: '0.1', unit: '°C', expected: '45', tol: '5', desc: 'Fűtési kör előremenő' }),
+    newPoint({ name: 'Visszatérő hőmérséklet', node: 1, fc: 3, address: '101', dtype: 'int16', scale: '0.1', unit: '°C', expected: '35', tol: '5', desc: 'Fűtési kör visszatérő' }),
+    newPoint({ name: 'Alapjel', node: 1, fc: 3, address: '102', dtype: 'float32', unit: '°C', expected: '45.0', desc: 'Előremenő alapjel' }),
+    newPoint({ name: 'Szivattyú fordulat', node: 1, fc: 4, address: '10', dtype: 'uint16', unit: '%', expected: '60', tol: '10', tolType: 'pct', desc: 'Frekvenciaváltó kimenet' }),
+    newPoint({ name: 'Hőmennyiség', node: 1, fc: 4, address: '20', dtype: 'uint32', unit: 'kWh', desc: 'Számláló, csak olvasás' }),
+    newPoint({ name: 'Szivattyú üzem', node: 1, fc: 1, address: '1', dtype: 'bool', expected: '1', desc: 'Üzemjelzés' }),
+    newPoint({ name: 'Hibajelzések', node: 1, fc: 2, address: '1', dtype: 'bool', count: '4', expected: '0;0;0;0', desc: 'Gyűjtőhiba, fagyvédelem, nyomás, motorvédő' }),
+    newPoint({ name: 'Alapjel írás', node: 1, fc: 16, address: '102', dtype: 'float32', unit: '°C', expected: '45.0', desc: 'Alapjel beállítása' }),
+  ];
+}
+
+/* ===================== Scan blocks (Text Capture plan) ===================== */
+const TYPE_NAMES = { 1: '01: COIL STATUS', 2: '02: INPUT STATUS', 3: '03: HOLDING REGISTER', 4: '04: INPUT REGISTER' };
+function scanBlocks() {
+  const groups = new Map();
+  state.points.forEach(p => {
+    const a = modscanAddr(p); const node = pi(p.node);
+    if (!Number.isFinite(a) || a < 1 || !Number.isFinite(node)) return;
+    const fr = readFcOf(p.fc); const key = node + '|' + fr;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ p, s: a, e: a + pointLength(p) - 1 });
+  });
+  const blocks = [];
+  const gap = Math.max(0, pi(state.settings.maxGap) || 0);
+  [...groups.entries()].sort((x, y) => x[0].localeCompare(y[0], undefined, { numeric: true })).forEach(([key, items]) => {
+    const [node, fc] = key.split('|').map(Number);
+    const maxLen = fc <= 2 ? 2000 : 125;
+    items.sort((x, y) => x.s - y.s);
+    let cur = null;
+    for (const it of items) {
+      if (cur && it.s - cur.end - 1 <= gap && Math.max(it.e, cur.end) - cur.start + 1 <= maxLen) {
+        cur.end = Math.max(cur.end, it.e); if (!cur.points.includes(it.p)) cur.points.push(it.p);
+      } else {
+        cur = { node, fc, start: it.s, end: it.e, points: [it.p] }; blocks.push(cur);
+      }
+    }
+  });
+  blocks.forEach(b => { b.len = b.end - b.start + 1; });
+  return blocks;
+}
+
+/* ===================== Generate tab ===================== */
+function renderGen() {
+  const msgs = validatePoints();
+  if (!state.points.length) $('#gen-msgs').innerHTML = `<li class="warn">${esc(t('no_points'))}</li>`; else renderMsgs($('#gen-msgs'), msgs);
+  $('#script-out').value = state.points.length ? buildScript() : '';
+  if (!$('#script-name').value) $('#script-name').value = defaultScriptName();
+  const blocks = scanBlocks();
+  $('#blocks-body').innerHTML = blocks.length ? blocks.map((b, i) => `<tr><td class="num">${i + 1}</td><td>${b.node}</td><td>${TYPE_NAMES[b.fc]}</td><td class="mono">${String(b.start).padStart(4, '0')} <span class="muted">(${modiconLabel(b.fc, b.start)})</span></td><td class="num">${b.len}</td><td>${b.points.map(p => esc(p.name || '?')).join(', ')}</td></tr>`).join('')
+    : `<tr><td colspan="6" class="muted">${esc(t('no_blocks'))}</td></tr>`;
+  $('#scan-steps').innerHTML = t('steps').map(s => `<li>${s}</li>`).join('');
+}
+function defaultScriptName() {
+  return (asciiName(state.project.number || state.project.name || 'modscan').replace(/[^A-Za-z0-9_-]+/g, '_') || 'modscan') + '_script.csv';
+}
+function stepsText() {
+  const blocks = scanBlocks();
+  const lines = ['ModScan Text Capture – ' + (state.project.name || '') + ' ' + (state.project.number || ''), ''];
+  blocks.forEach((b, i) => {
+    lines.push(`#${i + 1}  Device Id = ${b.node}   MODBUS Point Type = ${TYPE_NAMES[b.fc]}   Address = ${String(b.start).padStart(4, '0')}   Length = ${b.len}`);
+    lines.push('     ' + b.points.map(p => `${p.name} (${msLabel(p)}, ${p.dtype})`).join('; '));
+  });
+  lines.push('');
+  t('steps').forEach((s, i) => lines.push(`${i + 1}. ${s.replace(/<[^>]+>/g, '')}`));
+  return lines.join('\r\n');
+}
+
+/* ===================== Script log parsing ===================== */
+const PASS_RE = /\b(pass(ed)?|ok|success(ful)?|valid|good|megfelelt)\b/i;
+const FAIL_RE = /\b(fail(ed|ure)?|error|err|timeout|time-out|timed out|no response|exception|mismatch|invalid|bad|crc)\b/i;
+function parseLog(text) {
+  const lines = text.split(/\r?\n/);
+  const pts = state.points.map((p, i) => ({ p, name: scriptName(p, i).toLowerCase() })).filter(x => x.name);
+  const byLen = [...pts].sort((a, b) => b.name.length - a.name.length);
+  const res = new Map(state.points.map(p => [p.id, { pass: 0, fail: 0, unk: 0, lines: [] }]));
+  let matched = 0;
+  const classify = s => {
+    const f = FAIL_RE.test(s), ok = PASS_RE.test(s);
+    return f && !ok ? 'fail' : ok && !f ? 'pass' : (f && ok) ? 'unk' : null;
+  };
+  for (let li = 0; li < lines.length; li++) {
+    const line = lines[li]; const low = line.toLowerCase();
+    if (!low.trim() || low.trim().startsWith('//')) continue;
+    let hit = null, pos = -1;
+    for (const x of byLen) {
+      const j = low.indexOf(x.name);
+      if (j >= 0) {
+        const after = low[j + x.name.length];
+        const before = low[j - 1];
+        if ((after === undefined || !/[a-z0-9]/.test(after)) && (before === undefined || !/[a-z0-9]/.test(before))) { hit = x; pos = j; break; }
+      }
+    }
+    if (!hit) continue;
+    matched++;
+    const r = res.get(hit.p.id);
+    const rest = line.slice(0, pos) + ' ' + line.slice(pos + hit.name.length);
+    let cls = classify(rest);
+    if (!cls && li + 1 < lines.length) {
+      const next = lines[li + 1];
+      const nextHasName = byLen.some(x => next.toLowerCase().includes(x.name));
+      if (!nextHasName) { cls = classify(next); if (cls) r.lines.push(next.trim()); }
+    }
+    if (r.lines.length < 6) r.lines.unshift(line.trim());
+    if (cls) r[cls]++;
+  }
+  const status = new Map();
+  for (const [id, r] of res) status.set(id, r.fail ? 'fail' : r.unk ? 'unk' : r.pass ? 'pass' : r.lines.length ? 'unk' : 'notfound');
+  return { lines: lines.length, matched, res, status };
+}
+function scriptStatus(p) {
+  const ov = state.log.overrides[p.id];
+  if (ov && ov.status) return ov.status;
+  if (!derived.log) return 'nodata';
+  return derived.log.status.get(p.id) || 'notfound';
+}
+const ICONS = { pass: '✔', fail: '✖', unk: '?', na: '–', nodata: '∅', notfound: '∅' };
+function badge(s) { return `<span class="st st-${s === 'notfound' ? 'nodata' : s}">${ICONS[s]} ${esc(t('st_' + s))}</span>`; }
+function counts(list) {
+  const c = { pass: 0, fail: 0, other: 0 };
+  list.forEach(s => { if (s === 'pass') c.pass++; else if (s === 'fail') c.fail++; else c.other++; });
+  return c;
+}
+function kpiHtml(total, c) {
+  return `<div class="kpi"><b>${total}</b><span>${esc(t('k_total'))}</span></div>
+    <div class="kpi"><b class="st-pass">${ICONS.pass} ${c.pass}</b><span>${esc(t('k_pass'))}</span></div>
+    <div class="kpi"><b class="st-fail">${ICONS.fail} ${c.fail}</b><span>${esc(t('k_fail'))}</span></div>
+    <div class="kpi"><b class="muted">${c.other}</b><span>${esc(t('k_other'))}</span></div>`;
+}
+function renderLog() {
+  derived.log = state.log.text ? parseLog(state.log.text) : null;
+  $('#log-file').textContent = state.log.fileName ? state.log.fileName + (derived.log ? ' — ' + t('log_lines', derived.log.lines, derived.log.matched) : '') : '';
+  const sts = state.points.map(scriptStatus);
+  $('#log-kpis').innerHTML = (derived.log || Object.keys(state.log.overrides).length) && state.points.length ? kpiHtml(state.points.length, counts(sts)) : '';
+  $('#log-body').innerHTML = state.points.map((p, i) => {
+    const auto = derived.log ? (derived.log.status.get(p.id) || 'notfound') : 'nodata';
+    const ov = state.log.overrides[p.id] || {};
+    const r = derived.log && derived.log.res.get(p.id);
+    const title = r && r.lines.length ? ` title="${esc(r.lines.join('\n'))}"` : '';
+    return `<tr data-id="${p.id}"><td class="num">${i + 1}</td><td>${esc(p.name)}</td><td>${+p.fc}</td><td class="mono">${esc(msLabel(p))}</td>
+      <td class="mono">${esc(effectiveControl(p))}</td><td>${esc(parseList(p.expected).join('; '))} ${esc(p.unit)}</td><td${title}>${badge(auto)}</td>
+      <td><select data-ov="status"><option value="">${esc(t('ov_auto'))}</option>${['pass', 'fail', 'na'].map(s => `<option value="${s}"${ov.status === s ? ' selected' : ''}>${esc(t('st_' + s))}</option>`).join('')}</select></td>
+      <td><input data-ov="comment" value="${esc(ov.comment || '')}" style="width:100%;min-width:140px"></td></tr>`;
+  }).join('');
+  $('#log-raw').textContent = state.log.text.split(/\r?\n/).slice(0, 300).join('\n');
+}
+function onLogInput(e) {
+  const k = e.target.dataset.ov; if (!k) return;
+  const id = e.target.closest('tr').dataset.id;
+  const ov = state.log.overrides[id] || (state.log.overrides[id] = {});
+  ov[k] = e.target.value;
+  if (!ov.status && !ov.comment) delete state.log.overrides[id];
+  if (k === 'status') renderLog();
+  save();
+}
+
+/* ===================== Capture parsing ===================== */
+const PAIR_RE = /\b(\d{5,6})\s*:\s*<\s*([^>]*?)\s*>/g;
+const DATE_RE = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})\.?|(\d{1,2})[-.\/](\d{1,2})[-.\/](\d{2,4})/;
+const TIME_RE = /(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,3}))?)?(?:\s*([AaPp][Mm]))?/;
+function parseStamp(s) {
+  const d = s.match(DATE_RE), tm = s.match(TIME_RE);
+  if (!d && !tm) return null;
+  let Y = 1970, M = 1, D = 1;
+  if (d) {
+    if (d[1]) { Y = +d[1]; M = +d[2]; D = +d[3]; }
+    else { const a = +d[4], b = +d[5]; let c = +d[6]; if (c < 100) c += 2000; if (a > 12) { D = a; M = b; } else { M = a; D = b; } Y = c; }
+  }
+  let h = 0, mi = 0, se = 0, ms = 0;
+  if (tm) {
+    h = +tm[1]; mi = +tm[2]; se = +(tm[3] || 0); ms = +((tm[4] || '0').padEnd(3, '0'));
+    if (tm[5]) { if (/p/i.test(tm[5]) && h < 12) h += 12; if (/a/i.test(tm[5]) && h === 12) h = 0; }
+  }
+  const v = new Date(Y, M - 1, D, h, mi, se, ms).getTime();
+  return Number.isFinite(v) ? v : null;
+}
+function parseVal(s, disp) {
+  s = String(s).trim(); if (!s) return null;
+  if (disp === 'hex' || (disp === 'auto' && /^(0x)?[0-9a-f]*[a-f][0-9a-f]*h?$/i.test(s))) {
+    const h = s.replace(/^0x/i, '').replace(/h$/i, '');
+    return /^[0-9a-f]+$/i.test(h) ? parseInt(h, 16) : null;
+  }
+  if (disp === 'bin' || (disp === 'auto' && /^[01]{16}$/.test(s))) return /^[01]+$/.test(s) ? parseInt(s, 2) : null;
+  const n = Number(s.replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+/** Normalised key for a Modicon style address, e.g. "40101" -> "3:101". */
+function modiconKey(str) {
+  const n = +str; const six = str.length >= 6;
+  const pre = six ? Math.floor(n / 100000) : Math.floor(n / 10000);
+  const addr = six ? n % 100000 : n % 10000;
+  const fc = { 0: 1, 1: 2, 3: 4, 4: 3 }[pre];
+  return fc ? fc + ':' + addr : null;
+}
+const NUM_TOKEN = /^[-+]?(\d+([.,]\d*)?|[.,]\d+)([eE][-+]?\d+)?$/;
+const DATE_FULL = /^(\d{4}[-.\/]\d{1,2}[-.\/]\d{1,2}\.?|\d{1,2}[-.\/]\d{1,2}[-.\/]\d{2,4})$/;
+const TIME_FULL = /^\d{1,2}:\d{2}(:\d{2}([.,]\d+)?)?$/;
+function isTimeToken(tok) {
+  tok = tok.trim();
+  if (!tok || NUM_TOKEN.test(tok)) return false;
+  return DATE_FULL.test(tok) || TIME_FULL.test(tok) || /^[AaPp][Mm]$/.test(tok) || (/\d/.test(tok) && /[:]/.test(tok) && parseStamp(tok) !== null && /^[\d\s:.\/T-]+(Z|[AaPp][Mm])?$/.test(tok));
+}
+function parseCapture(text, disp) {
+  const lines = text.split(/\r?\n/);
+  const pairLines = lines.filter(l => { PAIR_RE.lastIndex = 0; return PAIR_RE.test(l); }).length;
+  if (pairLines > 0) {
+    const recs = []; let cur = null;
+    const push = () => { if (cur && cur.vals.size) recs.push(cur); };
+    for (const line of lines) {
+      PAIR_RE.lastIndex = 0;
+      const pairs = [...line.matchAll(PAIR_RE)];
+      const restText = line.replace(PAIR_RE, ' ');
+      const ts = /\d/.test(restText) ? parseStamp(restText) : null;
+      if (ts !== null) { push(); cur = { t: ts, vals: new Map() }; }
+      for (const m of pairs) {
+        const key = modiconKey(m[1]); if (!key) continue;
+        if (!cur) cur = { t: null, vals: new Map() };
+        if (cur.vals.has(key)) { push(); cur = { t: null, vals: new Map() }; }
+        const v = parseVal(m[2], disp);
+        if (v !== null) cur.vals.set(key, v);
+      }
+    }
+    push();
+    return { mode: 'pairs', recs, addrKeys: true, names: [] };
+  }
+  // delimited table
+  const nonEmpty = lines.filter(l => l.trim() && !l.trim().startsWith('//'));
+  const sample = nonEmpty.slice(0, 40);
+  let best = null;
+  for (const d of ['\t', ';', ',', ' ']) {
+    const counts = sample.map(l => (d === ' ' ? l.trim().split(/\s+/) : l.split(d)).length);
+    const freq = new Map(); counts.forEach(c => freq.set(c, (freq.get(c) || 0) + 1));
+    const [mode, f] = [...freq.entries()].sort((a, b) => b[1] - a[1])[0] || [1, 0];
+    if (mode > 1) { const score = f / sample.length; if (!best || score > best.score + 0.05) best = { d, score, mode }; }
+  }
+  if (!best) return { mode: 'none', recs: [], names: [] };
+  const split = l => (best.d === ' ' ? l.trim().split(/\s+/) : l.split(best.d)).map(s => s.trim().replace(/^"(.*)"$/, '$1'));
+  let header = null, start = 0;
+  const first = split(nonEmpty[0]);
+  if (first.some(tok => tok && !NUM_TOKEN.test(tok) && !isTimeToken(tok) && parseVal(tok, disp) === null)) { header = first; start = 1; }
+  const firstData = nonEmpty[start] ? split(nonEmpty[start]) : [];
+  const timeCols = new Set(firstData.map((tok, j) => isTimeToken(tok) ? j : -1).filter(j => j >= 0));
+  const valueCols = firstData.map((_, j) => j).filter(j => !timeCols.has(j));
+  const names = valueCols.map(j => (header && header[j]) || '');
+  const addrKeys = names.length > 0 && names.every(n => /^\d{5,6}$/.test(n) && modiconKey(n));
+  const recs = [];
+  for (const l of nonEmpty.slice(start)) {
+    const toks = split(l);
+    const tsTxt = [...timeCols].map(j => toks[j] || '').join(' ');
+    const ts = timeCols.size ? parseStamp(tsTxt) : null;
+    const vals = new Map();
+    valueCols.forEach((j, k) => {
+      const v = toks[j] !== undefined ? parseVal(toks[j], disp) : null;
+      if (v !== null) vals.set(addrKeys ? modiconKey(names[k]) : 'c' + k, v);
+    });
+    if (vals.size) recs.push({ t: ts, vals });
+  }
+  return { mode: 'table', delim: best.d, recs, names, addrKeys, cols: valueCols.length };
+}
+function u16(v) { return ((Math.round(v) % 65536) + 65536) % 65536; }
+function decode(dtype, ws, wo) {
+  if (dtype === 'bool') return ws[0] ? 1 : 0;
+  const u = ws.map(u16);
+  if (dtype === 'int16') return u[0] >= 32768 ? u[0] - 65536 : u[0];
+  if (dtype === 'uint16') return u[0];
+  const arr = wo === 'CDAB' ? [...u].reverse() : u;
+  const dv = new DataView(new ArrayBuffer(arr.length * 2));
+  arr.forEach((w, i) => dv.setUint16(i * 2, w));
+  switch (dtype) {
+    case 'int32': return dv.getInt32(0);
+    case 'uint32': return dv.getUint32(0);
+    case 'float32': return dv.getFloat32(0);
+    case 'float64': return dv.getFloat64(0);
+  }
+  return null;
+}
+function channels() {
+  const out = [];
+  state.points.forEach(p => {
+    const base = modscanAddr(p); if (!Number.isFinite(base)) return;
+    const n = pointCount(p), bit = isBitFc(p.fc), step = bit ? 1 : REG_PER[p.dtype];
+    for (let i = 0; i < n; i++) out.push({ key: p.id + '#' + i, p, i, label: n > 1 ? `${p.name}[${i + 1}]` : p.name, fcRead: readFcOf(p.fc), node: pi(p.node), addr: base + i * step, words: bit ? 1 : REG_PER[p.dtype] });
+  });
+  return out;
+}
+function evalCapture() {
+  const C = state.capture;
+  if (!C.text) return null;
+  const parsed = parseCapture(C.text, C.display === 'eng' ? 'dec' : C.display);
+  const blocks = scanBlocks();
+  let mapping = C.mapping;
+  const nameIdx = new Map(parsed.names.map((n, k) => [n.toLowerCase(), k]).filter(x => x[0]));
+  let chans = channels();
+  if (mapping === 'auto') mapping = parsed.addrKeys ? 'addr' : chans.some(c => nameIdx.has(c.label.toLowerCase())) ? 'name' : 'block';
+  const block = blocks[pi(C.block)] || blocks[0];
+  const nodes = [...new Set(chans.map(c => c.node))];
+  const node = C.node !== '' && nodes.includes(pi(C.node)) ? pi(C.node) : null;
+  if (mapping === 'addr' && node !== null) chans = chans.filter(c => c.node === node);
+  if (mapping === 'block') chans = block ? chans.filter(c => c.node === block.node && c.fcRead === block.fc && c.addr >= block.start && c.addr + c.words - 1 <= block.end) : [];
+  const eng = C.display === 'eng';
+  const valueOf = (ch, rec) => {
+    if (mapping === 'name') {
+      const k = nameIdx.get(ch.label.toLowerCase());
+      if (k === undefined) return null;
+      const v = rec.vals.get('c' + k); return v === undefined ? null : v;
+    }
+    const word = a => { const v = mapping === 'addr' ? rec.vals.get(ch.fcRead + ':' + a) : rec.vals.get('c' + (a - block.start)); return v === undefined ? null : v; };
+    if (eng) return word(ch.addr);
+    const ws = [];
+    for (let j = 0; j < ch.words; j++) { const w = word(ch.addr + j); if (w === null) return null; ws.push(w); }
+    const raw = decode(ch.p.dtype, ws, wordOrder(ch.p));
+    if (raw === null || !Number.isFinite(raw)) return null;
+    return ch.p.dtype === 'bool' ? raw : raw * pf(ch.p.scale, 1) + pf(ch.p.offset, 0);
+  };
+  const recs = parsed.recs;
+  const xIsTime = recs.length > 0 && recs.every(r => r.t !== null);
+  const xs = recs.map((r, i) => xIsTime ? r.t : i + 1);
+  const series = chans.map(ch => {
+    const ys = recs.map(r => valueOf(ch, r));
+    const vals = ys.filter(v => v !== null);
+    const st = { n: vals.length };
+    if (vals.length) { st.min = Math.min(...vals); st.max = Math.max(...vals); st.avg = vals.reduce((a, b) => a + b, 0) / vals.length; st.last = vals[vals.length - 1]; }
+    const exp = expectedAt(ch.p, ch.i);
+    let status;
+    if (!vals.length) status = 'nodata';
+    else if (exp === null || !isReadFc(ch.p.fc)) status = 'na';
+    else {
+      const mode = state.settings.evalMode;
+      const ok = mode === 'last' ? withinTol(ch.p, st.last, exp) : mode === 'avg' ? withinTol(ch.p, st.avg, exp) : vals.every(v => withinTol(ch.p, v, exp));
+      status = ok ? 'pass' : 'fail';
+    }
+    return { ch, ys, st, exp, status };
+  });
+  return { parsed, mapping, block, xIsTime, xs, series };
+}
+function renderCapture() {
+  const C = state.capture;
+  const blocks = scanBlocks();
+  $('#cap-block').innerHTML = blocks.map((b, i) => `<option value="${i}"${String(i) === String(C.block) ? ' selected' : ''}>#${i + 1} N${b.node} ${modiconLabel(b.fc, b.start)} (${b.len})</option>`).join('') || '<option value="0">—</option>';
+  const nodes = [...new Set(state.points.map(p => pi(p.node)).filter(Number.isFinite))].sort((a, b) => a - b);
+  $('#cap-node').innerHTML = `<option value="">${esc(t('node_all'))}</option>` + nodes.map(n => `<option value="${n}"${String(n) === String(C.node) ? ' selected' : ''}>${n}</option>`).join('');
+  $$('[data-cap]').forEach(el => { if (el.dataset.cap in C && el.tagName === 'SELECT' && el.id !== 'cap-block' && el.id !== 'cap-node') el.value = C[el.dataset.cap]; });
+  $('#cap-file').textContent = C.fileName || '';
+  $('#cap-raw').textContent = C.text.split(/\r?\n/).slice(0, 300).join('\n');
+  const r = derived.capture = evalCapture();
+  const info = [];
+  if (r) {
+    const P = r.parsed;
+    if (P.mode === 'pairs') info.push(['ok', t('cap_fmt_pairs', P.recs.length)]);
+    else if (P.mode === 'table') info.push(['ok', t('cap_fmt_table', P.delim === '\t' ? 'TAB' : P.delim === ' ' ? '␣' : P.delim, P.cols, P.recs.length)]);
+    else info.push(['err', t('cap_fmt_none')]);
+    if (P.recs.length) info.push(r.xIsTime ? ['ok', t('cap_time_yes', fmtTime(r.xs[0], true), fmtTime(r.xs[r.xs.length - 1], true))] : ['warn', t('cap_time_no')]);
+    const okN = r.series.filter(s => s.st.n).length;
+    info.push([okN ? 'ok' : 'warn', t('cap_mapped', t('map_' + r.mapping), okN, r.series.length - okN)]);
+    if (C.demo) info.push(['warn', t('cap_demo_note')]);
+  }
+  $('#cap-info').innerHTML = info.map(([l, m]) => `<li class="${l}">${esc(m)}</li>`).join('');
+  if (!r) { $('#cap-kpis').innerHTML = ''; $('#cap-body').innerHTML = ''; $('#cap-charts').innerHTML = ''; return; }
+  $('#cap-kpis').innerHTML = kpiHtml(r.series.length, counts(r.series.map(s => s.status))) +
+    `<div class="kpi"><b>${r.parsed.recs.length}</b><span>${esc(t('k_samples'))}</span></div>` +
+    (r.xIsTime && r.xs.length > 1 ? `<div class="kpi"><b>${esc(fmtDuration(r.xs[r.xs.length - 1] - r.xs[0]))}</b><span>${esc(t('k_span'))}</span></div>` : '');
+  $('#cap-body').innerHTML = r.series.map(s => {
+    const sel = isSelected(s);
+    return `<tr><td><input type="checkbox" data-sel="${s.ch.key}"${sel ? ' checked' : ''}${s.st.n ? '' : ' disabled'}></td><td>${esc(s.ch.label)}</td><td>${esc(s.ch.p.unit)}</td>
+      <td class="num">${s.st.n}</td><td class="num">${fmtNum(s.st.min)}</td><td class="num">${fmtNum(s.st.max)}</td><td class="num">${fmtNum(s.st.avg)}</td><td class="num">${fmtNum(s.st.last)}</td>
+      <td>${expText(s)}</td><td>${badge(s.status)}</td></tr>`;
+  }).join('');
+  renderCharts($('#cap-charts'), r, true);
+}
+function isSelected(s) { const v = state.capture.selected[s.ch.key]; return v === undefined ? s.st.n > 0 : v && s.st.n > 0; }
+function expText(s) {
+  if (s.exp === null) return '';
+  const tol = pf(s.ch.p.tol, 0), unit = s.ch.p.unit || '';
+  return esc((fmtNum(s.exp) + ' ' + unit).trim() + (tol > 0 ? ' ± ' + fmtNum(tol) + (s.ch.p.tolType === 'pct' ? ' %' : (unit ? ' ' + unit : '')) : ''));
+}
+
+/* ---- demo capture ---- */
+function demoCapture() {
+  const chs = channels().filter(c => isReadFc(c.p.fc) || [6, 16].includes(+c.p.fc));
+  const words = new Map();
+  const t0 = new Date(); t0.setSeconds(0, 0); t0.setMinutes(t0.getMinutes() - 30);
+  const lines = [];
+  const pad = n => String(n).padStart(2, '0');
+  let energy = 12345;
+  for (let k = 0; k < 60; k++) {
+    const ts = new Date(t0.getTime() + k * 30000);
+    lines.push(`${pad(ts.getMonth() + 1)}/${pad(ts.getDate())}/${ts.getFullYear()} ${pad(ts.getHours())}:${pad(ts.getMinutes())}:${pad(ts.getSeconds())}`);
+    words.clear();
+    energy += 1 + (k % 3 === 0 ? 1 : 0);
+    for (const c of chs) {
+      const p = c.p, exp = expectedAt(p, c.i);
+      let eng;
+      if (p.dtype === 'bool') eng = exp !== null ? exp : (k % 20 < 15 ? 1 : 0);
+      else if (/energ|hőmenny|kwh/i.test(p.name + p.unit)) eng = energy;
+      else {
+        const base = exp !== null ? exp : 50;
+        const amp = Math.max(Math.abs(base) * 0.05, pf(p.tol, 0) * (p.tolType === 'pct' ? Math.abs(base) / 100 : 1) * 0.7, 0.5);
+        eng = base + amp * Math.sin(k / 6 + c.addr) + (Math.random() - 0.5) * amp * 0.3;
+        if (/float/.test(p.dtype) && exp !== null && p.desc && /alapjel|setpoint/i.test(p.name)) eng = exp;
+      }
+      const raw = p.dtype === 'bool' ? eng : engToRaw(p, eng);
+      encode(p.dtype, raw, wordOrder(p)).forEach((w, j) => words.set(modiconLabel(c.fcRead, c.addr + j), w));
+    }
+    [...words.entries()].forEach(([a, w]) => lines.push(`${a}: <${String(w).padStart(5, '0')}>`));
+  }
+  return lines.join('\r\n');
+}
+function encode(dtype, v, wo) {
+  if (dtype === 'bool') return [v ? 1 : 0];
+  if (dtype === 'int16' || dtype === 'uint16') return [u16(v)];
+  const n = REG_PER[dtype]; const dv = new DataView(new ArrayBuffer(n * 2));
+  if (dtype === 'int32') dv.setInt32(0, v); else if (dtype === 'uint32') dv.setUint32(0, v);
+  else if (dtype === 'float32') dv.setFloat32(0, v); else dv.setFloat64(0, v);
+  const ws = []; for (let j = 0; j < n; j++) ws.push(dv.getUint16(j * 2));
+  return wo === 'CDAB' ? ws.reverse() : ws;
+}
+
+/* ===================== Formatting ===================== */
+function fmtNum(v) {
+  if (v === null || v === undefined || !Number.isFinite(v)) return '';
+  const a = Math.abs(v);
+  if (a !== 0 && (a >= 1e7 || a < 1e-3)) return v.toExponential(3);
+  return new Intl.NumberFormat(locale(), { maximumFractionDigits: a >= 1000 ? 1 : 3 }).format(v);
+}
+function fmtTime(ms, full) {
+  const o = full ? { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' } : { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+  return new Intl.DateTimeFormat(locale(), o).format(new Date(ms));
+}
+function fmtDuration(ms) {
+  const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+  return h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
+}
+function nowLocalInput() {
+  const d = new Date(); d.setMilliseconds(0);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+}
+
+/* ===================== Charts ===================== */
+function niceTicks(min, max, n = 5) {
+  if (min === max) { const d = Math.abs(min) * 0.1 || 1; min -= d; max += d; }
+  const step0 = (max - min) / n, mag = 10 ** Math.floor(Math.log10(step0)), err = step0 / mag;
+  const step = (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1) * mag;
+  const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step;
+  const ticks = []; for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(10));
+  return { lo, hi, ticks };
+}
+/** Groups the selected series into charts: one chart per unit (never two y-scales), max 8 series each. */
+function chartGroups(r) {
+  const groups = new Map();
+  r.series.filter(s => s.st.n).forEach(s => {
+    const k = (s.ch.p.dtype === 'bool' ? 'bool|' : 'val|') + (s.ch.p.unit || '');
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(s);
+  });
+  const out = [];
+  for (const [k, list] of groups) {
+    for (let i = 0; i < list.length; i += 8) {
+      const chunk = list.slice(i, i + 8).map((s, j) => ({ ...s, color: `var(--s${j + 1})` }));
+      const sel = chunk.filter(isSelected);
+      if (sel.length) out.push({ unit: k.split('|')[1], step: k.startsWith('bool'), series: sel });
+    }
+  }
+  return out;
+}
+function renderCharts(container, r, interactive) {
+  container.innerHTML = '';
+  const groups = chartGroups(r);
+  if (!groups.length) { if (r.series.some(s => s.st.n)) container.innerHTML = `<p class="muted">${esc(t('chart_none'))}</p>`; return; }
+  const width = interactive ? Math.max(360, Math.min(1100, container.clientWidth || 760)) : 700;
+  groups.forEach(g => container.appendChild(lineChart(g, r, interactive, width)));
+}
+function lineChart(g, r, interactive, W) {
+  const H = g.step ? 170 : 280, m = { l: 58, r: g.series.length <= 4 ? 112 : 16, t: 10, b: 30 };
+  const xs = r.xs, n = xs.length;
+  const xmin = xs[0], xmax = xs[n - 1] === xmin ? xmin + 1 : xs[n - 1];
+  let ymin = Infinity, ymax = -Infinity;
+  g.series.forEach(s => s.ys.forEach(v => { if (v !== null) { ymin = Math.min(ymin, v); ymax = Math.max(ymax, v); } }));
+  const yt = g.step ? { lo: 0, hi: 1, ticks: [0, 1] } : niceTicks(ymin, ymax);
+  if (g.step) { yt.lo = -0.1; yt.hi = 1.1; }
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const sx = x => m.l + (x - xmin) / (xmax - xmin) * pw;
+  const sy = y => m.t + ph - (y - yt.lo) / (yt.hi - yt.lo) * ph;
+  const spanMs = r.xIsTime ? xmax - xmin : 0;
+  const fx = x => r.xIsTime ? (spanMs > 86400000 ? fmtTime(x, true) : fmtTime(x)) : String(Math.round(x));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(g.unit)}">`;
+  yt.ticks.forEach(v => { const y = sy(v).toFixed(1); svg += `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text x="${m.l - 6}" y="${y}" text-anchor="end" dominant-baseline="middle">${esc(fmtNum(v))}</text>`; });
+  svg += `<line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${m.t + ph}" y2="${m.t + ph}"/>`;
+  const nt = Math.min(6, n);
+  for (let k = 0; k < nt; k++) {
+    const x = xmin + (xmax - xmin) * (nt === 1 ? 0 : k / (nt - 1));
+    const anchor = k === 0 ? 'start' : k === nt - 1 ? 'end' : 'middle';
+    svg += `<text x="${sx(x).toFixed(1)}" y="${H - 10}" text-anchor="${anchor}">${esc(fx(x))}</text>`;
+  }
+  const ends = [];
+  g.series.forEach(s => {
+    let d = '', pen = false, prevY = null, last = null;
+    s.ys.forEach((v, i) => {
+      if (v === null) { pen = false; return; }
+      const X = sx(xs[i]).toFixed(1), Y = sy(v).toFixed(1);
+      if (!pen) d += `M${X},${Y}`;
+      else d += g.step ? `H${X}V${Y}` : `L${X},${Y}`;
+      pen = true; prevY = Y; last = { x: +X, y: +Y };
+    });
+    svg += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (last) ends.push({ y: last.y, label: s.ch.label, color: s.color });
+  });
+  if (g.series.length <= 4) {
+    ends.sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+    ends.forEach(e => { const lab = e.label.length > 16 ? e.label.slice(0, 15) + '…' : e.label; svg += `<text class="end-label" x="${W - m.r + 6}" y="${e.y.toFixed(1)}" dominant-baseline="middle">${esc(lab)}</text>`; });
+  }
+  if (interactive) {
+    svg += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ph}" visibility="hidden"/>`;
+    g.series.forEach(s => { svg += `<circle class="hv" r="4" fill="${s.color}" stroke="var(--panel)" stroke-width="2" visibility="hidden"/>`; });
+    svg += `<rect class="ov" x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="transparent"/>`;
+  }
+  svg += '</svg>';
+  const wrap = document.createElement('div');
+  wrap.className = 'chart';
+  const title = g.step ? 'bool' : (g.unit || '—');
+  wrap.innerHTML = `<h4>${esc(title)}</h4>` + (g.series.length >= 2 ? `<div class="legend">${g.series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.ch.label)}</span>`).join('')}</div>` : `<div class="legend"><span><i style="background:${g.series[0].color}"></i>${esc(g.series[0].ch.label)}</span></div>`) + svg + (interactive ? '<div class="tip"></div>' : '');
+  if (interactive) {
+    const el = wrap.querySelector('svg'), ov = el.querySelector('.ov'), xh = el.querySelector('.xh'), dots = el.querySelectorAll('.hv'), tip = wrap.querySelector('.tip');
+    ov.addEventListener('mousemove', e => {
+      const rc = el.getBoundingClientRect(); const vx = (e.clientX - rc.left) / rc.width * W;
+      const xv = xmin + (vx - m.l) / pw * (xmax - xmin);
+      let lo = 0, hi = n - 1;
+      while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (xs[mid] < xv) lo = mid; else hi = mid; }
+      const i = Math.abs(xs[lo] - xv) <= Math.abs(xs[hi] - xv) ? lo : hi;
+      const X = sx(xs[i]);
+      xh.setAttribute('x1', X); xh.setAttribute('x2', X); xh.setAttribute('visibility', 'visible');
+      g.series.forEach((s, k) => { const v = s.ys[i]; if (v === null) dots[k].setAttribute('visibility', 'hidden'); else { dots[k].setAttribute('cx', X); dots[k].setAttribute('cy', sy(v)); dots[k].setAttribute('visibility', 'visible'); } });
+      tip.innerHTML = `<div><b>${esc(r.xIsTime ? fmtTime(xs[i], true) : t('sample_no') + xs[i])}</b></div>` + g.series.map(s => `<div><i style="background:${s.color}"></i>${esc(s.ch.label)}<span class="v">${esc(fmtNum(s.ys[i]))} ${esc(s.ch.p.unit || '')}</span></div>`).join('');
+      tip.style.display = 'block';
+      const px = X / W * rc.width, tw = tip.offsetWidth;
+      tip.style.left = Math.max(0, Math.min(rc.width - tw, px + 12 + tw > rc.width ? px - tw - 12 : px + 12)) + 'px';
+      tip.style.top = (el.offsetTop + 10) + 'px';
+    });
+    ov.addEventListener('mouseleave', () => { xh.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); tip.style.display = 'none'; });
+  }
+  return wrap;
+}
+
+/* ===================== Report ===================== */
+function renderReport() {
+  const P = state.project, R = state.report;
+  if (P.autoDate) { P.datetime = nowLocalInput(); const el = $('[data-proj="datetime"]'); if (el) el.value = P.datetime; save(); }
+  const dt = P.datetime ? new Intl.DateTimeFormat(locale(), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(P.datetime)) : '';
+  derived.log = state.log.text ? parseLog(state.log.text) : null;
+  derived.capture = evalCapture();
+  const hasScript = !!derived.log || Object.keys(state.log.overrides).length > 0;
+  const scriptSts = state.points.map(scriptStatus);
+  const cap = derived.capture;
+  const kpis = [];
+  if (hasScript && state.points.length) kpis.push(`<h3>${esc(t('rp_script_k'))}</h3><div class="kpis">${kpiHtml(state.points.length, counts(scriptSts))}</div>`);
+  if (cap && cap.series.length) kpis.push(`<h3>${esc(t('rp_cap_k'))}</h3><div class="kpis">${kpiHtml(cap.series.length, counts(cap.series.map(s => s.status)))}</div>`);
+  const pages = [];
+  pages.push(`<div class="page report"><h1>${esc(t('rp_title'))}</h1><div class="sub">${esc(t('rp_sub'))}</div>
+    <table class="meta">
+      <tr><th>${esc(t('f_name'))}</th><td>${esc(P.name)}</td></tr>
+      <tr><th>${esc(t('f_number'))}</th><td>${esc(P.number)}</td></tr>
+      <tr><th>${esc(t('f_site'))}</th><td>${esc(P.site)}</td></tr>
+      <tr><th>${esc(t('f_author'))}</th><td>${esc(P.author)}</td></tr>
+      <tr><th>${esc(t('f_datetime'))}</th><td>${esc(dt)}</td></tr>
+    </table>
+    ${kpis.length ? `<h2 style="margin-top:12mm">${esc(t('rp_summary'))}</h2>` + kpis.join('') : ''}
+    ${P.notes ? `<h3>${esc(t('rp_notes'))}</h3><div class="notes">${esc(P.notes)}</div>` : ''}
+    <div class="sign"><div>${esc(t('rp_sign1'))}<br>${esc(P.author)}</div><div>${esc(t('rp_sign2'))}</div></div>
+  </div>`);
+  const body = [];
+  if (R.incMap && state.points.length) {
+    body.push(`<div class="section"><h2>${esc(t('rp_map'))}</h2><table><thead><tr><th>#</th><th>${esc(t('c_name'))}</th><th>${esc(t('c_node'))}</th><th>FC</th><th>${esc(t('c_ms'))}</th><th>${esc(t('c_type'))}</th><th>${esc(t('c_scale'))}</th><th>${esc(t('c_unit'))}</th><th>${esc(t('c_expected'))}</th><th>${esc(t('c_desc'))}</th></tr></thead><tbody>` +
+      state.points.map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(p.name)}</td><td class="num">${esc(p.node)}</td><td class="num">${+p.fc}</td><td>${esc(msLabel(p))}</td><td>${esc(p.dtype)}${pointCount(p) > 1 ? ' ×' + pointCount(p) : ''}${REG_PER[p.dtype] > 1 && !isBitFc(p.fc) ? ' ' + wordOrder(p) : ''}</td><td class="num">${esc(p.scale)}${pf(p.offset, 0) ? ' / ' + esc(p.offset) : ''}</td><td>${esc(p.unit)}</td><td>${esc(parseList(p.expected).join('; '))}${pf(p.tol, 0) > 0 ? ' ± ' + esc(p.tol) + (p.tolType === 'pct' ? ' %' : '') : ''}</td><td>${esc(p.desc)}</td></tr>`).join('') + '</tbody></table></div>');
+  }
+  if (R.incScript) {
+    body.push(`<div class="section"><h2>${esc(t('rp_script'))}</h2>` + (hasScript ? (state.log.fileName ? `<p>${esc(t('rp_file'))}: ${esc(state.log.fileName)}</p>` : '') +
+      `<table><thead><tr><th>#</th><th>${esc(t('c_name'))}</th><th>FC</th><th>${esc(t('c_ms'))}</th><th>${esc(t('c_control'))}</th><th>${esc(t('c_expected'))}</th><th>${esc(t('c_status'))}</th><th>${esc(t('r_comment'))}</th></tr></thead><tbody>` +
+      state.points.map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(p.name)}</td><td class="num">${+p.fc}</td><td>${esc(msLabel(p))}</td><td>${esc(effectiveControl(p))}</td><td>${esc(parseList(p.expected).join('; '))} ${esc(p.unit)}</td><td>${badge(scriptSts[i])}</td><td>${esc((state.log.overrides[p.id] || {}).comment || '')}</td></tr>`).join('') + '</tbody></table>'
+      : `<p class="muted">${esc(t('rp_nodata'))}</p>`) + '</div>');
+  }
+  if (R.incCapture) {
+    let h = `<div class="section"><h2>${esc(t('rp_capture'))}</h2>`;
+    if (cap && cap.parsed.recs.length) {
+      h += `<table class="meta" style="font-size:9pt"><tr><th>${esc(t('rp_file'))}</th><td>${esc(state.capture.fileName)}</td></tr>` +
+        (cap.xIsTime ? `<tr><th>${esc(t('rp_period'))}</th><td>${esc(fmtTime(cap.xs[0], true))} – ${esc(fmtTime(cap.xs[cap.xs.length - 1], true))} (${esc(fmtDuration(cap.xs[cap.xs.length - 1] - cap.xs[0]))})</td></tr>` : '') +
+        `<tr><th>${esc(t('rp_samples'))}</th><td>${cap.parsed.recs.length}</td></tr><tr><th>${esc(t('set_eval'))}</th><td>${esc(t('eval_' + state.settings.evalMode))}</td></tr></table>`;
+      h += `<table><thead><tr><th>${esc(t('c_name'))}</th><th>${esc(t('c_unit'))}</th><th class="num">n</th><th class="num">Min</th><th class="num">Max</th><th class="num">${esc(t('c_avg'))}</th><th class="num">${esc(t('c_last'))}</th><th>${esc(t('c_expected'))}</th><th>${esc(t('c_status'))}</th></tr></thead><tbody>` +
+        cap.series.map(s => `<tr><td>${esc(s.ch.label)}</td><td>${esc(s.ch.p.unit)}</td><td class="num">${s.st.n}</td><td class="num">${fmtNum(s.st.min)}</td><td class="num">${fmtNum(s.st.max)}</td><td class="num">${fmtNum(s.st.avg)}</td><td class="num">${fmtNum(s.st.last)}</td><td>${expText(s)}</td><td>${badge(s.status)}</td></tr>`).join('') + '</tbody></table>';
+    } else h += `<p class="muted">${esc(t('rp_nodata'))}</p>`;
+    body.push(h + '</div>');
+  }
+  if (body.length) pages.push(`<div class="page report">${body.join('')}</div>`);
+  const prev = $('#report-preview');
+  prev.innerHTML = pages.join('');
+  if (R.incCharts && cap && cap.series.some(s => s.st.n)) {
+    const pg = document.createElement('div'); pg.className = 'page report';
+    pg.innerHTML = `<h2>${esc(t('rp_charts'))}</h2>`;
+    const holder = document.createElement('div'); renderCharts(holder, cap, false); pg.appendChild(holder);
+    if (holder.querySelector('.chart')) prev.appendChild(pg);
+  }
+  const foot = [P.name, P.number].filter(Boolean).join(' – ').replace(/["\\]/g, '');
+  $('#page-style').textContent = `@page { @bottom-left { content: "${foot}"; font-size: 8pt; color: #777; } @bottom-right { content: "${t('rp_page')} " counter(page) " / " counter(pages); font-size: 8pt; color: #777; } }`;
+}
+
+/* ===================== Misc UI ===================== */
+function download(name, content, type) {
+  const blob = new Blob([content], { type: (type || 'text/plain') + ';charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function readFile(input, cb) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let text = rd.result;
+    // ModScan writes ANSI files; fall back to windows-1250 if the bytes are not valid UTF-8.
+    if (text.includes('\ufffd')) {
+      const rd2 = new FileReader();
+      rd2.onload = () => { cb(rd2.result, f.name); input.value = ''; };
+      rd2.readAsText(f, 'windows-1250'); return;
+    }
+    cb(text, f.name); input.value = '';
+  };
+  rd.readAsText(f, 'utf-8');
+}
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === LANG));
+}
+function fillForms() {
+  $$('[data-proj]').forEach(el => { const v = state.project[el.dataset.proj]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; });
+  $$('[data-set]').forEach(el => { el.value = state.settings[el.dataset.set]; });
+  $$('[data-rep]').forEach(el => { el.checked = !!state.report[el.dataset.rep]; });
+  $('[data-proj="datetime"]').disabled = !!state.project.autoDate;
+  if (state.project.autoDate) $('[data-proj="datetime"]').value = nowLocalInput();
+}
+let activeTab = 'project';
+function showTab(name) {
+  activeTab = name;
+  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+  refreshActive();
+}
+function refreshActive() {
+  if (activeTab === 'map') renderMap();
+  if (activeTab === 'gen') renderGen();
+  if (activeTab === 'eval') { renderLog(); renderCapture(); }
+  if (activeTab === 'report') renderReport();
+}
+function renderAll() { applyI18n(); fillForms(); renderMap(); refreshActive(); }
+
+function init() {
+  loadState();
+  LANG = state.lang;
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
+  $$('.lang-switch button').forEach(b => b.addEventListener('click', () => { LANG = state.lang = b.dataset.lang; save(); renderAll(); }));
+  $$('[data-proj]').forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+    state.project[el.dataset.proj] = el.type === 'checkbox' ? el.checked : el.value;
+    if (el.dataset.proj === 'autoDate') fillForms();
+    save();
+  }));
+  $$('[data-set]').forEach(el => el.addEventListener('change', () => { state.settings[el.dataset.set] = el.value; save(); renderMap(); refreshActive(); }));
+  $$('[data-rep]').forEach(el => el.addEventListener('change', () => { state.report[el.dataset.rep] = el.checked; save(); renderReport(); }));
+  $$('[data-cap]').forEach(el => el.addEventListener('change', () => { state.capture[el.dataset.cap] = el.value; save(); renderCapture(); }));
+  $('#map-body').addEventListener('input', onMapInput);
+  $('#map-body').addEventListener('change', onMapInput);
+  $('#map-body').addEventListener('click', onMapAction);
+  $('#btn-add').addEventListener('click', addPoint);
+  $('#btn-clear').addEventListener('click', () => { if (state.points.length && confirm(t('confirm_clear'))) { state.points = []; save(); renderMap(); } });
+  $('#btn-demo').addEventListener('click', () => { if (!state.points.length || confirm(t('confirm_demo'))) { state.points = demoPoints(); save(); renderMap(); } });
+  $('#btn-export-csv').addEventListener('click', exportCsv);
+  $('#file-map').addEventListener('change', e => readFile(e.target, text => {
+    try { const n = importCsv(text); save(); renderMap(); alert(t('imported', n)); } catch (err) { alert(t('import_err', err.message)); }
+  }));
+  $('#btn-dl-script').addEventListener('click', () => download($('#script-name').value || defaultScriptName(), buildScript(), 'text/csv'));
+  $('#btn-copy-script').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText($('#script-out').value).then(() => alert(t('copied')), () => {}); });
+  $('#btn-dl-steps').addEventListener('click', () => download(defaultScriptName().replace('_script.csv', '_capture.txt'), stepsText()));
+  $('#file-log').addEventListener('change', e => readFile(e.target, (text, name) => { state.log.text = text; state.log.fileName = name; save(); renderLog(); }));
+  $('#btn-clear-log').addEventListener('click', () => { state.log = { fileName: '', text: '', overrides: {} }; save(); renderLog(); });
+  $('#log-body').addEventListener('change', onLogInput);
+  $('#log-body').addEventListener('input', e => { if (e.target.dataset.ov === 'comment') onLogInput(e); });
+  $('#file-cap').addEventListener('change', e => readFile(e.target, (text, name) => { Object.assign(state.capture, { text, fileName: name, demo: false, selected: {} }); save(); renderCapture(); }));
+  $('#btn-demo-cap').addEventListener('click', () => { if (!state.points.length) state.points = demoPoints(); Object.assign(state.capture, { text: demoCapture(), fileName: 'demo_capture.txt', demo: true, display: 'auto', mapping: 'auto', selected: {} }); save(); renderMap(); renderCapture(); });
+  $('#btn-clear-cap').addEventListener('click', () => { Object.assign(state.capture, { text: '', fileName: '', demo: false, selected: {} }); save(); renderCapture(); });
+  $('#cap-body').addEventListener('change', e => { const k = e.target.dataset.sel; if (!k) return; state.capture.selected[k] = e.target.checked; save(); renderCharts($('#cap-charts'), derived.capture, true); });
+  $('#btn-rep-refresh').addEventListener('click', renderReport);
+  $('#btn-print').addEventListener('click', () => { renderReport(); setTimeout(() => window.print(), 50); });
+  $('#btn-new').addEventListener('click', () => { if (confirm(t('confirm_new'))) { const l = state.lang; state = defaultState(); state.lang = l; save(); $('#script-name').value = ''; renderAll(); } });
+  $('#btn-save').addEventListener('click', () => download(defaultScriptName().replace('_script.csv', '_project.json'), JSON.stringify(state, null, 1), 'application/json'));
+  $('#file-project').addEventListener('change', e => readFile(e.target, text => {
+    try { state = mergeState(JSON.parse(text)); LANG = state.lang; save(); $('#script-name').value = ''; renderAll(); } catch (err) { alert(t('import_err', err.message)); }
+  }));
+  window.addEventListener('beforeprint', () => { if (activeTab !== 'report') showTab('report'); });
+  renderAll();
+}
+init();
+</script>
+</body>
+</html>

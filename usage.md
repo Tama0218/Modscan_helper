@@ -195,6 +195,31 @@ Az érvényes regiszterekből több mintát vesz a program, és megbecsüli az a
 
 Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a tesztszkript, a Text Capture terv és az adatgyűjtő szkript, és ez alapján értékeli ki a program a méréseket.
 
+<!-- help:map-templates -->
+### Gyári eszközsablonok
+
+Ismert eszközöknél nem kell kézzel felvinni a regisztereket: a sablon egy kattintással betölti a legfontosabb címeket.
+
+1. **Eszköz:** válaszd ki a listából (pl. *Huawei – SUN2000MA inverter (SmartLogger)*). Alatta látszik a forrásdokumentum és a fontos tudnivalók (címzés, szósorrend).
+2. **Node:** az eszköz címe a buszon. SmartLoggeren keresztül ez az inverter SmartLoggerben beállított logikai címe.
+3. **Csoportok:** pipáld ki, mely regisztercsoportok kellenek (pl. *Azonosítás*, *Fő mérések és állapot*, *AC hálózat*, *Energia*). Zárójelben a pontok száma látszik.
+4. **Csere:** bekapcsolva a sablon a jelenlegi térkép helyére kerül; kikapcsolva a pontok hozzáadódnak (a már meglévő címek kimaradnak). Így több eszközt (több Node-ot) is felvehetsz egymás után.
+5. **Betöltés a regisztertérképre.** A pontok ezután a táblázatban szabadon szerkeszthetők.
+
+Tudnivalók:
+
+- A címeket a program a *Projekt* lapon beállított címzési módra alakítja, a skálát (pl. 0,001) és az egységet a gyártói dokumentáció „gain” értékéből számolja.
+- A szöveges regiszterek (pl. *Model*, *SN*, *Firmware version*) **str** típusúak: a mérés táblázatában és a riportban szövegként jelennek meg, grafikonra nem kerülnek.
+- Az azonosító adatok, a riasztás-bitmezők és az időbélyegek alapból nem kerülnek grafikonra. A mértékegység nélküli értékek (pl. teljesítménytényező, eszközállapot, hibakód) külön diagramot kapnak.
+- A **Huawei SUN2000MA** sablon tartalmazza a No.1–10 azonosító adatokat és a No.146–155 fő méréseket (hatásos és meddő teljesítmény, teljesítménytényező, frekvencia, hatásfok, belső hőmérséklet, szigetelési ellenállás, állapot, hibakód, indítási idő), valamint az AC, DC, energia és riasztás regisztereket. Ellenőrzésként a No.1 *Model* olvasható szöveget ad (pl. „SUN2000-…”); ha nem, a címek elcsúsztak.
+- A sablon pontjait a **A sablon pontjai** lenyíló táblázatban betöltés előtt is megnézheted.
+
+**Saját sablonok:**
+
+- **Térkép mentése saját sablonként…:** a jelenlegi regisztertérképet névvel elmenti a sablonok közé (a böngészőben, a projekttől függetlenül).
+- **Sablon exportálása (.json)** / **Sablon importálása…:** a sablon fájlba menthető és más gépen betölthető. Így egy kollégának is átadhatod egy új eszköz regisztereit.
+- **Saját sablon törlése:** csak a saját sablonoknál látszik.
+
 ### Gombok
 
 - **+ Új sor:** új pont. Az előző sor beállításait és a következő címet automatikusan kitölti.
@@ -213,8 +238,8 @@ Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a teszt
 | FC | funkciókód: 01 Coil, 02 Input Status, 03 Holding Register, 04 Input Register; írás: 05, 06, 15, 16 |
 | Cím | a Projekt lapon beállított formátumban |
 | ModScan cím | számolt érték (pl. 40100…40101), ellenőrzésre |
-| Típus | bool (csak bit FC-hez), int16, uint16, int32, uint32, float32, float64 |
-| Db | hány egymás utáni érték (bitnél a bitek száma) |
+| Típus | bool (csak bit FC-hez), int16, uint16, int32, uint32, float32, float64, str (szöveg, regiszterenként 2 karakter) |
+| Db | hány egymás utáni érték (bitnél a bitek száma, szövegnél a regiszterek száma) |
 | Szósorr. | 32/64 bites típusnál ABCD vagy CDAB; „alap.” = a Projekt lapon beállított |
 | Skála, Offset | mérnöki érték = nyers × skála + offset (pl. 0,1 → tizedfok) |
 | Egység | pl. °C, %, kWh |

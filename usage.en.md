@@ -195,6 +195,31 @@ Several samples are read from the valid registers and their data types are estim
 
 List the points to read or write here. The test script, the Text Capture plan and the logging script are generated from it, and measurements are evaluated against it.
 
+<!-- help:map-templates -->
+### Factory device templates
+
+For known devices the registers do not have to be entered by hand: a template loads the most important addresses with one click.
+
+1. **Device:** choose it from the list (e.g. *Huawei – SUN2000MA inverter (SmartLogger)*). The source document and important notes (addressing, word order) are shown below.
+2. **Node:** the address of the device on the bus. Through a SmartLogger this is the logical address of the inverter set in the SmartLogger.
+3. **Groups:** tick the register groups you need (e.g. *Identification*, *Main measurements and status*, *AC grid*, *Energy*). The number of points is shown in brackets.
+4. **Replace:** when ticked the template replaces the current map; otherwise the points are added (addresses already present are skipped). This way several devices (several nodes) can be added one after the other.
+5. **Load onto the register map.** The points can then be edited freely in the table.
+
+Notes:
+
+- Addresses are converted to the address entry mode set on the *Project* tab; the scale (e.g. 0.001) and the unit come from the "gain" of the vendor document.
+- Text registers (e.g. *Model*, *SN*, *Firmware version*) have the **str** type: they appear as text in the measurement table and the report, never on charts.
+- Identifiers, alarm bit fields and time stamps are left off the charts by default. Values without a unit (e.g. power factor, device status, error code) get a chart of their own.
+- The **Huawei SUN2000MA** template contains the identification data No.1–10 and the main measurements No.146–155 (active and reactive power, power factor, frequency, efficiency, internal temperature, insulation resistance, status, error code, startup time), plus AC, DC, energy and alarm registers. As a check, No.1 *Model* returns readable text (e.g. "SUN2000-…"); if not, the addresses are shifted.
+- The points of a template can be reviewed before loading under **Points of the template**.
+
+**Custom templates:**
+
+- **Save map as custom template…:** saves the current register map under a name among the templates (in the browser, independent of the project).
+- **Export template (.json)** / **Import template…:** a template can be saved to a file and loaded on another computer, e.g. to hand over the registers of a new device to a colleague.
+- **Delete custom template:** only shown for custom templates.
+
 ### Buttons
 
 - **+ Add row:** new point; copies the settings of the previous row and fills in the next address.
@@ -213,8 +238,8 @@ List the points to read or write here. The test script, the Text Capture plan an
 | FC | function code: 01 Coil, 02 Input Status, 03 Holding Register, 04 Input Register; write: 05, 06, 15, 16 |
 | Address | in the format chosen on the Project tab |
 | ModScan addr. | calculated value (e.g. 40100…40101) for checking |
-| Type | bool (bit function codes only), int16, uint16, int32, uint32, float32, float64 |
-| Qty | number of consecutive values (number of bits for bit types) |
+| Type | bool (bit function codes only), int16, uint16, int32, uint32, float32, float64, str (text, two characters per register) |
+| Qty | number of consecutive values (number of bits for bit types, number of registers for text) |
 | Word ord. | ABCD or CDAB for 32/64-bit types; "default" = the setting on the Project tab |
 | Scale, Offset | engineering value = raw × scale + offset (e.g. 0.1 → tenths of a degree) |
 | Unit | e.g. °C, %, kWh |

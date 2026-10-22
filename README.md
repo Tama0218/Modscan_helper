@@ -57,6 +57,7 @@ Az `index.html` három fő részből áll:
 | Capture parsing | Text Capture és tagolt táblázat beolvasása, dekódolás, csatornák |
 | Formatting / Charts | szám- és időformázás, saját SVG vonaldiagram |
 | Discovery | RTU keretezés, Web Serial kliens, szkriptes és élő felderítés, típusbecslés |
+| Device templates | `DEVICE_TEMPLATES` (beépített eszközsablonok), saját sablonok, alkalmazás a regisztertérképre |
 | Help | Markdown-megjelenítő, Súgó lap, „? Súgó” hivatkozások |
 | Report | nyomtatható A4 oldalak összeállítása |
 | Misc UI | fájlbeolvasás, letöltés, fülváltás, `init()` |
@@ -145,6 +146,7 @@ Szövegbevitelnél (`input`) a táblázat nem renderelődik újra, hogy a fókus
 | `int16`, `uint16` | 1 | |
 | `int32`, `uint32`, `float32` | 2 | szósorrend: `ABCD` (felső szó elöl) vagy `CDAB` |
 | `float64` | 4 | `CDAB` = a szavak fordított sorrendben |
+| `str` | `count` | ASCII szöveg, regiszterenként 2 karakter (felső bájt elöl), az első `\0`-ig. Egy csatorna, grafikonra nem kerül, a szkriptben mindig `D`. |
 
 A `decode(dtype, words, wo)` és az `encode()` `DataView`-val dolgozik. A mérnöki érték: `raw * scale + offset`, az elvárt érték mérnöki egységben adható meg (`engToRaw()` alakítja vissza). A tűrés abszolút vagy %. A `withinTol()` float esetén kis relatív epsilonnal számol.
 
@@ -267,6 +269,47 @@ Mindegyik javaslathoz bizonyosság (magas / közepes / alacsony) és indoklás t
 
 ---
 
+## Eszközsablonok
+
+A Regisztertérkép lap tetején a **Gyári eszközsablonok** kártya egy gyártói eszköz legfontosabb regisztereit tölti be egy kattintással. A beépített sablonok a `DEVICE_TEMPLATES` tömbben vannak (az `index.html` „Device templates” szakasza):
+
+```js
+{
+  id: 'huawei-sun2000ma', vendor: 'Huawei', model: 'SUN2000MA inverter (SmartLogger)',
+  source: 'SUN2000MA Modbus Interface Definitions (V3.0), Issue 06 (2025-06-12) – 3.1 …',
+  addrBase: 0,            // a dokumentum címei: 0 = protokoll (PDU) cím, 1 = ModScan (1-alapú) cím
+  wordOrder: 'ABCD', defaultNode: 1,
+  note:   { hu: '…', en: '…' },
+  groups: [ { id: 'main', hu: 'Fő mérések …', en: 'Main measurements …' }, … ],
+  points: [
+    { g: 'main', no: 146, name: 'Active power', addr: 32080, type: 'int32', gain: 1000, unit: 'kW',
+      hu: 'Hatásos teljesítmény', en: 'Active power' },
+    { g: 'ident', no: 1, name: 'Model', addr: 30000, type: 'str', n: 15, hu: '…', en: '…', chart: false },
+    …
+  ]
+}
+```
+
+- Egy pont mezői:
+  - `fc` (alapértelmezés: 3);
+  - `addr`;
+  - `type` (a `DTYPES` egyike);
+  - `n` (értékek száma, `str` esetén regiszterek száma);
+  - `gain` (a gyártói „gain”, skála = 1/gain) **vagy** `scale`, valamint `offset`;
+  - `unit`, `wo`;
+  - `hu`/`en` (rövid leírás, a pont *Leírás* mezőjébe kerül a `No.` számmal);
+  - `chart: false` (alapból ne kerüljön grafikonra).
+- Az `applyTemplate()` a címet a felhasználó címzési módjára alakítja (`addrForMode`), és a 32 bites típusokra beírja a sablon szósorrendjét. Hozzáadás módban a már meglévő Node/FC/cím kimarad.
+- A grafikon-beállítás a ponton tárolódik (`p.chart`). A `capture.selected` csak a felhasználó kézi ki- és bekapcsolását rögzíti.
+- **Saját sablonok:** `localStorage['modscanHelper.templates']` (projekttől független), ModScan címekkel (`addrBase: 1`). A `templateFromMap()` a jelenlegi térképből készít ilyet. Importálni és exportálni ugyanebben a JSON formátumban lehet, így egy exportált saját sablon szó szerint bemásolható a `DEVICE_TEMPLATES` tömbbe is.
+- **Új beépített eszköz felvétele:**
+  1. A gyártói regisztertáblából vedd fel a legfontosabb pontokat a fenti formátumban, a dokumentum sorszámával (`no`) és forrásával.
+  2. Ellenőrizd az `addrBase`-t: a Huawei táblázat protokollcímeket ad (30000 → ModScan 30001).
+  3. Teszteld: a sablon betöltése után a Generálás lap szkriptje és a ModScan cím oszlop mutatja a végleges címeket.
+- A Huawei SUN2000MA sablon csak a dokumentumban szereplő adatokat tartalmazza (No.1–10, 118–120, 123–126, 135–155, 157, 161). A SmartLogger saját regiszterei (pl. erőművi összesítők) egy külön Huawei dokumentumban vannak.
+
+---
+
 ## Súgó lap
 
 A felhasználói útmutató egyetlen forrása a `usage.md` és a `usage.en.md`. A program `file://`-ról is működik, ott viszont a `fetch()` nem tud helyi fájlt olvasni. Ezért a Markdown szöveg **beágyazva** van az `index.html`-ben:
@@ -282,7 +325,7 @@ A felhasználói útmutató egyetlen forrása a `usage.md` és a `usage.en.md`. 
   - `**félkövér**`, `*dőlt*`, `` `kód` ``, linkek.
   A címsorok GitHub-szerű azonosítót kapnak (`helpSlug()` → `id="help-<slug>"`), így az útmutató saját `#…` linkjei az alkalmazásban is működnek.
 - **Témahivatkozások:** az útmutatóban egy címsor elé tett `<!-- help:kulcs -->` komment (GitHubon nem látszik) `#help-key-kulcs` horgonnyá válik. A lapokon a `<button class="help-link" data-help="kulcs">` gomb az `openHelp(kulcs)` függvénnyel erre a horgonyra ugrik. A kulcsok nyelvfüggetlenek, ezért ugyanazt a kulcsot mindkét Markdown fájlban fel kell venni.
-  Jelenlegi kulcsok: `start`, `project-data`, `project-settings`, `disc`, `disc-mode`, `disc-run`, `disc-bus`, `disc-ident`, `disc-map`, `disc-guess`, `map`, `map-columns`, `map-controls`, `gen-script`, `gen-capture`, `gen-logging`, `eval-log`, `eval-capture`, `report`, `workflows`, `faq`.
+  Jelenlegi kulcsok: `start`, `project-data`, `project-settings`, `disc`, `disc-mode`, `disc-run`, `disc-bus`, `disc-ident`, `disc-map`, `disc-guess`, `map`, `map-templates`, `map-columns`, `map-controls`, `gen-script`, `gen-capture`, `gen-logging`, `eval-log`, `eval-capture`, `report`, `workflows`, `faq`.
 - **Navigáció:** az `openHelp()` megjegyzi, melyik lapról jött a felhasználó (`helpReturn`), a súgó tetején ide visz vissza a **← Vissza** gomb. Az oldalsó tartalomjegyzék a h2 és h3 címekből épül, keskeny kijelzőn rejtve marad. A súgó a nyelv váltásakor újrarenderelődik, és nyomtatásban nem jelenik meg.
 - **Új témahivatkozás:**
   1. Tedd a `<!-- help:uj-kulcs -->` sort a címsor elé a `usage.md` és a `usage.en.md` fájlban is.
@@ -321,6 +364,7 @@ A repóban jelenleg nincs automatikus teszt. A fejlesztés során Playwright (he
 
 Gyakori bővítések:
 
+- **Új eszközsablon:** lásd [Eszközsablonok](#eszközsablonok).
 - **Új pontmező:** `newPoint()` alapérték, `rowHtml()` oszlop + `<th>`, `CSV_COLS` és `HEADER_ALIASES`, valamint a felhasználás helye. A `mergeState()` a régi projekteket automatikusan kiegészíti.
 - **Új adattípus:** `DTYPES`, `REG_PER`, `decode()`, `encode()`, és szükség esetén az `effectiveControl()`.
 - **Új fájlformátum:** a `parseCapture()` legyen az egyetlen belépési pont. Ha a formátum átalakítható, egyszerűbb a `captureFromFiles()`-ban Text Capture sorokká konvertálni, ahogy az `errorLogToCapture()` teszi.

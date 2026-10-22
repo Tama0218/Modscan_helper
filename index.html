@@ -428,6 +428,27 @@ h2.with-help > span { flex: 1; }
 <!-- REGISTER MAP -->
 <div class="tab-panel" id="tab-map">
   <section class="card">
+    <h2 class="with-help"><span data-i18n="tpl_title"></span><button type="button" class="help-link no-print" data-help="map-templates"></button></h2>
+    <p class="hint" data-i18n="tpl_hint"></p>
+    <div class="row">
+      <label class="field"><span data-i18n="tpl_device"></span><select id="tpl-select" style="min-width:300px;max-width:100%"></select></label>
+      <label class="field"><span>Node</span><input type="number" min="0" max="255" class="w-s" id="tpl-node"></label>
+      <label class="inline"><input type="checkbox" id="tpl-replace"><span data-i18n="tpl_replace"></span></label>
+      <button class="btn primary" id="tpl-apply" data-i18n="tpl_apply"></button>
+    </div>
+    <ul class="msg-list" id="tpl-info"></ul>
+    <div class="field" style="margin-top:6px"><span data-i18n="tpl_groups"></span><div class="chk" id="tpl-groups"></div></div>
+    <details class="raw"><summary data-i18n="tpl_preview"></summary>
+      <div class="table-wrap"><table class="data"><thead><tr><th class="num">No.</th><th data-i18n="c_name"></th><th>FC</th><th data-i18n="c_ms"></th><th data-i18n="c_type"></th><th class="num" data-i18n="c_scale"></th><th data-i18n="c_unit"></th><th data-i18n="c_chart"></th><th data-i18n="c_desc"></th></tr></thead><tbody id="tpl-preview"></tbody></table></div>
+    </details>
+    <div class="row" style="margin-top:8px">
+      <button class="btn" id="tpl-save" data-i18n="tpl_save"></button>
+      <label class="btn"><span data-i18n="tpl_import"></span><input type="file" id="tpl-import" accept=".json" multiple></label>
+      <button class="btn" id="tpl-export" data-i18n="tpl_export"></button>
+      <button class="btn danger" id="tpl-del" data-i18n="tpl_delete" hidden></button>
+    </div>
+  </section>
+  <section class="card">
     <h2 class="with-help"><span data-i18n="map_title"></span><button type="button" class="help-link no-print" data-help="map-columns"></button></h2>
     <p class="hint" data-i18n="map_hint"></p>
     <div class="row">
@@ -797,6 +818,31 @@ Az érvényes regiszterekből több mintát vesz a program, és megbecsüli az a
 
 Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a tesztszkript, a Text Capture terv és az adatgyűjtő szkript, és ez alapján értékeli ki a program a méréseket.
 
+<!-- help:map-templates -->
+### Gyári eszközsablonok
+
+Ismert eszközöknél nem kell kézzel felvinni a regisztereket: a sablon egy kattintással betölti a legfontosabb címeket.
+
+1. **Eszköz:** válaszd ki a listából (pl. *Huawei – SUN2000MA inverter (SmartLogger)*). Alatta látszik a forrásdokumentum és a fontos tudnivalók (címzés, szósorrend).
+2. **Node:** az eszköz címe a buszon. SmartLoggeren keresztül ez az inverter SmartLoggerben beállított logikai címe.
+3. **Csoportok:** pipáld ki, mely regisztercsoportok kellenek (pl. *Azonosítás*, *Fő mérések és állapot*, *AC hálózat*, *Energia*). Zárójelben a pontok száma látszik.
+4. **Csere:** bekapcsolva a sablon a jelenlegi térkép helyére kerül; kikapcsolva a pontok hozzáadódnak (a már meglévő címek kimaradnak). Így több eszközt (több Node-ot) is felvehetsz egymás után.
+5. **Betöltés a regisztertérképre.** A pontok ezután a táblázatban szabadon szerkeszthetők.
+
+Tudnivalók:
+
+- A címeket a program a *Projekt* lapon beállított címzési módra alakítja, a skálát (pl. 0,001) és az egységet a gyártói dokumentáció „gain” értékéből számolja.
+- A szöveges regiszterek (pl. *Model*, *SN*, *Firmware version*) **str** típusúak: a mérés táblázatában és a riportban szövegként jelennek meg, grafikonra nem kerülnek.
+- Az azonosító adatok, a riasztás-bitmezők és az időbélyegek alapból nem kerülnek grafikonra. A mértékegység nélküli értékek (pl. teljesítménytényező, eszközállapot, hibakód) külön diagramot kapnak.
+- A **Huawei SUN2000MA** sablon tartalmazza a No.1–10 azonosító adatokat és a No.146–155 fő méréseket (hatásos és meddő teljesítmény, teljesítménytényező, frekvencia, hatásfok, belső hőmérséklet, szigetelési ellenállás, állapot, hibakód, indítási idő), valamint az AC, DC, energia és riasztás regisztereket. Ellenőrzésként a No.1 *Model* olvasható szöveget ad (pl. „SUN2000-…”); ha nem, a címek elcsúsztak.
+- A sablon pontjait a **A sablon pontjai** lenyíló táblázatban betöltés előtt is megnézheted.
+
+**Saját sablonok:**
+
+- **Térkép mentése saját sablonként…:** a jelenlegi regisztertérképet névvel elmenti a sablonok közé (a böngészőben, a projekttől függetlenül).
+- **Sablon exportálása (.json)** / **Sablon importálása…:** a sablon fájlba menthető és más gépen betölthető. Így egy kollégának is átadhatod egy új eszköz regisztereit.
+- **Saját sablon törlése:** csak a saját sablonoknál látszik.
+
 ### Gombok
 
 - **+ Új sor:** új pont. Az előző sor beállításait és a következő címet automatikusan kitölti.
@@ -815,8 +861,8 @@ Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a teszt
 | FC | funkciókód: 01 Coil, 02 Input Status, 03 Holding Register, 04 Input Register; írás: 05, 06, 15, 16 |
 | Cím | a Projekt lapon beállított formátumban |
 | ModScan cím | számolt érték (pl. 40100…40101), ellenőrzésre |
-| Típus | bool (csak bit FC-hez), int16, uint16, int32, uint32, float32, float64 |
-| Db | hány egymás utáni érték (bitnél a bitek száma) |
+| Típus | bool (csak bit FC-hez), int16, uint16, int32, uint32, float32, float64, str (szöveg, regiszterenként 2 karakter) |
+| Db | hány egymás utáni érték (bitnél a bitek száma, szövegnél a regiszterek száma) |
 | Szósorr. | 32/64 bites típusnál ABCD vagy CDAB; „alap.” = a Projekt lapon beállított |
 | Skála, Offset | mérnöki érték = nyers × skála + offset (pl. 0,1 → tizedfok) |
 | Egység | pl. °C, %, kWh |
@@ -1215,6 +1261,31 @@ Several samples are read from the valid registers and their data types are estim
 
 List the points to read or write here. The test script, the Text Capture plan and the logging script are generated from it, and measurements are evaluated against it.
 
+<!-- help:map-templates -->
+### Factory device templates
+
+For known devices the registers do not have to be entered by hand: a template loads the most important addresses with one click.
+
+1. **Device:** choose it from the list (e.g. *Huawei – SUN2000MA inverter (SmartLogger)*). The source document and important notes (addressing, word order) are shown below.
+2. **Node:** the address of the device on the bus. Through a SmartLogger this is the logical address of the inverter set in the SmartLogger.
+3. **Groups:** tick the register groups you need (e.g. *Identification*, *Main measurements and status*, *AC grid*, *Energy*). The number of points is shown in brackets.
+4. **Replace:** when ticked the template replaces the current map; otherwise the points are added (addresses already present are skipped). This way several devices (several nodes) can be added one after the other.
+5. **Load onto the register map.** The points can then be edited freely in the table.
+
+Notes:
+
+- Addresses are converted to the address entry mode set on the *Project* tab; the scale (e.g. 0.001) and the unit come from the "gain" of the vendor document.
+- Text registers (e.g. *Model*, *SN*, *Firmware version*) have the **str** type: they appear as text in the measurement table and the report, never on charts.
+- Identifiers, alarm bit fields and time stamps are left off the charts by default. Values without a unit (e.g. power factor, device status, error code) get a chart of their own.
+- The **Huawei SUN2000MA** template contains the identification data No.1–10 and the main measurements No.146–155 (active and reactive power, power factor, frequency, efficiency, internal temperature, insulation resistance, status, error code, startup time), plus AC, DC, energy and alarm registers. As a check, No.1 *Model* returns readable text (e.g. "SUN2000-…"); if not, the addresses are shifted.
+- The points of a template can be reviewed before loading under **Points of the template**.
+
+**Custom templates:**
+
+- **Save map as custom template…:** saves the current register map under a name among the templates (in the browser, independent of the project).
+- **Export template (.json)** / **Import template…:** a template can be saved to a file and loaded on another computer, e.g. to hand over the registers of a new device to a colleague.
+- **Delete custom template:** only shown for custom templates.
+
 ### Buttons
 
 - **+ Add row:** new point; copies the settings of the previous row and fills in the next address.
@@ -1233,8 +1304,8 @@ List the points to read or write here. The test script, the Text Capture plan an
 | FC | function code: 01 Coil, 02 Input Status, 03 Holding Register, 04 Input Register; write: 05, 06, 15, 16 |
 | Address | in the format chosen on the Project tab |
 | ModScan addr. | calculated value (e.g. 40100…40101) for checking |
-| Type | bool (bit function codes only), int16, uint16, int32, uint32, float32, float64 |
-| Qty | number of consecutive values (number of bits for bit types) |
+| Type | bool (bit function codes only), int16, uint16, int32, uint32, float32, float64, str (text, two characters per register) |
+| Qty | number of consecutive values (number of bits for bit types, number of registers for text) |
 | Word ord. | ABCD or CDAB for 32/64-bit types; "default" = the setting on the Project tab |
 | Scale, Offset | engineering value = raw × scale + offset (e.g. 0.1 → tenths of a degree) |
 | Unit | e.g. °C, %, kWh |
@@ -1525,6 +1596,14 @@ const I18N = {
     btn_log_points: 'Pontok létrehozása a logból',
     log_no_points: 'A regisztertérkép üres, ezért csak a log tartalma látszik. Ha pontonként szeretnél kiértékelni, hozd létre a pontokat a logból, vagy töltsd be a projektet.',
     log_is_logging: 'Ez egy adatgyűjtő szkript logja: a grafikonhoz töltsd be lent, a „Folyamatos mérés” részben.',
+    tpl_title: 'Gyári eszközsablonok', tpl_hint: 'Válaszd ki az eszközt, add meg a Node címét, és egy kattintással betöltöd a legfontosabb regisztereit a regisztertérképre. Csoportonként válogathatsz. A „Csere” felülírja a meglévő térképet, egyébként a pontok hozzáadódnak (a már meglévő címek kimaradnak). Utána a pontok a táblázatban szabadon szerkeszthetők.',
+    tpl_device: 'Eszköz', tpl_replace: 'Csere (a jelenlegi térkép helyett)', tpl_apply: 'Betöltés a regisztertérképre', tpl_groups: 'Csoportok',
+    tpl_preview: 'A sablon pontjai', tpl_save: 'Térkép mentése saját sablonként…', tpl_import: 'Sablon importálása…', tpl_export: 'Sablon exportálása (.json)',
+    tpl_delete: 'Saját sablon törlése', tpl_builtin: 'Beépített', tpl_user: 'Saját', tpl_source: 'Forrás', tpl_points: '{0} pont',
+    tpl_confirm_replace: 'A sablon felülírja a jelenlegi regisztertérképet. Folytatod?', tpl_applied: '{0} pont betöltve: {1}.',
+    tpl_name_prompt: 'A saját sablon neve (pl. gyártó és típus):', tpl_imported: '{0} sablon importálva.', tpl_confirm_delete: 'Törlöd ezt a saját sablont?',
+    v_addr4n: '{0} pont ModScan címe 9999 fölött van. Ellenőrizd, hogy a ModScan verziód kezeli-e az 5 jegyű címet (a régiek csak 4 jegyűt).',
+    v_strfc: 'szöveges (str) típus csak olvasó funkciókóddal (03/04) használható', v_strT: 'szöveget a ModScan nem tud ellenőrizni – használd a D vagy az Auto kódot',
     tab_help: 'Használat / Súgó', help_link: 'Súgó', help_link_title: 'A témához tartozó súgó megnyitása', help_back: 'Vissza', help_toc: 'Tartalom',
     help_source: 'A súgó a usage.md tartalma.',
     r_detail: 'Kapott válasz / hiba', lr_noresp: 'Nincs válasz (timeout)', lr_exc: 'Kivétel {0} – {1}', lr_data: 'Kapott: {0}',
@@ -1670,6 +1749,14 @@ const I18N = {
     btn_log_points: 'Create points from the log',
     log_no_points: 'The register map is empty, so only the log content is shown. To evaluate per point, create the points from the log or open the project.',
     log_is_logging: 'This is the log of a data logging script: load it below under "Continuous measurement" to chart it.',
+    tpl_title: 'Factory device templates', tpl_hint: 'Choose the device, enter its node address and load its most important registers onto the register map with one click. Groups can be selected. "Replace" overwrites the current map; otherwise the points are added (addresses already present are skipped). The points can be edited freely in the table afterwards.',
+    tpl_device: 'Device', tpl_replace: 'Replace (instead of the current map)', tpl_apply: 'Load onto the register map', tpl_groups: 'Groups',
+    tpl_preview: 'Points of the template', tpl_save: 'Save map as custom template…', tpl_import: 'Import template…', tpl_export: 'Export template (.json)',
+    tpl_delete: 'Delete custom template', tpl_builtin: 'Built-in', tpl_user: 'Custom', tpl_source: 'Source', tpl_points: '{0} points',
+    tpl_confirm_replace: 'The template replaces the current register map. Continue?', tpl_applied: '{0} points loaded: {1}.',
+    tpl_name_prompt: 'Name of the custom template (e.g. vendor and model):', tpl_imported: '{0} template(s) imported.', tpl_confirm_delete: 'Delete this custom template?',
+    v_addr4n: '{0} points have a ModScan address above 9999. Check that your ModScan version supports 5-digit addresses (old versions only accept 4 digits).',
+    v_strfc: 'the text (str) type can only be used with a read function code (03/04)', v_strT: 'ModScan cannot verify text – use the D or Auto code',
     tab_help: 'Usage / Help', help_link: 'Help', help_link_title: 'Open the help for this topic', help_back: 'Back', help_toc: 'Contents',
     help_source: 'This help is the content of usage.en.md.',
     r_detail: 'Received answer / error', lr_noresp: 'No response (timeout)', lr_exc: 'Exception {0} – {1}', lr_data: 'Received: {0}',
@@ -1791,8 +1878,9 @@ function save() {
 }
 
 /* ===================== Modbus helpers ===================== */
-const DTYPES = ['bool', 'int16', 'uint16', 'int32', 'uint32', 'float32', 'float64'];
-const REG_PER = { bool: 1, int16: 1, uint16: 1, int32: 2, uint32: 2, float32: 2, float64: 4 };
+const DTYPES = ['bool', 'int16', 'uint16', 'int32', 'uint32', 'float32', 'float64', 'str'];
+// 'str' = ASCII text, two characters per register; its count is the number of registers
+const REG_PER = { bool: 1, int16: 1, uint16: 1, int32: 2, uint32: 2, float32: 2, float64: 4, str: 1 };
 const FCS = [1, 2, 3, 4, 5, 6, 15, 16];
 const CONTROLS = ['auto', 'T', '%', 'D', 'R', '1', '2', '4', '6', 'C'];
 const isBitFc = fc => [1, 2, 5, 15].includes(+fc);
@@ -1813,7 +1901,8 @@ let idSeq = 0;
 function newPoint(extra) {
   return Object.assign({
     id: 'p' + Date.now().toString(36) + (idSeq++).toString(36), name: '', node: 1, fc: 3, address: '',
-    dtype: 'int16', count: 1, wo: '', scale: '1', offset: '0', unit: '', expected: '', tol: '', tolType: 'abs', control: 'auto', desc: ''
+    dtype: 'int16', count: 1, wo: '', scale: '1', offset: '0', unit: '', expected: '', tol: '', tolType: 'abs', control: 'auto', desc: '',
+    chart: true // false: not drawn on the charts by default (identifiers, bit fields, time stamps)
   }, extra || {});
 }
 function pointCount(p) { const c = pi(p.count); return c > 0 ? c : 1; }
@@ -1841,7 +1930,7 @@ function msLabel(p) {
 }
 function limitFor(fc) { return ({ 1: 2000, 2: 2000, 3: 125, 4: 125, 5: 1, 6: 1, 15: 1968, 16: 123 })[+fc]; }
 function asciiName(s, max = 40) {
-  return String(s ?? '').replace(/°/g, 'deg').replace(/[…–—]/g, '-').replace(/±/g, '+/-').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '_')
+  return String(s ?? '').replace(/°/g, 'deg').replace(/Ω/g, 'Ohm').replace(/[µμ]/g, 'u').replace(/[…–—]/g, '-').replace(/±/g, '+/-').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '_')
     .replace(/[,\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 function scriptName(p, i) { return asciiName(p.name) || ('Point ' + (i + 1)); }
@@ -1871,6 +1960,7 @@ function withinTol(p, v, exp) {
 function effectiveControl(p) {
   if (p.control === '%') return '%' + Math.round(pf(p.tol, 0));
   if (p.control !== 'auto') return p.control;
+  if (p.dtype === 'str') return 'D'; // a text cannot be put into the 32-bit DATA field
   if (!isReadFc(p.fc)) return 'T';
   if (!parseList(p.expected).length) return 'D';
   const tol = pf(p.tol, 0);
@@ -1947,6 +2037,7 @@ function buildScript() {
 function validatePoints() {
   const msgs = [];
   const names = new Map();
+  let high = 0;
   state.points.forEach((p, i) => {
     const add = (level, text) => msgs.push({ i, level, text: t('row', i + 1) + ' (' + (p.name || '?') + '): ' + text });
     const fc = +p.fc;
@@ -1957,7 +2048,9 @@ function validatePoints() {
     if (!(node >= 0 && node <= 255)) add('err', t('v_node'));
     const a = modscanAddr(p);
     if (!Number.isFinite(a) || a < 1 || a + pointLength(p) - 1 > 65536) add('err', t('v_addr'));
-    else if (a + pointLength(p) - 1 > 9999) add('warn', t('v_addr4'));
+    else if (a + pointLength(p) - 1 > 9999) high++;
+    if (p.dtype === 'str' && ![3, 4].includes(fc)) add('err', t('v_strfc'));
+    if (p.dtype === 'str' && (p.control === 'T' || p.control === '%')) add('warn', t('v_strT'));
     if (isBitFc(fc) && p.dtype !== 'bool') add('err', t('v_bittype'));
     if (!isBitFc(fc) && p.dtype === 'bool') add('err', t('v_regtype'));
     const len = pointLength(p);
@@ -1971,6 +2064,8 @@ function validatePoints() {
     if (isBitFc(fc) && pointCount(p) > 32 && nv > 0 && effectiveControl(p) === 'T') add('warn', t('v_bits32'));
     if (pf(p.scale, 1) === 0) add('err', t('v_scale'));
   });
+  // One note instead of a warning on every row (device templates often use 5-digit addresses).
+  if (high) msgs.push({ i: -1, level: 'warn', text: t('v_addr4n', high) });
   return msgs;
 }
 function renderMsgs(el, msgs) {
@@ -2111,7 +2206,7 @@ function importCsv(text) {
     const c = splitCsvLine(l, d); const p = newPoint();
     for (const [k, j] of Object.entries(idx)) if (c[j] !== undefined && c[j].trim() !== '') p[k] = c[j].trim();
     p.fc = FCS.includes(pi(p.fc)) ? pi(p.fc) : 3;
-    p.dtype = String(p.dtype).toLowerCase(); if (!DTYPES.includes(p.dtype)) p.dtype = isBitFc(p.fc) ? 'bool' : 'int16';
+    p.dtype = String(p.dtype).toLowerCase().replace(/^string$/, 'str'); if (!DTYPES.includes(p.dtype)) p.dtype = isBitFc(p.fc) ? 'bool' : 'int16';
     if (isBitFc(p.fc)) p.dtype = 'bool'; else if (p.dtype === 'bool') p.dtype = 'int16';
     if (!['', 'ABCD', 'CDAB'].includes(p.wo)) p.wo = '';
     if (!['abs', 'pct'].includes(p.tolType)) p.tolType = /%|pct/.test(p.tolType) ? 'pct' : 'abs';
@@ -2133,6 +2228,185 @@ function demoPoints() {
     newPoint({ name: 'Hibajelzések', node: 1, fc: 2, address: '1', dtype: 'bool', count: '4', expected: '0;0;0;0', desc: 'Gyűjtőhiba, fagyvédelem, nyomás, motorvédő' }),
     newPoint({ name: 'Alapjel írás', node: 1, fc: 16, address: '102', dtype: 'float32', unit: '°C', expected: '45.0', desc: 'Alapjel beállítása' }),
   ];
+}
+
+/* ===================== Device templates ===================== */
+/**
+ * Built-in register maps of factory devices. A template point:
+ *   { g: group id, no: row number in the vendor document, name, fc (default 3), addr, type: one of DTYPES,
+ *     n: quantity (registers for 'str', values otherwise), gain (raw / gain = value) or scale, offset, unit,
+ *     hu, en: short description, chart: false to leave it off the charts by default }
+ * addrBase tells how the document counts addresses: 0 = protocol (PDU) address, 1 = ModScan (1-based) address.
+ * New devices: add an entry here (see README → "Eszközsablonok"), or save a register map as a custom template.
+ */
+const DEVICE_TEMPLATES = [
+  {
+    id: 'huawei-sun2000ma', vendor: 'Huawei', model: 'SUN2000MA inverter (SmartLogger)',
+    source: 'SUN2000MA Modbus Interface Definitions (V3.0), Issue 06 (2025-06-12) – 3.1 Inverter Equipment Register',
+    addrBase: 0, wordOrder: 'ABCD', defaultNode: 1,
+    note: {
+      hu: 'A címek a Huawei dokumentáció protokollcímei (0-alapú); a program a beállított címzési módra alakítja őket. Minden regiszter FC03-mal olvasható, 32 bites értékek big-endian (ABCD) sorrendben. SmartLoggeren keresztül (Modbus TCP) a Node az inverter SmartLoggerben beállított logikai címe. Ellenőrzés: a No.1 „Model” olvasható szöveget ad; ha nem, a címek elcsúsztak.',
+      en: 'Addresses are the protocol addresses of the Huawei document (0-based); they are converted to the address entry mode set. Every register is read with FC03, 32-bit values are big-endian (ABCD). Through a SmartLogger (Modbus TCP) the node is the logical address of the inverter set in the SmartLogger. Check: No.1 "Model" returns readable text; if not, the addresses are shifted.'
+    },
+    groups: [
+      { id: 'ident', hu: 'Azonosítás (No.1–10)', en: 'Identification (No.1–10)' },
+      { id: 'main', hu: 'Fő mérések és állapot (No.146–155)', en: 'Main measurements and status (No.146–155)' },
+      { id: 'ac', hu: 'AC hálózat (No.136–145)', en: 'AC grid (No.136–145)' },
+      { id: 'dc', hu: 'DC / PV (No.123–126, 135)', en: 'DC / PV (No.123–126, 135)' },
+      { id: 'energy', hu: 'Energia (No.157, 161)', en: 'Energy (No.157, 161)' },
+      { id: 'alarm', hu: 'Riasztások (No.118–120)', en: 'Alarms (No.118–120)' },
+    ],
+    points: [
+      { g: 'ident', no: 1, name: 'Model', addr: 30000, type: 'str', n: 15, hu: 'Típus (adattábla)', en: 'Model (nameplate)', chart: false },
+      { g: 'ident', no: 2, name: 'SN', addr: 30015, type: 'str', n: 10, hu: 'Gyári szám', en: 'Serial number', chart: false },
+      { g: 'ident', no: 3, name: 'PN', addr: 30025, type: 'str', n: 10, hu: 'Termékkód', en: 'Product code', chart: false },
+      { g: 'ident', no: 4, name: 'Firmware version', addr: 30035, type: 'str', n: 15, hu: 'Firmware verzió', en: 'Firmware version', chart: false },
+      { g: 'ident', no: 5, name: 'Software version', addr: 30050, type: 'str', n: 15, hu: 'Szoftververzió', en: 'Software version', chart: false },
+      { g: 'ident', no: 6, name: 'Protocol version', addr: 30068, type: 'uint32', hu: 'Modbus protokollverzió', en: 'Modbus protocol version', chart: false },
+      { g: 'ident', no: 7, name: 'Model ID', addr: 30070, type: 'uint16', hu: 'Típusazonosító', en: 'Model ID', chart: false },
+      { g: 'ident', no: 8, name: 'Number of PV strings', addr: 30071, type: 'uint16', hu: 'PV stringek száma', en: 'Number of PV strings', chart: false },
+      { g: 'ident', no: 9, name: 'Number of MPPTs', addr: 30072, type: 'uint16', hu: 'MPPT-k száma', en: 'Number of MPPTs', chart: false },
+      { g: 'ident', no: 10, name: 'Rated power', addr: 30073, type: 'uint32', gain: 1000, unit: 'kW', hu: 'Névleges teljesítmény (Pn)', en: 'Rated power (Pn)', chart: false },
+      { g: 'alarm', no: 118, name: 'Alarm 1', addr: 32008, type: 'uint16', hu: 'Riasztás 1 (bitmező)', en: 'Alarm 1 (bit field)', chart: false },
+      { g: 'alarm', no: 119, name: 'Alarm 2', addr: 32009, type: 'uint16', hu: 'Riasztás 2 (bitmező)', en: 'Alarm 2 (bit field)', chart: false },
+      { g: 'alarm', no: 120, name: 'Alarm 3', addr: 32010, type: 'uint16', hu: 'Riasztás 3 (bitmező)', en: 'Alarm 3 (bit field)', chart: false },
+      { g: 'dc', no: 123, name: 'PV1 voltage', addr: 32016, type: 'int16', gain: 10, unit: 'V', hu: 'PV1 feszültség', en: 'PV1 voltage' },
+      { g: 'dc', no: 124, name: 'PV1 current', addr: 32017, type: 'int16', gain: 100, unit: 'A', hu: 'PV1 áram', en: 'PV1 current' },
+      { g: 'dc', no: 125, name: 'PV2 voltage', addr: 32018, type: 'int16', gain: 10, unit: 'V', hu: 'PV2 feszültség', en: 'PV2 voltage' },
+      { g: 'dc', no: 126, name: 'PV2 current', addr: 32019, type: 'int16', gain: 100, unit: 'A', hu: 'PV2 áram', en: 'PV2 current' },
+      { g: 'dc', no: 135, name: 'Total input power', addr: 32064, type: 'int32', gain: 1000, unit: 'kW', hu: 'DC bemenő teljesítmény', en: 'Total DC input power' },
+      { g: 'ac', no: 136, name: 'Grid voltage A-B', addr: 32066, type: 'uint16', gain: 10, unit: 'V', hu: 'Vonali feszültség A-B (L/N módban: hálózati feszültség)', en: 'Line voltage A-B (grid voltage in L/N mode)' },
+      { g: 'ac', no: 137, name: 'Grid voltage B-C', addr: 32067, type: 'uint16', gain: 10, unit: 'V', hu: 'Vonali feszültség B-C', en: 'Line voltage B-C' },
+      { g: 'ac', no: 138, name: 'Grid voltage C-A', addr: 32068, type: 'uint16', gain: 10, unit: 'V', hu: 'Vonali feszültség C-A', en: 'Line voltage C-A' },
+      { g: 'ac', no: 139, name: 'Phase A voltage', addr: 32069, type: 'uint16', gain: 10, unit: 'V', hu: 'A fázis feszültség', en: 'Phase A voltage' },
+      { g: 'ac', no: 140, name: 'Phase B voltage', addr: 32070, type: 'uint16', gain: 10, unit: 'V', hu: 'B fázis feszültség', en: 'Phase B voltage' },
+      { g: 'ac', no: 141, name: 'Phase C voltage', addr: 32071, type: 'uint16', gain: 10, unit: 'V', hu: 'C fázis feszültség', en: 'Phase C voltage' },
+      { g: 'ac', no: 142, name: 'Phase A current', addr: 32072, type: 'int32', gain: 1000, unit: 'A', hu: 'A fázis áram', en: 'Phase A current' },
+      { g: 'ac', no: 143, name: 'Phase B current', addr: 32074, type: 'int32', gain: 1000, unit: 'A', hu: 'B fázis áram', en: 'Phase B current' },
+      { g: 'ac', no: 144, name: 'Phase C current', addr: 32076, type: 'int32', gain: 1000, unit: 'A', hu: 'C fázis áram', en: 'Phase C current' },
+      { g: 'ac', no: 145, name: 'Peak active power today', addr: 32078, type: 'int32', gain: 1000, unit: 'kW', hu: 'Mai csúcs hatásos teljesítmény', en: "Today's peak active power" },
+      { g: 'main', no: 146, name: 'Active power', addr: 32080, type: 'int32', gain: 1000, unit: 'kW', hu: 'Hatásos teljesítmény', en: 'Active power' },
+      { g: 'main', no: 147, name: 'Reactive power', addr: 32082, type: 'int32', gain: 1000, unit: 'kvar', hu: 'Meddő teljesítmény', en: 'Reactive power' },
+      { g: 'main', no: 148, name: 'Power factor', addr: 32084, type: 'int16', gain: 1000, unit: '', hu: 'Teljesítménytényező', en: 'Power factor' },
+      { g: 'main', no: 149, name: 'Grid frequency', addr: 32085, type: 'uint16', gain: 100, unit: 'Hz', hu: 'Hálózati frekvencia', en: 'Grid frequency' },
+      { g: 'main', no: 150, name: 'Inverter efficiency', addr: 32086, type: 'uint16', gain: 100, unit: '%', hu: 'Inverter hatásfok', en: 'Inverter efficiency' },
+      { g: 'main', no: 151, name: 'Internal temperature', addr: 32087, type: 'int16', gain: 10, unit: '°C', hu: 'Belső hőmérséklet', en: 'Internal temperature' },
+      { g: 'main', no: 152, name: 'Insulation resistance', addr: 32088, type: 'uint16', gain: 1000, unit: 'MΩ', hu: 'Szigetelési ellenállás', en: 'Insulation resistance' },
+      { g: 'main', no: 153, name: 'Device status', addr: 32089, type: 'uint16', unit: '', hu: 'Eszközállapot (kód, lásd Huawei Key Signal leírás)', en: 'Device status (code, see Huawei key signal description)' },
+      { g: 'main', no: 154, name: 'Error code', addr: 32090, type: 'uint16', unit: '', hu: 'Legmagasabb prioritású riasztás hibakódja', en: 'Fault code of the highest-priority alarm' },
+      { g: 'main', no: 155, name: 'Startup time', addr: 32091, type: 'uint32', unit: 's', hu: 'Indítási idő (Unix epoch, s)', en: 'Startup time (Unix epoch, s)', chart: false },
+      { g: 'energy', no: 157, name: 'Total yield', addr: 32106, type: 'uint32', gain: 100, unit: 'kWh', hu: 'Összes termelt energia', en: 'Total energy yield' },
+      { g: 'energy', no: 161, name: 'Yield today', addr: 32114, type: 'uint32', gain: 100, unit: 'kWh', hu: 'Mai termelés', en: 'Yield today' },
+    ],
+  },
+];
+const TPL_STORE_KEY = 'modscanHelper.templates';
+function loadUserTemplates() {
+  try { const v = JSON.parse(localStorage.getItem(TPL_STORE_KEY) || '[]'); return Array.isArray(v) ? v.filter(validTemplate) : []; } catch (e) { return []; }
+}
+function saveUserTemplates(list) { try { localStorage.setItem(TPL_STORE_KEY, JSON.stringify(list)); } catch (e) { /* storage unavailable */ } }
+let userTemplates = [];
+function validTemplate(t) { return t && typeof t === 'object' && t.id && Array.isArray(t.points) && t.points.every(p => p && Number.isFinite(+p.addr)); }
+const allTemplates = () => DEVICE_TEMPLATES.concat(userTemplates);
+const tplText = (o, k) => (o && typeof o[k] === 'object' ? (o[k][LANG] || o[k].en || o[k].hu || '') : (o ? o[k] || '' : ''));
+function tplScale(tp) { return tp.scale !== undefined ? String(tp.scale) : tp.gain && tp.gain !== 1 ? String(+(1 / tp.gain).toPrecision(6)) : '1'; }
+function tplModscanAddr(tpl, tp) { return +tp.addr + (tpl.addrBase === 0 ? 1 : 0); }
+/** Puts the selected groups of a template on the register map; returns the number of points added. */
+function applyTemplate(tpl, node, replace, groups) {
+  const pts = [];
+  tpl.points.filter(tp => !tpl.groups || !tpl.groups.length || groups.includes(tp.g)).forEach(tp => {
+    const fc = +(tp.fc || 3), dtype = DTYPES.includes(tp.type) ? tp.type : 'uint16', ms = tplModscanAddr(tpl, tp);
+    if (!replace && state.points.some(p => pi(p.node) === node && readFcOf(p.fc) === readFcOf(fc) && modscanAddr(p) === ms)) return;
+    const desc = [tp.no ? 'No.' + tp.no : '', tp[LANG] || tp.en || tp.hu || tp.desc || ''].filter(Boolean).join(' – ');
+    const p = newPoint({
+      name: tp.name, node, fc, address: addrForMode(ms, readFcOf(fc)), dtype: isBitFc(fc) ? 'bool' : dtype, count: String(tp.n || 1),
+      wo: REG_PER[dtype] > 1 && dtype !== 'str' ? (tp.wo || tpl.wordOrder || '') : '', scale: tplScale(tp), offset: String(tp.offset || 0),
+      unit: tp.unit || '', desc, chart: tp.chart !== false
+    });
+    pts.push(p);
+  });
+  if (replace) { state.points = pts; state.capture.selected = {}; } else state.points.push(...pts);
+  save();
+  return pts.length;
+}
+/** Template of the current register map (ModScan addresses). */
+function templateFromMap(model) {
+  const node = state.points.length ? pi(state.points[0].node) : 1;
+  return {
+    id: 'user-' + Date.now().toString(36), vendor: '', model, source: state.project.name || '', addrBase: 1, defaultNode: node,
+    wordOrder: state.settings.wordOrder, user: true, groups: [],
+    points: state.points.filter(p => Number.isFinite(modscanAddr(p))).map(p => ({
+      name: p.name, fc: +p.fc, addr: modscanAddr(p), type: p.dtype, n: pointCount(p), scale: p.scale, offset: p.offset, unit: p.unit,
+      wo: p.wo || '', desc: p.desc, chart: p.chart === false ? false : undefined
+    }))
+  };
+}
+function renderTemplates() {
+  const sel = $('#tpl-select'); if (!sel) return;
+  const cur = sel.value || (allTemplates()[0] || {}).id;
+  const opt = t => `<option value="${esc(t.id)}">${esc([t.vendor, t.model].filter(Boolean).join(' – '))}</option>`;
+  sel.innerHTML = `<optgroup label="${esc(t('tpl_builtin'))}">${DEVICE_TEMPLATES.map(opt).join('')}</optgroup>` +
+    (userTemplates.length ? `<optgroup label="${esc(t('tpl_user'))}">${userTemplates.map(opt).join('')}</optgroup>` : '');
+  if (allTemplates().some(x => x.id === cur)) sel.value = cur;
+  const tpl = allTemplates().find(x => x.id === sel.value);
+  $('#tpl-del').hidden = !(tpl && tpl.user);
+  if (!tpl) { $('#tpl-info').innerHTML = ''; $('#tpl-groups').innerHTML = ''; $('#tpl-preview').innerHTML = ''; return; }
+  const node = $('#tpl-node');
+  if (node.dataset.tpl !== tpl.id) { node.value = tpl.defaultNode || 1; node.dataset.tpl = tpl.id; }
+  $('#tpl-info').innerHTML = [tpl.source && `<li class="ok">${esc(t('tpl_source'))}: ${esc(tpl.source)}</li>`, tplText(tpl, 'note') && `<li class="warn">${esc(tplText(tpl, 'note'))}</li>`].filter(Boolean).join('');
+  const groups = tpl.groups && tpl.groups.length ? tpl.groups : null;
+  $('#tpl-groups').innerHTML = groups ? groups.map(g => `<label class="inline"><input type="checkbox" value="${esc(g.id)}" checked>${esc(tplText(g, LANG) || g[LANG] || g.en || g.id)} <span class="muted">(${tpl.points.filter(p => p.g === g.id).length})</span></label>`).join('') : `<span class="muted">${esc(t('tpl_points', tpl.points.length))}</span>`;
+  $('#tpl-preview').innerHTML = tpl.points.map(tp => {
+    const fc = +(tp.fc || 3), ms = tplModscanAddr(tpl, tp), n = tp.n || 1, len = tp.type === 'str' ? n : n * (REG_PER[tp.type] || 1);
+    return `<tr><td class="num">${tp.no || ''}</td><td>${esc(tp.name)}</td><td>${pad(fc, 2)}</td><td class="mono">${modiconLabel(readFcOf(fc), ms)}${len > 1 ? '…' + modiconLabel(readFcOf(fc), ms + len - 1) : ''}</td>
+      <td>${esc(tp.type)}${tp.type === 'str' ? ' (' + n + ' reg)' : n > 1 ? ' ×' + n : ''}</td><td class="num">${esc(tplScale(tp))}</td><td>${esc(tp.unit || '')}</td><td>${tp.chart === false ? '–' : '✔'}</td><td>${esc(tp[LANG] || tp.en || tp.hu || tp.desc || '')}</td></tr>`;
+  }).join('');
+}
+function initTemplates() {
+  userTemplates = loadUserTemplates();
+  $('#tpl-select').addEventListener('change', renderTemplates);
+  $('#tpl-apply').addEventListener('click', () => {
+    const tpl = allTemplates().find(x => x.id === $('#tpl-select').value); if (!tpl) return;
+    const node = pi($('#tpl-node').value);
+    if (!(node >= 0 && node <= 255)) { alert(t('v_node')); return; }
+    const replace = $('#tpl-replace').checked;
+    if (replace && state.points.length && !confirm(t('tpl_confirm_replace'))) return;
+    const groups = $$('#tpl-groups input:checked').map(i => i.value);
+    const n = applyTemplate(tpl, node, replace, groups);
+    renderMap();
+    alert(t('tpl_applied', n, [tpl.vendor, tpl.model].filter(Boolean).join(' ')));
+  });
+  $('#tpl-save').addEventListener('click', () => {
+    if (!state.points.length) { alert(t('no_points')); return; }
+    const model = prompt(t('tpl_name_prompt'), state.project.name || ''); if (!model) return;
+    const tpl = templateFromMap(model);
+    userTemplates.push(tpl); saveUserTemplates(userTemplates); renderTemplates();
+    $('#tpl-select').value = tpl.id; renderTemplates();
+  });
+  $('#tpl-export').addEventListener('click', () => {
+    const tpl = allTemplates().find(x => x.id === $('#tpl-select').value); if (!tpl) return;
+    download((tpl.id || 'template') + '.json', JSON.stringify(tpl, null, 1), 'application/json');
+  });
+  $('#tpl-import').addEventListener('change', e => readFiles(e.target, list => {
+    let n = 0;
+    list.forEach(f => {
+      try {
+        const v = JSON.parse(f.text);
+        (Array.isArray(v) ? v : [v]).forEach(tp => {
+          if (!validTemplate(tp)) throw new Error('points / addr');
+          tp.user = true; if (DEVICE_TEMPLATES.some(b => b.id === tp.id) || userTemplates.some(u => u.id === tp.id)) tp.id = tp.id + '-' + Date.now().toString(36);
+          userTemplates.push(tp); n++;
+        });
+      } catch (err) { alert(t('import_err', f.name + ': ' + err.message)); }
+    });
+    saveUserTemplates(userTemplates); renderTemplates();
+    if (n) alert(t('tpl_imported', n));
+  }));
+  $('#tpl-del').addEventListener('click', () => {
+    const id = $('#tpl-select').value;
+    if (!userTemplates.some(u => u.id === id) || !confirm(t('tpl_confirm_delete'))) return;
+    userTemplates = userTemplates.filter(u => u.id !== id); saveUserTemplates(userTemplates); renderTemplates();
+  });
 }
 
 /* ===================== Scan blocks (Text Capture plan) ===================== */
@@ -2373,6 +2647,7 @@ function detailText(p, d) {
   if (!d) return '';
   if (d.kind !== 'data') return d.text;
   if (d.bits) return t('lr_data', d.bits.join(''));
+  if (p.dtype === 'str') return t('lr_data', '"' + decode('str', d.words) + '"');
   const rp = REG_PER[p.dtype] || 1, vals = [];
   for (let k = 0; k + rp <= d.words.length; k += rp) {
     const raw = decode(p.dtype, d.words.slice(k, k + rp), wordOrder(p));
@@ -2600,6 +2875,7 @@ function decode(dtype, ws, wo) {
   const u = ws.map(u16);
   if (dtype === 'int16') return u[0] >= 32768 ? u[0] - 65536 : u[0];
   if (dtype === 'uint16') return u[0];
+  if (dtype === 'str') return u.map(w => String.fromCharCode(w >> 8, w & 255)).join('').replace(/\0[\s\S]*$/, '').replace(/[^\x20-\x7e]/g, '').trim();
   const arr = wo === 'CDAB' ? [...u].reverse() : u;
   const dv = new DataView(new ArrayBuffer(arr.length * 2));
   arr.forEach((w, i) => dv.setUint16(i * 2, w));
@@ -2611,15 +2887,17 @@ function decode(dtype, ws, wo) {
   }
   return null;
 }
-function channels() {
+/** Measurement channels of a point: one per value; a text ('str') point is a single channel over all its registers. */
+function channelsOf(p) {
+  const base = modscanAddr(p); if (!Number.isFinite(base)) return [];
+  const n = pointCount(p), bit = isBitFc(p.fc), step = bit ? 1 : REG_PER[p.dtype];
+  const ch = (i, label, words) => ({ key: p.id + '#' + i, p, i, label, fcRead: readFcOf(p.fc), node: pi(p.node), addr: base + i * step, words });
+  if (p.dtype === 'str' && !bit) return [ch(0, p.name, n)];
   const out = [];
-  state.points.forEach(p => {
-    const base = modscanAddr(p); if (!Number.isFinite(base)) return;
-    const n = pointCount(p), bit = isBitFc(p.fc), step = bit ? 1 : REG_PER[p.dtype];
-    for (let i = 0; i < n; i++) out.push({ key: p.id + '#' + i, p, i, label: n > 1 ? `${p.name}[${i + 1}]` : p.name, fcRead: readFcOf(p.fc), node: pi(p.node), addr: base + i * step, words: bit ? 1 : REG_PER[p.dtype] });
-  });
+  for (let i = 0; i < n; i++) out.push(ch(i, n > 1 ? `${p.name}[${i + 1}]` : p.name, bit ? 1 : REG_PER[p.dtype]));
   return out;
 }
+function channels() { return state.points.flatMap(channelsOf); }
 function evalCapture() {
   const C = state.capture;
   if (!C.text) return null;
@@ -2641,11 +2919,13 @@ function evalCapture() {
       if (k === undefined) return null;
       const v = rec.vals.get('c' + k); return v === undefined ? null : v;
     }
+    if (ch.p.dtype === 'str' && (eng || mapping === 'name')) return null;
     const word = a => { const v = mapping === 'addr' ? rec.vals.get(ch.fcRead + ':' + a) : rec.vals.get('c' + (a - block.start)); return v === undefined ? null : v; };
     if (eng) return word(ch.addr);
     const ws = [];
     for (let j = 0; j < ch.words; j++) { const w = word(ch.addr + j); if (w === null) return null; ws.push(w); }
     const raw = decode(ch.p.dtype, ws, wordOrder(ch.p));
+    if (ch.p.dtype === 'str') return raw;
     if (raw === null || !Number.isFinite(raw)) return null;
     return ch.p.dtype === 'bool' ? raw : raw * pf(ch.p.scale, 1) + pf(ch.p.offset, 0);
   };
@@ -2655,12 +2935,13 @@ function evalCapture() {
   const series = chans.map(ch => {
     const ys = recs.map(r => valueOf(ch, r));
     const vals = ys.filter(v => v !== null);
-    const st = { n: vals.length };
-    if (vals.length) { st.min = Math.min(...vals); st.max = Math.max(...vals); st.avg = vals.reduce((a, b) => a + b, 0) / vals.length; st.last = vals[vals.length - 1]; }
-    const exp = expectedAt(ch.p, ch.i);
+    const st = { n: vals.length }, isStr = ch.p.dtype === 'str';
+    if (vals.length) { st.last = vals[vals.length - 1]; if (!isStr) { st.min = Math.min(...vals); st.max = Math.max(...vals); st.avg = vals.reduce((a, b) => a + b, 0) / vals.length; } }
+    const exp = isStr ? (String(ch.p.expected || '').trim() || null) : expectedAt(ch.p, ch.i);
     let status;
     if (!vals.length) status = 'nodata';
     else if (exp === null || !isReadFc(ch.p.fc)) status = 'na';
+    else if (isStr) status = (state.settings.evalMode === 'last' ? [st.last] : vals).every(v => v.toLowerCase() === exp.toLowerCase()) ? 'pass' : 'fail';
     else {
       const mode = state.settings.evalMode;
       const ok = mode === 'last' ? withinTol(ch.p, st.last, exp) : mode === 'avg' ? withinTol(ch.p, st.avg, exp) : vals.every(v => withinTol(ch.p, v, exp));
@@ -2701,14 +2982,16 @@ function renderCapture() {
   $('#cap-body').innerHTML = r.series.map(s => {
     const sel = isSelected(s);
     return `<tr><td><input type="checkbox" data-sel="${s.ch.key}"${sel ? ' checked' : ''}${s.st.n ? '' : ' disabled'}></td><td>${esc(s.ch.label)}</td><td>${esc(s.ch.p.unit)}</td>
-      <td class="num">${s.st.n}</td><td class="num">${fmtNum(s.st.min)}</td><td class="num">${fmtNum(s.st.max)}</td><td class="num">${fmtNum(s.st.avg)}</td><td class="num">${fmtNum(s.st.last)}</td>
+      <td class="num">${s.st.n}</td><td class="num">${fmtNum(s.st.min)}</td><td class="num">${fmtNum(s.st.max)}</td><td class="num">${fmtNum(s.st.avg)}</td><td class="num">${esc(fmtVal(s.st.last))}</td>
       <td>${expText(s)}</td><td>${badge(s.status)}</td></tr>`;
   }).join('');
   renderCharts($('#cap-charts'), r, true);
 }
-function isSelected(s) { const v = state.capture.selected[s.ch.key]; return v === undefined ? s.st.n > 0 : v && s.st.n > 0; }
+function isSelected(s) { const v = state.capture.selected[s.ch.key]; return (v === undefined ? s.ch.p.chart !== false : v) && s.st.n > 0; }
+const fmtVal = v => (typeof v === 'string' ? v : fmtNum(v));
 function expText(s) {
   if (s.exp === null) return '';
+  if (typeof s.exp === 'string') return esc(s.exp);
   const tol = pf(s.ch.p.tol, 0), unit = s.ch.p.unit || '';
   return esc((fmtNum(s.exp) + ' ' + unit).trim() + (tol > 0 ? ' ± ' + fmtNum(tol) + (s.ch.p.tolType === 'pct' ? ' %' : (unit ? ' ' + unit : '')) : ''));
 }
@@ -2737,6 +3020,7 @@ function demoCapture() {
         eng = base + amp * Math.sin(k / 6 + c.addr) + (Math.random() - 0.5) * amp * 0.3;
         if (/float/.test(p.dtype) && exp !== null && p.desc && /alapjel|setpoint/i.test(p.name)) eng = exp;
       }
+      if (p.dtype === 'str') { encodeStr(String(p.expected || p.name), c.words).forEach((w, j) => words.set(modiconLabel(c.fcRead, c.addr + j), w)); continue; }
       const raw = p.dtype === 'bool' ? eng : engToRaw(p, eng);
       encode(p.dtype, raw, wordOrder(p)).forEach((w, j) => words.set(modiconLabel(c.fcRead, c.addr + j), w));
     }
@@ -2744,6 +3028,8 @@ function demoCapture() {
   }
   return lines.join('\r\n');
 }
+/** ASCII text into n registers (two characters each, zero padded). */
+function encodeStr(text, n) { const w = []; for (let k = 0; k < n; k++) w.push(((text.charCodeAt(2 * k) || 0) & 255) << 8 | ((text.charCodeAt(2 * k + 1) || 0) & 255)); return w; }
 function encode(dtype, v, wo) {
   if (dtype === 'bool') return [v ? 1 : 0];
   if (dtype === 'int16' || dtype === 'uint16') return [u16(v)];
@@ -2786,8 +3072,9 @@ function niceTicks(min, max, n = 5) {
 /** Groups the selected series into charts: one chart per unit (never two y-scales), max 8 series each. */
 function chartGroups(r) {
   const groups = new Map();
-  r.series.filter(s => s.st.n).forEach(s => {
-    const k = (s.ch.p.dtype === 'bool' ? 'bool|' : 'val|') + (s.ch.p.unit || '');
+  r.series.filter(s => s.st.n && s.ch.p.dtype !== 'str').forEach(s => {
+    // Values without a unit (power factor, status, error code…) have unrelated scales: one chart each.
+    const k = s.ch.p.dtype === 'bool' ? 'bool|' + (s.ch.p.unit || '') : s.ch.p.unit ? 'val|' + s.ch.p.unit : 'one|' + s.ch.key;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(s);
   });
@@ -2796,7 +3083,7 @@ function chartGroups(r) {
     for (let i = 0; i < list.length; i += 8) {
       const chunk = list.slice(i, i + 8).map((s, j) => ({ ...s, color: `var(--s${j + 1})` }));
       const sel = chunk.filter(isSelected);
-      if (sel.length) out.push({ unit: k.split('|')[1], step: k.startsWith('bool'), series: sel });
+      if (sel.length) out.push({ unit: k.startsWith('one|') ? '' : k.split('|')[1], step: k.startsWith('bool'), series: sel, title: k.startsWith('one|') ? sel[0].ch.label : '' });
     }
   }
   return out;
@@ -2804,7 +3091,7 @@ function chartGroups(r) {
 function renderCharts(container, r, interactive) {
   container.innerHTML = '';
   const groups = chartGroups(r);
-  if (!groups.length) { if (r.series.some(s => s.st.n)) container.innerHTML = `<p class="muted">${esc(t('chart_none'))}</p>`; return; }
+  if (!groups.length) { if (r.series.some(s => s.st.n && s.ch.p.dtype !== 'str')) container.innerHTML = `<p class="muted">${esc(t('chart_none'))}</p>`; return; }
   const width = interactive ? Math.max(360, Math.min(1100, container.clientWidth || 760)) : 700;
   groups.forEach(g => container.appendChild(lineChart(g, r, interactive, width)));
 }
@@ -2860,7 +3147,7 @@ function lineChart(g, r, interactive, W) {
   svg += '</svg>';
   const wrap = document.createElement('div');
   wrap.className = 'chart';
-  const title = g.step ? 'bool' : (g.unit || '—');
+  const title = g.title || (g.step ? 'bool' : (g.unit || '—'));
   wrap.innerHTML = `<h4>${esc(title)}</h4>` + (g.series.length >= 2 ? `<div class="legend">${g.series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.ch.label)}</span>`).join('')}</div>` : `<div class="legend"><span><i style="background:${g.series[0].color}"></i>${esc(g.series[0].ch.label)}</span></div>`) + svg + (interactive ? '<div class="tip"></div>' : '');
   if (interactive) {
     const el = wrap.querySelector('svg'), ov = el.querySelector('.ov'), xh = el.querySelector('.xh'), dots = el.querySelectorAll('.hv'), tip = wrap.querySelector('.tip');
@@ -3761,7 +4048,7 @@ function renderReport() {
   if (R.incDisc) { const dh = reportDiscoveryHtml(); if (dh) body.push(dh); }
   if (R.incMap && state.points.length) {
     body.push(`<div class="section"><h2>${esc(t('rp_map'))}</h2><table><thead><tr><th>#</th><th>${esc(t('c_name'))}</th><th>${esc(t('c_node'))}</th><th>FC</th><th>${esc(t('c_ms'))}</th><th>${esc(t('c_type'))}</th><th>${esc(t('c_scale'))}</th><th>${esc(t('c_unit'))}</th><th>${esc(t('c_expected'))}</th><th>${esc(t('c_desc'))}</th></tr></thead><tbody>` +
-      state.points.map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(p.name)}</td><td class="num">${esc(p.node)}</td><td class="num">${+p.fc}</td><td>${esc(msLabel(p))}</td><td>${esc(p.dtype)}${pointCount(p) > 1 ? ' ×' + pointCount(p) : ''}${REG_PER[p.dtype] > 1 && !isBitFc(p.fc) ? ' ' + wordOrder(p) : ''}</td><td class="num">${esc(p.scale)}${pf(p.offset, 0) ? ' / ' + esc(p.offset) : ''}</td><td>${esc(p.unit)}</td><td>${esc(parseList(p.expected).join('; '))}${pf(p.tol, 0) > 0 ? ' ± ' + esc(p.tol) + (p.tolType === 'pct' ? ' %' : '') : ''}</td><td>${esc(p.desc)}</td></tr>`).join('') + '</tbody></table></div>');
+      state.points.map((p, i) => `<tr><td class="num">${i + 1}</td><td>${esc(p.name)}</td><td class="num">${esc(p.node)}</td><td class="num">${+p.fc}</td><td>${esc(msLabel(p))}</td><td>${esc(p.dtype)}${p.dtype === 'str' ? ' (' + pointCount(p) + ' reg)' : pointCount(p) > 1 ? ' ×' + pointCount(p) : ''}${REG_PER[p.dtype] > 1 && !isBitFc(p.fc) ? ' ' + wordOrder(p) : ''}</td><td class="num">${esc(p.scale)}${pf(p.offset, 0) ? ' / ' + esc(p.offset) : ''}</td><td>${esc(p.unit)}</td><td>${esc(parseList(p.expected).join('; '))}${pf(p.tol, 0) > 0 ? ' ± ' + esc(p.tol) + (p.tolType === 'pct' ? ' %' : '') : ''}</td><td>${esc(p.desc)}</td></tr>`).join('') + '</tbody></table></div>');
   }
   if (R.incScript) {
     body.push(`<div class="section"><h2>${esc(t('rp_script'))}</h2>` + (hasScript ? (state.log.fileName ? `<p>${esc(t('rp_file'))}: ${esc(state.log.fileName)}</p>` : '') +
@@ -3776,7 +4063,7 @@ function renderReport() {
         (cap.xIsTime ? `<tr><th>${esc(t('rp_period'))}</th><td>${esc(fmtTime(cap.xs[0], true))} – ${esc(fmtTime(cap.xs[cap.xs.length - 1], true))} (${esc(fmtDuration(cap.xs[cap.xs.length - 1] - cap.xs[0]))})</td></tr>` : '') +
         `<tr><th>${esc(t('rp_samples'))}</th><td>${cap.parsed.recs.length}</td></tr><tr><th>${esc(t('set_eval'))}</th><td>${esc(t('eval_' + state.settings.evalMode))}</td></tr></table>`;
       h += `<table><thead><tr><th>${esc(t('c_name'))}</th><th>${esc(t('c_unit'))}</th><th class="num">n</th><th class="num">Min</th><th class="num">Max</th><th class="num">${esc(t('c_avg'))}</th><th class="num">${esc(t('c_last'))}</th><th>${esc(t('c_expected'))}</th><th>${esc(t('c_status'))}</th></tr></thead><tbody>` +
-        cap.series.map(s => `<tr><td>${esc(s.ch.label)}</td><td>${esc(s.ch.p.unit)}</td><td class="num">${s.st.n}</td><td class="num">${fmtNum(s.st.min)}</td><td class="num">${fmtNum(s.st.max)}</td><td class="num">${fmtNum(s.st.avg)}</td><td class="num">${fmtNum(s.st.last)}</td><td>${expText(s)}</td><td>${badge(s.status)}</td></tr>`).join('') + '</tbody></table>';
+        cap.series.map(s => `<tr><td>${esc(s.ch.label)}</td><td>${esc(s.ch.p.unit)}</td><td class="num">${s.st.n}</td><td class="num">${fmtNum(s.st.min)}</td><td class="num">${fmtNum(s.st.max)}</td><td class="num">${fmtNum(s.st.avg)}</td><td class="num">${esc(fmtVal(s.st.last))}</td><td>${expText(s)}</td><td>${badge(s.status)}</td></tr>`).join('') + '</tbody></table>';
     } else h += `<p class="muted">${esc(t('rp_nodata'))}</p>`;
     body.push(h + '</div>');
   }
@@ -3852,7 +4139,7 @@ function showTab(name) {
 function refreshActive() {
   if (activeTab === 'help') renderHelp();
   if (activeTab === 'disc') renderDiscovery();
-  if (activeTab === 'map') renderMap();
+  if (activeTab === 'map') { renderMap(); renderTemplates(); }
   if (activeTab === 'gen') renderGen();
   if (activeTab === 'eval') { renderLog(); renderCapture(); }
   if (activeTab === 'report') renderReport();
@@ -3922,6 +4209,7 @@ function init() {
     try { state = mergeState(JSON.parse(text)); LANG = state.lang; save(); $('#script-name').value = ''; renderAll(); } catch (err) { alert(t('import_err', err.message)); }
   }));
   initDiscovery();
+  initTemplates();
   initHelp();
   window.addEventListener('beforeprint', () => { if (activeTab !== 'report') showTab('report'); });
   renderAll();

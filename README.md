@@ -15,7 +15,7 @@
    - Csak olvasó funkciókódokat használ. Írás és broadcast nem történik.
 3. **Regisztertérkép**: pontok megadása (Node, FC, cím, típus: bool/int16/uint16/int32/uint32/float32/float64, darabszám, szósorrend, skála/offset, egység, elvárt érték, tűrés, ellenőrző kód). Hibakereséssel, CSV importtal és exporttal (az Excel `;` formátuma is működik).
 4. **Generálás**
-   - ModScan tesztszkript (`TEST NAME, NODE, FUNCTION, ADDRESS, LENGTH, DATA, CONTROL CODE`), amely a *Setup → Extended Options → Script Files* menüben futtatható. Az „Auto” ellenőrző kód akkor ad `D`-t, ha a ModScan maga nem tudja ellenőrizni az értéket (32 bites szócserélt típus, abszolút tűrés stb.). Ilyenkor a kiértékelést ez az eszköz végzi.
+   - ModScan tesztszkript (`TEST NAME, NODE, FUNCTION, ADDRESS, LENGTH, DATA, CONTROL CODE`), amely a *Setup → Extended → Run Script* menüben futtatható. Az „Auto” ellenőrző kód akkor ad `D`-t, ha a ModScan maga nem tudja ellenőrizni az értéket (32 bites szócserélt típus, abszolút tűrés stb.). Ilyenkor a kiértékelést ez az eszköz végzi.
    - Text Capture lekérdezési terv: összevont blokkok (Device Id, Point Type, Address, Length) és lépésenkénti utasítás.
 5. **Kiértékelés**
    - Szkript log: PASS/FAIL felismerés a tesztnevek alapján, kézi felülírással és megjegyzéssel.
@@ -28,6 +28,7 @@ A projekt a böngészőben automatikusan mentődik, és JSON fájlba is menthet�
 
 - A szkript címe 1-alapú: a `100`-as cím a protokollban `99` (`12,3,0,99,0,1,…`).
 - A *Test Loop Control → Log Errors to File* **csak a hibás lépéseket** írja a logba. A logban nem szereplő lépés sikeres, az üres log azt jelenti, hogy minden lépés sikeres volt. Ehhez a szkriptnek végig kell futnia (Count = 1).
+- A hibalog lépésenként egy blokk: idő, tesztnév, `TEST -- FAILED!`, ok, `Script Entry: Node = … Function = … Address = … Quantity = …`, `Output Buffer`, `Expected Rcv Buffer`, `Actual Rcv Buffer`. A kapott válaszból a program kiolvassa a kivételkódot (`22,131,2` → 02) és a kapott adatot, üres válasz esetén pedig timeoutot jelez.
 - Text Capture sor: `10:01:40 October 22, 2026 40129:    254`. Kommunikációs hiba: `40129: ** Device NOT CONNECTED! **`.
 
 ## Ismert korlátok / Known limitations

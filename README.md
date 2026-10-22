@@ -7,7 +7,7 @@
 - a ModScan kimeneteinek (szkript hibalog, Text Capture) beolvasása, dekódolása és grafikonon való megjelenítése;
 - A4-es PDF jegyzőkönyv készítése.
 
-A felhasználói útmutató a [`usage.md`](usage.md) fájlban van. Ez a dokumentum webfejlesztőknek szól, akik a kódot karbantartják vagy bővítik.
+A felhasználói útmutató a [`usage.md`](usage.md) (magyar) és a [`usage.en.md`](usage.en.md) (angol) fájlban van. Ugyanez a program **Használat / Súgó** lapján is olvasható. Ez a dokumentum webfejlesztőknek szól, akik a kódot karbantartják vagy bővítik.
 
 ---
 
@@ -23,9 +23,11 @@ A felhasználói útmutató a [`usage.md`](usage.md) fájlban van. Ez a dokument
 | Adattárolás | `localStorage` (automatikus mentés), valamint projektfájl (JSON) le- és feltöltése. |
 
 ```
-index.html   – a teljes alkalmazás (<style>, HTML lapok, <script>)
-README.md    – ez a technikai leírás
-usage.md     – felhasználói útmutató lapokra bontva
+index.html           – a teljes alkalmazás (<style>, HTML lapok, beágyazott súgó, <script>)
+README.md            – ez a technikai leírás
+usage.md             – felhasználói útmutató (magyar); a Súgó lap forrása
+usage.en.md          – felhasználói útmutató (angol); a Súgó lap forrása
+tools/sync-help.js   – a usage*.md fájlokat bemásolja az index.html-be
 ```
 
 Az alkalmazás tudatosan egyetlen fájl: a terepi laptopokra e-mailben vagy pendrive-on is eljuttatható, és internet nélkül fut.
@@ -37,8 +39,9 @@ Az alkalmazás tudatosan egyetlen fájl: a terepi laptopokra e-mailben vagy pend
 Az `index.html` három fő részből áll:
 
 1. **`<style>`** – design tokenek (CSS custom property-k), világos és sötét téma, a táblázatok és űrlapok stílusa, grafikon-stílusok, riport (`.page`, `.report`) és `@media print` szabályok.
-2. **HTML** – fejléc (projekt mentés/megnyitás, nyelvváltó), fülsor (`nav#tabs`) és hat `div.tab-panel`:
-   `#tab-project`, `#tab-disc`, `#tab-map`, `#tab-gen`, `#tab-eval`, `#tab-report`.
+2. **HTML** – fejléc (projekt mentés/megnyitás, nyelvváltó), fülsor (`nav#tabs`) és hét `div.tab-panel`:
+   `#tab-project`, `#tab-disc`, `#tab-map`, `#tab-gen`, `#tab-eval`, `#tab-report`, `#tab-help`.
+   A fő script előtt két `<script type="text/markdown">` blokk (`#help-hu`, `#help-en`) tartalmazza a beágyazott súgót.
 3. **`<script>`** – egyetlen, nem modul jellegű script. Szakaszait `/* ===== … ===== */` kommentek választják el:
 
 | Szakasz | Tartalom |
@@ -54,6 +57,7 @@ Az `index.html` három fő részből áll:
 | Capture parsing | Text Capture és tagolt táblázat beolvasása, dekódolás, csatornák |
 | Formatting / Charts | szám- és időformázás, saját SVG vonaldiagram |
 | Discovery | RTU keretezés, Web Serial kliens, szkriptes és élő felderítés, típusbecslés |
+| Help | Markdown-megjelenítő, Súgó lap, „? Súgó” hivatkozások |
 | Report | nyomtatható A4 oldalak összeállítása |
 | Misc UI | fájlbeolvasás, letöltés, fülváltás, `init()` |
 
@@ -263,6 +267,30 @@ Mindegyik javaslathoz bizonyosság (magas / közepes / alacsony) és indoklás t
 
 ---
 
+## Súgó lap
+
+A felhasználói útmutató egyetlen forrása a `usage.md` és a `usage.en.md`. A program `file://`-ról is működik, ott viszont a `fetch()` nem tud helyi fájlt olvasni. Ezért a Markdown szöveg **beágyazva** van az `index.html`-ben:
+
+```html
+<script type="text/markdown" id="help-hu"> …usage.md… </script>
+<script type="text/markdown" id="help-en"> …usage.en.md… </script>
+```
+
+- **Szinkronizálás:** a `usage*.md` szerkesztése után futtasd a `node tools/sync-help.js` parancsot. A `--check` kapcsolóval csak ellenőriz, és 1-es kóddal lép ki, ha az `index.html` elavult (CI-hoz vagy commit előtti ellenőrzéshez). A Markdown fájl nem tartalmazhat `</script` szöveget, és a két blokknak a fő `<script>` előtt kell maradnia.
+- **Megjelenítés:** a `mdBlocks()` és az `mdInline()` egy kis saját Markdown-megjelenítő. Ezeket kezeli:
+  - címsorok, bekezdések, beágyazott listák (a számozott lista kezdőszámával együtt), táblázatok, idézetblokkok, vízszintes vonal;
+  - `**félkövér**`, `*dőlt*`, `` `kód` ``, linkek.
+  A címsorok GitHub-szerű azonosítót kapnak (`helpSlug()` → `id="help-<slug>"`), így az útmutató saját `#…` linkjei az alkalmazásban is működnek.
+- **Témahivatkozások:** az útmutatóban egy címsor elé tett `<!-- help:kulcs -->` komment (GitHubon nem látszik) `#help-key-kulcs` horgonnyá válik. A lapokon a `<button class="help-link" data-help="kulcs">` gomb az `openHelp(kulcs)` függvénnyel erre a horgonyra ugrik. A kulcsok nyelvfüggetlenek, ezért ugyanazt a kulcsot mindkét Markdown fájlban fel kell venni.
+  Jelenlegi kulcsok: `start`, `project-data`, `project-settings`, `disc`, `disc-mode`, `disc-run`, `disc-bus`, `disc-ident`, `disc-map`, `disc-guess`, `map`, `map-columns`, `map-controls`, `gen-script`, `gen-capture`, `gen-logging`, `eval-log`, `eval-capture`, `report`, `workflows`, `faq`.
+- **Navigáció:** az `openHelp()` megjegyzi, melyik lapról jött a felhasználó (`helpReturn`), a súgó tetején ide visz vissza a **← Vissza** gomb. Az oldalsó tartalomjegyzék a h2 és h3 címekből épül, keskeny kijelzőn rejtve marad. A súgó a nyelv váltásakor újrarenderelődik, és nyomtatásban nem jelenik meg.
+- **Új témahivatkozás:**
+  1. Tedd a `<!-- help:uj-kulcs -->` sort a címsor elé a `usage.md` és a `usage.en.md` fájlban is.
+  2. Tegyél egy gombot a kártya címébe: `<h2 class="with-help"><span data-i18n="…"></span><button type="button" class="help-link no-print" data-help="uj-kulcs"></button></h2>`. A címet a `<span>`-ra kell tenni, különben az i18n felülírná a gombot.
+  3. Futtasd a `node tools/sync-help.js` parancsot.
+
+---
+
 ## Riport és nyomtatás
 
 - A `renderReport()` `.page.report` blokkokat épít:
@@ -277,7 +305,7 @@ Mindegyik javaslathoz bizonyosság (magas / közepes / alacsony) és indoklás t
 
 ## Fejlesztés és tesztelés
 
-Nincs build lépés: a fájlt szerkeszd, majd frissítsd a böngészőt. Gyors szintaxis-ellenőrzés Node-dal:
+Nincs build lépés: a fájlt szerkeszd, majd frissítsd a böngészőt. Az útmutató módosítása után futtasd a `node tools/sync-help.js` parancsot (lásd [Súgó lap](#súgó-lap)). Gyors szintaxis-ellenőrzés Node-dal:
 
 ```bash
 node -e "const s=require('fs').readFileSync('index.html','utf8');new Function(s.match(/<script>([\s\S]*)<\/script>/)[1]);console.log('ok')"
@@ -288,7 +316,8 @@ A repóban jelenleg nincs automatikus teszt. A fejlesztés során Playwright (he
 - a felület végigkattintását, a letöltéseket (`page.waitForEvent('download')`) és a fájlfeltöltést (`page.setInputFiles`);
 - a belső függvényeket közvetlenül (`page.evaluate(() => decode('float32', [0x4234, 0], 'ABCD'))`), mivel a script globális függvényeket deklarál;
 - az élő módot egy `navigator.serial` mockkal (`page.addInitScript`). A mock egy ál-portot ad, amelynek `writable` streamje a kéréseket egy szimulált Modbus slave-nek továbbítja, a `readable` stream pedig visszaadja a választ, CRC-vel együtt;
-- a PDF-et `page.emulateMedia({ media: 'print' })` és `page.pdf()` segítségével.
+- a PDF-et `page.emulateMedia({ media: 'print' })` és `page.pdf()` segítségével;
+- a súgót: minden `data-help` kulcshoz létezik-e `#help-key-…` horgony mindkét nyelven, és hogy minden belső link célja megvan-e.
 
 Gyakori bővítések:
 

@@ -25,6 +25,7 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
 
 ---
 
+<!-- help:start -->
 ## 0. Indítás és alapok
 
 - **Indítás:** nyisd meg az `index.html` fájlt dupla kattintással. Internet és telepítés nem kell.
@@ -35,6 +36,7 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
   - **Projekt mentése:** a teljes projektet (adatok, regisztertérkép, betöltött logok, felderítés) egy `.json` fájlba menti. Ezt archiválhatod, vagy átadhatod egy kollégának.
   - **Projekt megnyitása…:** egy korábban mentett `.json` projekt betöltése.
   - **Új projekt:** mindent töröl (előtte érdemes menteni).
+- **Súgó:** ez az útmutató a program **Használat / Súgó** lapján is olvasható. A lapokon a címek melletti **? Súgó** gomb a megfelelő fejezethez ugrik, a súgó tetején lévő **← Vissza** gomb pedig visszavisz oda, ahonnan jöttél.
 - **Lapok:** a munka balról jobbra halad: *Projekt → Felderítés → Regisztertérkép → Generálás → Kiértékelés → Riport*. Bármelyik lap bármikor elérhető.
 - A **Regisztertérkép** fülön megjelenő sárga szám a térkép hibáinak és figyelmeztetéseinek számát mutatja.
 
@@ -44,6 +46,7 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
 
 ## 1. Projekt lap
 
+<!-- help:project-data -->
 ### Projektadatok
 
 Ezek az adatok a riport első oldalára kerülnek.
@@ -57,6 +60,7 @@ Ezek az adatok a riport első oldalára kerülnek.
 | Dátum / idő | ha az **Automatikus** be van kapcsolva, a riport készítésekor az aktuális idő kerül ide. Kikapcsolva kézzel megadható. |
 | Megjegyzés | szabad szöveg, a riport első oldalán jelenik meg |
 
+<!-- help:project-settings -->
 ### Beállítások
 
 - **Címek megadási módja:** add meg, hogyan szerepelnek a címek az eszköz dokumentációjában.
@@ -75,10 +79,12 @@ Ezek az adatok a riport első oldalára kerülnek.
 
 ---
 
+<!-- help:disc -->
 ## 2. Felderítés lap
 
 Ismeretlen eszközök keresése a buszon, azonosításuk, a regisztereik feltérképezése és az adattípusok becslése. A felderítés **csak olvas**: írás és broadcast nem történik.
 
+<!-- help:disc-mode -->
 ### Mód kiválasztása
 
 - **ModScan szkript:** a program szkriptet készít, amelyet a ModScan futtat, a hibalogot pedig visszatöltöd. RTU-n és TCP-n is használható.
@@ -93,6 +99,7 @@ Ismeretlen eszközök keresése a buszon, azonosításuk, a regisztereik feltér
 > - Egy nem válaszoló lépés a ModScan timeoutjáig tart (pl. 5 s). Ezt a *Connection → Connect → Protocol Selections* ablakban csökkentheted.
 > - **Modbus TCP-n** a ModScan egy timeout után bontja a kapcsolatot. Eszközkeresésre ezért csak olyan gatewayjel használható, amely a hiányzó node-ra kivétellel válaszol. Egyébként RTU-t vagy élő módot használj.
 
+<!-- help:disc-run -->
 ### Szkript futtatása a ModScanben
 
 Minden itt generált szkriptre igaz:
@@ -105,6 +112,7 @@ Minden itt generált szkriptre igaz:
    - a *Delay between Steps* maradhat 200 ms.
 4. Várd meg, amíg végigfut, majd töltsd be a hibalogot. Akkor is töltsd be, ha üres, mert az üres log azt jelenti, hogy minden lépés sikeres volt.
 
+<!-- help:disc-bus -->
 ### 1. Eszközkeresés a buszon
 
 1. Állítsd be a **Node-tól / Node-ig** tartományt (1–247), a **próbált funkciókódokat** (általában FC03, kétség esetén FC04 is) és a **próba címet** (általában 1).
@@ -130,6 +138,7 @@ Minden itt generált szkriptre igaz:
 
 A sor végén a **Feltérképezés →** gomb átviszi a node-ot a 3. lépésbe. Élő módban az **Azonosítás** gombbal utólag is lekérdezheted az eszköz adatait.
 
+<!-- help:disc-ident -->
 ### 2. Eszközazonosítás
 
 Sok eszköz megadja a gyártóját, típusát és verzióját (FC43/14 – Read Device Identification, vagy FC17 – Report Slave ID).
@@ -141,6 +150,7 @@ Sok eszköz megadja a gyártóját, típusát és verzióját (FC43/14 – Read 
   3. A kapott választ (hex bájtok) illeszd be a **Válasz (hex)** mezőbe, majd **Dekódolás**.
   4. A **Hozzárendelés az eszközhöz** gomb beírja az adatokat az eszközlistába és a riportba.
 
+<!-- help:disc-map -->
 ### 3. Regiszter-feltérképezés
 
 Megkeresi, mely címek olvashatók a kiválasztott eszközön.
@@ -156,6 +166,7 @@ Megkeresi, mely címek olvashatók a kiválasztott eszközön.
 4. **Élő mód:** **Feltérképezés indítása**. A program az összes kört automatikusan lefuttatja.
 5. Az eredmény az **érvényes tartományok** táblázata. Az összesítő a hibakódokat is mutatja, pl. „E02 (Illegal data address) ×28”.
 
+<!-- help:disc-guess -->
 ### 4. Mintavétel és típusbecslés
 
 Az érvényes regiszterekből több mintát vesz a program, és megbecsüli az adattípusukat.
@@ -179,6 +190,7 @@ Az érvényes regiszterekből több mintát vesz a program, és megbecsüli az a
 
 ---
 
+<!-- help:map -->
 ## 3. Regisztertérkép lap
 
 Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a tesztszkript, a Text Capture terv és az adatgyűjtő szkript, és ez alapján értékeli ki a program a méréseket.
@@ -191,6 +203,7 @@ Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a teszt
 - **Demó adatok:** kipróbáláshoz mintapontokat tölt be.
 - **Összes törlése.**
 
+<!-- help:map-columns -->
 ### Oszlopok
 
 | Oszlop | Jelentés |
@@ -211,6 +224,7 @@ Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a teszt
 | Leírás | szabad szöveg |
 | ↑ ↓ ⧉ ✕ | sor mozgatása, másolása (a következő címre), törlése |
 
+<!-- help:map-controls -->
 ### Ellenőrző kódok
 
 | Kód | Jelentés |
@@ -229,6 +243,7 @@ A táblázat alatt piros (hiba) és sárga (figyelmeztetés) üzenetek jelzik a 
 
 ## 4. Generálás lap
 
+<!-- help:gen-script -->
 ### ModScan tesztszkript
 
 - A regisztertérképből elkészült szkript itt látható. A **Fájlnév** átírható.
@@ -236,6 +251,7 @@ A táblázat alatt piros (hiba) és sárga (figyelmeztetés) üzenetek jelzik a 
 - A futtatás lépéseit a *Szkript futtatása a ModScanben* lenyitható rész sorolja fel (lásd [2. lap](#szkript-futtatása-a-modscanben)).
 - Jegyzőkönyvhöz Count = 1 ajánlott, hogy minden lépés pontosan egyszer fusson le.
 
+<!-- help:gen-capture -->
 ### Folyamatos lekérdezés (Text Capture)
 
 A táblázat felsorolja, hány ModScan dokumentumot kell megnyitni, és milyen beállításokkal (Device Id, Point Type, Address, Length). Az **Utasítások letöltése (.txt)** ugyanezt fájlba menti.
@@ -246,6 +262,7 @@ A táblázat felsorolja, hány ModScan dokumentumot kell megnyitni, és milyen b
 4. **Setup → Text Capture**: fájlnév. Leállítás: **Capture Off**.
 5. A fájl(oka)t az 5. lapon töltsd be.
 
+<!-- help:gen-logging -->
 ### Adatgyűjtő szkript (grafikonhoz)
 
 A ModScan szkriptje csak a hibákat naplózza, ezért egy normál szkriptből nem lehet grafikont rajzolni. Az adatgyűjtő szkript minden lekérdezést **„R” (nem várunk választ)** kóddal küld. Mivel az eszköz válaszol, a ModScan minden választ „hibaként” naplóz, az adattal és időbélyeggel együtt.
@@ -262,6 +279,7 @@ Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. T
 
 ## 5. Kiértékelés lap
 
+<!-- help:eval-log -->
 ### Szkript futtatási eredmény (log)
 
 1. **Log betöltése…**: válaszd ki a ModScan hibalogját (a *Log Errors to File* fájlt). Az üres fájl is érvényes: azt jelenti, hogy minden lépés sikeres volt.
@@ -284,6 +302,7 @@ Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. T
    - Ha a log bejegyzései nem a jelenlegi szkripthez tartoznak, a program jelzi.
    - Ha egy adatgyűjtő szkript logját töltöd be ide, a program jelzi, hogy azt a *Folyamatos mérés* részbe kell betölteni.
 
+<!-- help:eval-capture -->
 ### Folyamatos mérés (Text Capture / adatgyűjtő szkript)
 
 1. **Mérésfájl betöltése…**: egy vagy több fájl egyszerre (Ctrl+kattintás). Lehet:
@@ -312,6 +331,7 @@ Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. T
 
 ---
 
+<!-- help:report -->
 ## 6. Riport lap
 
 1. Válaszd ki a riport tartalmát:
@@ -334,6 +354,7 @@ A dátum automatikus módban a riport készítésének időpontja.
 
 ---
 
+<!-- help:workflows -->
 ## 7. Tipikus munkafolyamatok
 
 ### A) Ismert eszköz átvételi vizsgálata jegyzőkönyvvel
@@ -364,6 +385,7 @@ A dátum automatikus módban a riport készítésének időpontja.
 
 ---
 
+<!-- help:faq -->
 ## 8. Hibaelhárítás és GYIK
 
 **A log betöltése után nem látok eredményt a pontoknál.**

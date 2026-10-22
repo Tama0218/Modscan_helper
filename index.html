@@ -372,9 +372,11 @@ button.btn:disabled { opacity: .5; cursor: default; }
       <button class="btn primary" id="dsc-sample-run" data-run data-i18n="dsc_sample_run"></button>
     </div>
     <div class="only-script">
+      <p class="hint" data-i18n="dsc_log_hint"></p>
+      <div class="row"><button class="btn" id="dsc-log-script" data-i18n="btn_dl_logscript"></button></div>
       <ol class="hint" id="dsc-cap-plan" style="padding-left:20px"></ol>
       <div class="row">
-        <label class="btn primary"><span data-i18n="btn_load_cap"></span><input type="file" id="dsc-cap-file" accept=".txt,.log,.csv"></label>
+        <label class="btn primary"><span data-i18n="btn_load_cap"></span><input type="file" id="dsc-cap-file" accept=".txt,.log,.csv" multiple></label>
         <label class="field"><span data-i18n="dsc_cap_chunk"></span><select id="dsc-cap-chunk"></select></label>
         <span class="muted" id="dsc-cap-name"></span>
       </div>
@@ -448,6 +450,13 @@ button.btn:disabled { opacity: .5; cursor: default; }
     <ol id="scan-steps" class="hint" style="padding-left:20px"></ol>
     <button class="btn" id="btn-dl-steps" data-i18n="btn_dl_steps"></button>
   </section>
+  <section class="card">
+    <h2 data-i18n="gen_log_title"></h2>
+    <p class="hint" data-i18n="gen_log_hint"></p>
+    <ol class="hint" data-steps="log_steps" style="padding-left:20px"></ol>
+    <p class="hint" id="gen-log-est"></p>
+    <button class="btn primary" id="btn-dl-logscript" data-i18n="btn_dl_logscript"></button>
+  </section>
 </div>
 
 <!-- EVALUATE -->
@@ -463,8 +472,17 @@ button.btn:disabled { opacity: .5; cursor: default; }
     <div class="row"><label class="inline"><input type="checkbox" data-set="errorsOnly"><span data-i18n="set_errors_only"></span></label></div>
     <p class="hint" data-i18n="errors_only_note"></p>
     <ul class="msg-list" id="log-info"></ul>
+    <details class="raw" id="log-steps-wrap" open hidden><summary data-i18n="log_steps_title"></summary>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th data-i18n="c_name"></th><th>Node</th><th>FC</th><th data-i18n="c_ms"></th><th class="num" data-i18n="b_len"></th><th class="num" data-i18n="log_count"></th><th data-i18n="log_last"></th><th data-i18n="log_reason"></th><th data-i18n="r_detail"></th></tr></thead>
+          <tbody id="log-steps-body"></tbody>
+        </table>
+      </div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="btn-log-points" data-i18n="btn_log_points"></button></div>
+    </details>
     <div class="kpis" id="log-kpis"></div>
-    <div class="table-wrap">
+    <div class="table-wrap" id="log-points-wrap">
       <table class="data">
         <thead><tr><th>#</th><th data-i18n="c_name"></th><th data-i18n="c_fc"></th><th data-i18n="c_ms"></th><th data-i18n="c_control"></th><th data-i18n="c_expected"></th><th data-i18n="r_auto"></th><th data-i18n="r_detail"></th><th data-i18n="r_override"></th><th data-i18n="r_comment"></th></tr></thead>
         <tbody id="log-body"></tbody>
@@ -477,7 +495,7 @@ button.btn:disabled { opacity: .5; cursor: default; }
     <h2 data-i18n="cap_title"></h2>
     <p class="hint" data-i18n="cap_hint"></p>
     <div class="row">
-      <label class="btn primary"><span data-i18n="btn_load_cap"></span><input type="file" id="file-cap" accept=".txt,.log,.csv"></label>
+      <label class="btn primary"><span data-i18n="btn_load_cap"></span><input type="file" id="file-cap" accept=".txt,.log,.csv" multiple></label>
       <button class="btn" id="btn-demo-cap" data-i18n="btn_demo_cap"></button>
       <button class="btn" id="btn-clear-cap" data-i18n="btn_clear_data"></button>
       <span class="muted" id="cap-file"></span>
@@ -489,6 +507,8 @@ button.btn:disabled { opacity: .5; cursor: default; }
           <option value="dec" data-i18n="disp_dec"></option>
           <option value="hex" data-i18n="disp_hex"></option>
           <option value="bin" data-i18n="disp_bin"></option>
+          <option value="flt" data-i18n="disp_flt"></option>
+          <option value="dbl" data-i18n="disp_dbl"></option>
           <option value="eng" data-i18n="disp_eng"></option>
         </select></label>
       <label class="field"><span data-i18n="cap_map"></span>
@@ -576,13 +596,13 @@ const I18N = {
       'Setup → Text Capture: adj meg egy fájlnevet. A gyűjtés a Capture Off paranccsal áll le.',
       'A kész txt fájlt az 5. Kiértékelés lapon töltsd be.'
     ],
-    log_title: 'Szkript futtatási eredmény (log)', log_hint: 'Töltsd be a ModScan szkriptfuttatás eredményfájlját. A program a tesztnevek alapján keresi a PASS/FAIL jellegű sorokat. Az automatikus eredményt kézzel felülírhatod, és megjegyzést is fűzhetsz hozzá; ezek is bekerülnek a riportba.',
+    log_title: 'Szkript futtatási eredmény (log)', log_hint: 'Töltsd be a ModScan szkript hibalogját (Run Script → Loop → Log Errors to File). Minden hibás lépésnél látszik az ok és a kapott válasz (kivételkód, timeout vagy adat). A logban nem szereplő lépés sikeres. Az eredményt kézzel felülírhatod és megjegyzést fűzhetsz hozzá; ezek is bekerülnek a riportba.',
     btn_load_log: 'Log betöltése…', btn_clear_data: 'Adatok törlése', raw_preview: 'Nyers fájl előnézet',
     r_auto: 'Automatikus', r_override: 'Kézi eredmény', r_comment: 'Megjegyzés', ov_auto: '(automatikus)',
     st_pass: 'MEGFELELT', st_fail: 'NEM FELELT MEG', st_unk: 'NEM EGYÉRTELMŰ', st_na: 'NINCS ELVÁRÁS', st_nodata: 'NINCS ADAT', st_notfound: 'NEM TALÁLHATÓ',
     k_total: 'pont összesen', k_pass: 'megfelelt', k_fail: 'nem felelt meg', k_other: 'egyéb / nincs adat', k_samples: 'minta', k_span: 'időtartam',
     log_lines: '{0} sor beolvasva, ebből {1} sor köthető tesztponthoz.',
-    cap_title: 'Folyamatos mérés (Text Capture)', cap_hint: 'Töltsd be a ModScan Text Capture fájlját. A program felismeri a „40101: <215>” párokat és a tagolt (CSV/TAB) táblázatokat, majd a regisztertérkép alapján dekódol és skáláz. Ha a felismerés nem tökéletes, állítsd át a formátumot vagy a hozzárendelést.',
+    cap_title: 'Folyamatos mérés (Text Capture / adatgyűjtő szkript)', cap_hint: 'Töltsd be a ModScan Text Capture fájlját vagy az adatgyűjtő szkript hibalogját (több fájl is kijelölhető). A program felismeri a „40101: <215>” párokat és a tagolt (CSV/TAB) táblázatokat, majd a regisztertérkép alapján dekódol és skáláz. Ha a felismerés nem tökéletes, állítsd át a formátumot vagy a hozzárendelést.',
     btn_load_cap: 'Mérésfájl betöltése…', btn_demo_cap: 'Demó mérés generálása',
     cap_disp: 'Értékek formátuma', disp_auto: 'Automatikus', disp_dec: 'Decimális (nyers regiszter)', disp_hex: 'Hexadecimális', disp_bin: 'Bináris', disp_eng: 'Már dekódolt / mérnöki érték',
     cap_map: 'Hozzárendelés', map_auto: 'Automatikus', map_addr: 'Cím szerint (40101: <…>)', map_block: 'Oszlop = blokk címei', map_name: 'Fejléc = pont neve',
@@ -608,6 +628,23 @@ const I18N = {
     v_pct: 'a % tűrés a ModScanben csak FC3/4 16 bites regiszterre és egész százalékra működik', v_bits32: 'egy adatmező legfeljebb 32 bitet tartalmazhat', v_scale: 'a skála nem lehet 0',
     v_ok: 'Nincs hiba, a szkript generálható.', row: '{0}. sor', ctl_auto_note: 'Auto ellenőrzés: {0}',
     no_points: 'Nincs pont a regisztertérképen.', no_blocks: 'Nincs olvasható pont.',
+    disp_flt: 'Float (ModScan lebegőpontos kijelzés)', disp_dbl: 'Double (ModScan 64 bites kijelzés)',
+    cap_converted: '{0} szkript hibalogot alakítottam mérési adattá ({1} mintavétel). A dátumot a fájl módosítási idejéből számoltam.',
+    gen_log_title: 'Adatgyűjtő szkript (grafikonhoz)', gen_log_hint: 'A ModScan csak a hibás lépéseket naplózza. Ez a szkript minden lekérdezést „R” (nem várunk választ) kóddal küld, így a ModScan minden választ – az adattal és időbélyeggel együtt – „hibaként” beír a logba. A logot az 5. lapon a „Folyamatos mérés” részbe töltsd be, és grafikon készül belőle. A lekérdezési blokkok ugyanazok, mint a Text Capture-nél.',
+    log_steps: [
+      'Connection → Connect: csatlakozz a buszhoz (a szkript csak csatlakoztatott állapotban fut).',
+      'Setup → Extended → Run Script: nyisd meg az adatgyűjtő .csv fájlt, majd kattints a <b>Loop</b> gombra.',
+      'Test Loop Control: <b>Log Errors to File?</b> bekapcsolva (fájlnév), <b>Loop Continuously?</b> bekapcsolva, a <b>Delay between Steps</b> legyen a kívánt mintavételi idő osztva a lépések számával.',
+      'A gyűjtést az <b>End</b> gombbal állítsd le, majd a logfájlt töltsd be az 5. lapon a „Folyamatos mérés” részbe (több fájl is kijelölhető egyszerre).',
+      'Ha egy lépésre nem jön válasz, az kimarad (lyuk a grafikonon). Modbus TCP-n a ModScan timeout után bontja a kapcsolatot, ilyenkor a gyűjtés leáll.'
+    ],
+    gen_log_est: '{0} lépés körönként. Lépésenként kb. 12 sor kerül a logba, ezért 1 s mintavételnél óránként kb. {0} × 1,4 MB-tal számolj.',
+    btn_dl_logscript: 'Adatgyűjtő szkript letöltése',
+    dsc_log_hint: 'Mintavétel ModScan szkripttel: töltsd le az adatgyűjtő szkriptet (R kód, minden válasz a hibalogba kerül), futtasd folyamatos Loop-pal, majd töltsd be a hibalogot. Text Capture fájl is betölthető.',
+    log_steps_title: 'A log tartalma (lépésenként)', log_count: 'Bejegyzés', log_last: 'Utolsó', log_reason: 'Ok',
+    btn_log_points: 'Pontok létrehozása a logból',
+    log_no_points: 'A regisztertérkép üres, ezért csak a log tartalma látszik. Ha pontonként szeretnél kiértékelni, hozd létre a pontokat a logból, vagy töltsd be a projektet.',
+    log_is_logging: 'Ez egy adatgyűjtő szkript logja: a grafikonhoz töltsd be lent, a „Folyamatos mérés” részben.',
     r_detail: 'Kapott válasz / hiba', lr_noresp: 'Nincs válasz (timeout)', lr_exc: 'Kivétel {0} – {1}', lr_data: 'Kapott: {0}',
     log_blocks: '{0} hibabejegyzés, ebből {1} párosítva; legfeljebb {2} ismétlés lépésenként.', log_unmatched: '{0} hibabejegyzés nem tartozik a jelenlegi szkripthez. Biztosan a jó logot töltötted be?',
     dsc_rcodes: 'Hibakódok: {0}',
@@ -615,6 +652,7 @@ const I18N = {
     errors_only_note: 'A ModScan a „Log Errors to File” beállítással csak a hibás lépéseket írja a fájlba, ezért a logban nem szereplő lépés sikeres. Ez csak akkor igaz, ha a szkript végigfutott (Count = 1, és nem szakítottad meg). Ha a teljes szkript hibátlan, a log üres is lehet: üres fájlt is betölthetsz.',
     cap_errors: '{0} sor kommunikációs hibát jelez (pl. „Device NOT CONNECTED”).',
     run_title: 'Szkript futtatása a ModScanben', run_steps: [
+      'Connection → Connect: csatlakozz a buszhoz (a szkript csak csatlakoztatott állapotban fut).',
       'Setup → Extended → Run Script: nyisd meg a letöltött .csv fájlt.',
       'A Test Script ablakban kattints a <b>Loop</b> gombra.',
       'Test Loop Control: pipáld be a <b>Log Errors to File?</b> opciót, és adj meg egy fájlnevet.',
@@ -626,7 +664,7 @@ const I18N = {
     dsc_warn_master: 'Egy buszon csak egy master lehet! Felderítés közben a felügyeleti rendszer (DDC/BMS) ne kérdezze a buszt, különben ütközések és üzemzavar lehet.',
     dsc_warn_read: 'A felderítés csak olvasó funkciókódokat (01–04, 17, 43) használ. Írás és broadcast (Node 0) soha nem történik.',
     dsc_mode_script: 'ModScan szkript', dsc_mode_live: 'Élő (Web Serial, RTU)',
-    dsc_script_note: 'A program szkriptet generál, a ModScan lefuttatja, a logot pedig visszatöltöd. A soros beállításokat (baud, paritás) a ModScan Connection menüjében kell váltogatni.',
+    dsc_script_note: 'A program szkriptet generál, a ModScan lefuttatja, a logot pedig visszatöltöd. A soros beállításokat (baud, paritás) a ModScan Connection menüjében kell váltogatni. A szkript csak csatlakoztatott állapotban fut. Modbus TCP-n a ModScan timeout után bontja a kapcsolatot, ezért ott eszközkeresés csak olyan gatewayjel működik, amely a hiányzó node-ra kivétellel (0B) válaszol; egyébként használd az RTU-t vagy az élő módot.',
     dsc_live_note: 'A böngésző közvetlenül kommunikál a soros porton. A ModScan közben ne használja ugyanazt a COM portot. Modbus TCP-hez a ModScan szkript módot használd.',
     dsc_noserial: 'Ez a böngésző nem támogatja a Web Serial API-t. Használj Chrome-ot vagy Edge-et asztali gépen, vagy a ModScan szkript módot.',
     dsc_port: 'Soros port kiválasztása…', dsc_port_ok: 'Port kiválasztva', dsc_timeout: 'Válasz timeout (ms)', dsc_delay: 'Szünet a kérések között (ms)',
@@ -636,7 +674,7 @@ const I18N = {
     dsc_setting_used: 'Használt soros beállítás', dsc_formats: 'Adatformátum', dsc_stopfirst: 'Álljon le az első beállításnál, ahol talált eszközt', dsc_ident_auto: 'Eszközazonosítás (FC43, FC17) a talált eszközökön',
     dsc_est_script: '{0} szkriptsor. Becsült futásidő legrosszabb esetben (ha senki nem válaszol): {1}.', dsc_est_live: '{0} kérés. Becsült idő legrosszabb esetben: {1}.',
     dsc_dl_script: 'Felderítő szkript letöltése', dsc_load_log: 'Log betöltése…', dsc_run_bus: 'Keresés indítása',
-    dsc_combos: 'Ha a soros beállítás ismeretlen, futtasd le a szkriptet a tipikus kombinációkkal: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Minden futás előtt add meg fent a használt beállítást. A szkript „R” (nem várunk választ) kódot használ, így a hibalogban szereplő lépés jelenti, hogy egy eszköz válaszolt. TCP gateway esetén a 0B kivétel azt jelenti, hogy nincs ott eszköz.',
+    dsc_combos: 'Ha a soros beállítás ismeretlen, futtasd le a szkriptet a tipikus kombinációkkal: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Minden futás előtt add meg fent a használt beállítást. Egy nem válaszoló lépés a ModScan timeoutjáig tart (a mintádban kb. 5 s), ezt a Connection → Connect → Protocol Selections ablakban csökkentheted. A szkript „R” (nem várunk választ) kódot használ, így a hibalogban szereplő lépés jelenti, hogy egy eszköz válaszolt. TCP gateway esetén a 0B kivétel azt jelenti, hogy nincs ott eszköz.',
     dsc_bus_found: '{0} eszköz, {1} / {2} sor párosítva',
     dsc_setting: 'Soros beállítás', dsc_rt: 'Válaszidő', dsc_vendor: 'Gyártó', dsc_product: 'Termék', dsc_version: 'Verzió', dsc_resp: 'válasz',
     dsc_to_map: 'Feltérképezés →', dsc_ident: 'Azonosítás', dsc_no_dev: 'Még nincs talált eszköz.', dsc_clear_dev: 'Eszközlista törlése', dsc_confirm_clear: 'Törlöd a talált eszközök listáját?',
@@ -701,13 +739,13 @@ const I18N = {
       'Setup → Text Capture: enter a file name. Stop collecting with Capture Off.',
       'Load the resulting txt file on tab 5 (Evaluate).'
     ],
-    log_title: 'Script run result (log)', log_hint: 'Load the result file of the ModScan script run. Lines that look like PASS/FAIL are matched to tests by name. You can override the automatic result and add a comment; both go into the report.',
+    log_title: 'Script run result (log)', log_hint: 'Load the ModScan script error log (Run Script → Loop → Log Errors to File). Every failed step shows its reason and the received answer (exception code, time-out or data). Steps missing from the log passed. You can override the result and add a comment; both go into the report.',
     btn_load_log: 'Load log…', btn_clear_data: 'Clear data', raw_preview: 'Raw file preview',
     r_auto: 'Automatic', r_override: 'Manual result', r_comment: 'Comment', ov_auto: '(automatic)',
     st_pass: 'PASS', st_fail: 'FAIL', st_unk: 'UNCLEAR', st_na: 'NO EXPECTATION', st_nodata: 'NO DATA', st_notfound: 'NOT FOUND',
     k_total: 'points total', k_pass: 'passed', k_fail: 'failed', k_other: 'other / no data', k_samples: 'samples', k_span: 'duration',
     log_lines: '{0} lines read, {1} of them matched to a test point.',
-    cap_title: 'Continuous measurement (Text Capture)', cap_hint: 'Load a ModScan Text Capture file. "40101: <215>" pairs and delimited (CSV/TAB) tables are recognised, then decoded and scaled using the register map. If detection is off, change the format or mapping.',
+    cap_title: 'Continuous measurement (Text Capture / logging script)', cap_hint: 'Load ModScan Text Capture files or the error log of the data logging script (several files can be selected). "40101: <215>" pairs and delimited (CSV/TAB) tables are recognised, then decoded and scaled using the register map. If detection is off, change the format or mapping.',
     btn_load_cap: 'Load capture file…', btn_demo_cap: 'Generate demo capture',
     cap_disp: 'Value format', disp_auto: 'Automatic', disp_dec: 'Decimal (raw register)', disp_hex: 'Hexadecimal', disp_bin: 'Binary', disp_eng: 'Already decoded / engineering value',
     cap_map: 'Mapping', map_auto: 'Automatic', map_addr: 'By address (40101: <…>)', map_block: 'Columns = block addresses', map_name: 'Header = point name',
@@ -733,6 +771,23 @@ const I18N = {
     v_pct: 'ModScan % tolerance only works for FC3/4 16-bit registers with a whole-number percentage', v_bits32: 'one data field can hold at most 32 bits', v_scale: 'scale cannot be 0',
     v_ok: 'No problems, the script can be generated.', row: 'Row {0}', ctl_auto_note: 'Auto check: {0}',
     no_points: 'The register map is empty.', no_blocks: 'No readable points.',
+    disp_flt: 'Float (ModScan floating point display)', disp_dbl: 'Double (ModScan 64-bit display)',
+    cap_converted: '{0} script error log(s) converted to measurement data ({1} samples). The date is taken from the file modification time.',
+    gen_log_title: 'Data logging script (for charts)', gen_log_hint: 'ModScan only logs failed steps. This script sends every request with control code "R" (expect no response), so ModScan writes every answer – with its data and a time stamp – to the error log. Load that log on tab 5 under "Continuous measurement" to chart it. The poll blocks are the same as for Text Capture.',
+    log_steps: [
+      'Connection → Connect: connect to the bus (scripts only run while connected).',
+      'Setup → Extended → Run Script: open the logging .csv file, then click <b>Loop</b>.',
+      'Test Loop Control: tick <b>Log Errors to File?</b> (file name) and <b>Loop Continuously?</b>; set <b>Delay between Steps</b> to the desired sample interval divided by the number of steps.',
+      'Stop with <b>End</b>, then load the log file on tab 5 under "Continuous measurement" (several files can be selected at once).',
+      'A step without an answer is skipped (gap in the chart). On Modbus TCP ModScan drops the connection after a time-out and logging stops.'
+    ],
+    gen_log_est: '{0} steps per round. Each step writes about 12 lines, so at 1 s sampling expect roughly {0} × 1.4 MB per hour.',
+    btn_dl_logscript: 'Download logging script',
+    dsc_log_hint: 'Sampling with a ModScan script: download the logging script (code R, every answer goes to the error log), run it with continuous Loop and load the error log. A Text Capture file can be loaded too.',
+    log_steps_title: 'Log content (per step)', log_count: 'Entries', log_last: 'Last', log_reason: 'Reason',
+    btn_log_points: 'Create points from the log',
+    log_no_points: 'The register map is empty, so only the log content is shown. To evaluate per point, create the points from the log or open the project.',
+    log_is_logging: 'This is the log of a data logging script: load it below under "Continuous measurement" to chart it.',
     r_detail: 'Received answer / error', lr_noresp: 'No response (timeout)', lr_exc: 'Exception {0} – {1}', lr_data: 'Received: {0}',
     log_blocks: '{0} error entries, {1} matched; at most {2} repetitions per step.', log_unmatched: '{0} error entries do not belong to the current script. Is this the right log?',
     dsc_rcodes: 'Error codes: {0}',
@@ -740,6 +795,7 @@ const I18N = {
     errors_only_note: 'With "Log Errors to File" ModScan only writes failed steps, so a step missing from the log passed. This holds only if the script ran to the end (Count = 1, not interrupted). If the whole script passed the log may be empty – you can load an empty file.',
     cap_errors: '{0} lines report a communication error (e.g. "Device NOT CONNECTED").',
     run_title: 'Running the script in ModScan', run_steps: [
+      'Connection → Connect: connect to the bus (scripts only run while connected).',
       'Setup → Extended → Run Script: open the downloaded .csv file.',
       'In the Test Script window click <b>Loop</b>.',
       'Test Loop Control: tick <b>Log Errors to File?</b> and choose a file name.',
@@ -751,7 +807,7 @@ const I18N = {
     dsc_warn_master: 'Only one master per bus! Make sure the supervisory system (DDC/BMS) is not polling during discovery, otherwise collisions and disturbances can occur.',
     dsc_warn_read: 'Discovery only uses read function codes (01–04, 17, 43). It never writes and never broadcasts (Node 0).',
     dsc_mode_script: 'ModScan script', dsc_mode_live: 'Live (Web Serial, RTU)',
-    dsc_script_note: 'The tool generates a script, ModScan runs it and you load the log back. Serial settings (baud, parity) are changed in ModScan\'s Connection menu.',
+    dsc_script_note: 'The tool generates a script, ModScan runs it and you load the log back. Serial settings (baud, parity) are changed in ModScan\'s Connection menu. Scripts only run while connected. On Modbus TCP ModScan drops the connection after a time-out, so node scanning only works through a gateway that answers missing nodes with exception 0B; otherwise use RTU or the live mode.',
     dsc_live_note: 'The browser talks to the serial port directly. ModScan must not use the same COM port meanwhile. For Modbus TCP use the ModScan script mode.',
     dsc_noserial: 'This browser does not support the Web Serial API. Use desktop Chrome or Edge, or the ModScan script mode.',
     dsc_port: 'Select serial port…', dsc_port_ok: 'Port selected', dsc_timeout: 'Response timeout (ms)', dsc_delay: 'Delay between requests (ms)',
@@ -761,7 +817,7 @@ const I18N = {
     dsc_setting_used: 'Serial setting used', dsc_formats: 'Data format', dsc_stopfirst: 'Stop at the first setting where devices are found', dsc_ident_auto: 'Identify found devices (FC43, FC17)',
     dsc_est_script: '{0} script lines. Worst-case run time (nobody answers): {1}.', dsc_est_live: '{0} requests. Worst-case time: {1}.',
     dsc_dl_script: 'Download discovery script', dsc_load_log: 'Load log…', dsc_run_bus: 'Start scan',
-    dsc_combos: 'If the serial setting is unknown, run the script with the typical combinations: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Enter the setting used above before loading each log. The script uses the "R" (expect no response) code, so a step that appears in the error log means a device answered. Behind a TCP gateway, exception 0B means no device.',
+    dsc_combos: 'If the serial setting is unknown, run the script with the typical combinations: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Enter the setting used above before loading each log. A step without an answer lasts as long as ModScan\'s time-out (about 5 s in your sample); lower it under Connection → Connect → Protocol Selections. The script uses the "R" (expect no response) code, so a step that appears in the error log means a device answered. Behind a TCP gateway, exception 0B means no device.',
     dsc_bus_found: '{0} devices, {1} / {2} lines matched',
     dsc_setting: 'Serial setting', dsc_rt: 'Response time', dsc_vendor: 'Vendor', dsc_product: 'Product', dsc_version: 'Version', dsc_resp: 'answered',
     dsc_to_map: 'Map registers →', dsc_ident: 'Identify', dsc_no_dev: 'No devices found yet.', dsc_clear_dev: 'Clear device list', dsc_confirm_clear: 'Clear the list of found devices?',
@@ -1235,6 +1291,19 @@ function renderGen() {
   $('#blocks-body').innerHTML = blocks.length ? blocks.map((b, i) => `<tr><td class="num">${i + 1}</td><td>${b.node}</td><td>${TYPE_NAMES[b.fc]}</td><td class="mono">${String(b.start).padStart(4, '0')} <span class="muted">(${modiconLabel(b.fc, b.start)})</span></td><td class="num">${b.len}</td><td>${b.points.map(p => esc(p.name || '?')).join(', ')}</td></tr>`).join('')
     : `<tr><td colspan="6" class="muted">${esc(t('no_blocks'))}</td></tr>`;
   $('#scan-steps').innerHTML = t('steps').map(s => `<li>${s}</li>`).join('');
+  $('#gen-log-est').textContent = blocks.length ? t('gen_log_est', blocks.length) : '';
+}
+/** Data logging script: "R" (expect no response) makes ModScan log every answer with its data. */
+function loggingScript(blocks) {
+  const out = ['//', '// ModScan DATA LOGGING script - generated by ModScan Helper',
+    '// Project: ' + asciiName(state.project.name) + (state.project.number ? ' (' + asciiName(state.project.number) + ')' : ''),
+    '// Generated: ' + new Date().toISOString().replace('T', ' ').slice(0, 19),
+    '// Control code R (expect no response): every answer counts as an error, so "Log Errors to File"',
+    '// writes each received value with a time stamp. Run with Loop Continuously; stop with End.',
+    '// READ ONLY - no write function codes are used', '//', '// TEST NAME, NODE, FUNCTION, ADDRESS, LENGTH, DATA, CONTROL CODE', '//'];
+  blocks.forEach(b => out.push(`LOG N${pad(b.node, 3)} FC${pad(b.fc, 2)} ${pad(b.start, 5)} L${b.len},${b.node},${b.fc},${b.start},${b.len},0,R`));
+  out.push('//', 'end', '');
+  return out.join('\r\n');
 }
 function defaultScriptName() {
   return (asciiName(state.project.number || state.project.name || 'modscan').replace(/[^A-Za-z0-9_-]+/g, '_') || 'modscan') + '_script.csv';
@@ -1370,8 +1439,50 @@ function matchBlocks(text, blocks, items) {
   });
   const status = new Map();
   for (const [k, r] of res) status.set(k, r.fail ? 'fail' : 'pass');
-  const rounds = Math.max(0, ...[...res.values()].map(r => r.fail));
-  return { lines: text.split(/\r?\n/).length, matched, res, status, structured: true, blocks: blocks.length, unmatched, rounds };
+  const perStep = new Map();
+  blocks.forEach(b => { const k = b.name || `${b.node}/${b.fc}/${b.addr}`; perStep.set(k, (perStep.get(k) || 0) + 1); });
+  const rounds = Math.max(0, ...perStep.values());
+  return { lines: text.split(/\r?\n/).length, matched, res, status, structured: true, blocks: blocks.length, unmatched, rounds, blockList: blocks };
+}
+const MONTH_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/**
+ * Turns a script error log into Text Capture lines so the received data can be charted.
+ * The log only has HH:MM:SS: the date comes from the file's modification time (end of logging),
+ * stepping back one day for every midnight passed.
+ */
+function errorLogToCapture(text, endMs) {
+  const blocks = parseErrorBlocks(text);
+  if (!blocks.length) return null;
+  const secs = blocks.map(b => { const m = (b.time || '').match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/); return m ? +m[1] * 3600 + +m[2] * 60 + +(m[3] || 0) : null; });
+  let rolls = 0, prev = null;
+  secs.forEach(x => { if (x !== null) { if (prev !== null && x < prev - 60) rolls++; prev = x; } });
+  const day0 = new Date(endMs || Date.now()); day0.setHours(0, 0, 0, 0); day0.setDate(day0.getDate() - rolls);
+  let day = 0; prev = null;
+  const out = [];
+  let data = 0;
+  blocks.forEach((b, i) => {
+    const x = secs[i]; if (x === null || b.node === null) return;
+    if (prev !== null && x < prev - 60) day++;
+    prev = x;
+    const d = new Date(day0); d.setDate(d.getDate() + day);
+    const stamp = `${b.time} ${MONTH_EN[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    const fcRead = [1, 2, 3, 4].includes(b.fc) ? b.fc : null; if (!fcRead) return;
+    const r = blockResult(b), addr = modiconLabel(fcRead, b.addr);
+    if (r.kind === 'data') { out.push(`${stamp} ${addr}: ${(r.words || r.bits).join(' ')}`); data++; }
+    else if (r.kind === 'exception') out.push(`${stamp} ${addr}: ** Exception ${hex2(r.code)} **`);
+    else if (r.kind === 'timeout') out.push(`${stamp} ${addr}: ** Timeout **`);
+  });
+  return { text: out.join('\n'), blocks: blocks.length, data };
+}
+/** Reads one or more capture files; script error logs are converted to capture lines. */
+function captureFromFiles(files) {
+  let converted = 0, samples = 0;
+  const text = files.map(f => {
+    const c = errorLogToCapture(f.text, f.lastModified);
+    if (c) { converted++; samples += c.data; return c.text; }
+    return f.text;
+  }).join('\n');
+  return { text, converted, samples, fileName: files.map(f => f.name).join(', ') };
 }
 /** Received data of a failed step decoded with the point's type, scale and unit. */
 function detailText(p, d) {
@@ -1384,6 +1495,17 @@ function detailText(p, d) {
     vals.push(fmtNum(raw * pf(p.scale, 1) + pf(p.offset, 0)));
   }
   return t('lr_data', vals.join('; ') + (p.unit ? ' ' + p.unit : ''));
+}
+/** One row per script step found in the error log (count, last answer). */
+function logSteps(blocks) {
+  const map = new Map();
+  blocks.forEach(b => {
+    const k = b.name || `${b.node}/${b.fc}/${b.addr}/${b.qty}`;
+    const r = map.get(k) || { name: b.name, node: b.node, fc: b.fc, addr: b.addr, qty: b.qty, count: 0 };
+    r.count++; r.time = b.time; r.reason = b.reason; r.detail = blockResult(b);
+    map.set(k, r);
+  });
+  return [...map.values()];
 }
 function scriptStatus(p) {
   const ov = state.log.overrides[p.id];
@@ -1408,7 +1530,17 @@ function renderLog() {
   derived.log = state.log.fileName ? parseLog(state.log.text) : null;
   const L = derived.log;
   $('#log-file').textContent = state.log.fileName ? state.log.fileName + (L ? ' — ' + (L.structured ? t('log_blocks', L.blocks, L.matched, L.rounds) : t('log_lines', L.lines, L.matched)) : '') : '';
-  $('#log-info').innerHTML = L && L.structured && L.unmatched ? `<li class="warn">${esc(t('log_unmatched', L.unmatched))}</li>` : '';
+  const steps = L && L.structured ? logSteps(L.blockList) : [];
+  $('#log-steps-wrap').hidden = !steps.length;
+  $('#log-steps-body').innerHTML = steps.map(r => `<tr><td>${esc(r.name)}</td><td class="num">${r.node ?? ''}</td><td>${r.fc != null ? pad(r.fc, 2) : ''}</td>
+    <td class="mono">${r.fc >= 1 && r.fc <= 4 && r.addr != null ? modiconLabel(r.fc, r.addr) : r.addr ?? ''}</td><td class="num">${r.qty ?? ''}</td><td class="num">${r.count}</td>
+    <td>${esc(r.time || '')}</td><td>${esc(r.reason || '')}</td><td>${esc(r.detail.text)}</td></tr>`).join('');
+  const info = [];
+  if (L && L.structured && !state.points.length) info.push(['warn', t('log_no_points')]);
+  else if (L && L.structured && L.unmatched) info.push(['warn', t('log_unmatched', L.unmatched)]);
+  if (L && L.structured && /\bLOG N\d{3} FC/.test(state.log.text)) info.push(['ok', t('log_is_logging')]);
+  $('#log-info').innerHTML = info.map(([l, m]) => `<li class="${l}">${esc(m)}</li>`).join('');
+  $('#log-points-wrap').hidden = !state.points.length;
   const sts = state.points.map(scriptStatus);
   $('#log-kpis').innerHTML = (derived.log || Object.keys(state.log.overrides).length) && state.points.length ? kpiHtml(state.points.length, counts(sts)) : '';
   $('#log-body').innerHTML = state.points.map((p, i) => {
@@ -1491,33 +1623,58 @@ function isTimeToken(tok) {
   if (!tok || NUM_TOKEN.test(tok)) return false;
   return DATE_FULL.test(tok) || TIME_FULL.test(tok) || /^[AaPp][Mm]$/.test(tok) || (/\d/.test(tok) && /[:]/.test(tok) && parseStamp(tok) !== null && /^[\d\s:.\/T-]+(Z|[AaPp][Mm])?$/.test(tok));
 }
+/** Value step (registers per value) of a display format. */
+const dispStep = disp => (disp === 'flt' ? 2 : disp === 'dbl' ? 4 : 1);
+const VAL_TOKEN = /^[-+]?[0-9A-Fa-f][0-9A-Fa-f.]*[Hh]?$/;
+/**
+ * Splits a Text Capture line into address/value groups. ModScan writes one scan per line:
+ * "10:01:40 October 22, 2026 40100:    254    253 ..." – the values belong to consecutive registers
+ * (two per value in float display). "40001: <00215>" (one value per address) is accepted too.
+ */
+function captureGroups(line) {
+  const re = /\b(\d{5,6}):/g, ms = [...line.matchAll(re)].filter(m => modiconKey(m[1]));
+  return ms.map((m, i) => {
+    const seg = line.slice(m.index + m[0].length, i + 1 < ms.length ? ms[i + 1].index : line.length);
+    const br = [...seg.matchAll(/<\s*([^>]*?)\s*>/g)].map(x => x[1]);
+    let vals = br;
+    if (!br.length) { vals = []; for (const tok of seg.trim().split(/\s+/)) { if (!VAL_TOKEN.test(tok)) break; vals.push(tok); } }
+    return { key: modiconKey(m[1]), vals, index: m.index };
+  });
+}
 function parseCapture(text, disp) {
   const lines = text.split(/\r?\n/);
-  const pairLines = lines.filter(l => { PAIR_RE.lastIndex = 0; return PAIR_RE.test(l); }).length;
-  if (pairLines > 0) {
+  const groupsOf = lines.map(captureGroups);
+  if (groupsOf.some(g => g.length)) {
+    // Hex display writes 4-digit tokens that may contain no letter at all (e.g. "0100"): detect it per file.
+    const toks = groupsOf.flat().flatMap(g => g.vals);
+    if (disp === 'auto' && toks.length && toks.every(x => /^[0-9a-f]{4}h?$/i.test(x)) && toks.some(x => /[a-f]/i.test(x))) disp = 'hex';
+    const step = dispStep(disp), vdisp = disp === 'flt' || disp === 'dbl' || disp === 'eng' ? 'dec' : disp;
     const recs = []; let cur = null, errors = 0;
     const push = () => { if (cur && cur.vals.size) recs.push(cur); };
-    for (const line of lines) {
+    lines.forEach((line, li) => {
       if (CAP_ERR_RE.test(line)) errors++;
-      PAIR_RE.lastIndex = 0;
-      const pairs = [...line.matchAll(PAIR_RE)];
-      const restText = line.replace(PAIR_RE, ' ');
-      const ts = /\d/.test(restText) ? parseStamp(restText) : null;
+      const groups = groupsOf[li];
+      const head = groups.length ? line.slice(0, groups[0].index) : line;
+      const ts = /\d/.test(head) ? parseStamp(head) : null;
+      const keys = [];
+      groups.forEach(g => { const [fc, a] = g.key.split(':').map(Number); g.vals.forEach((_, k) => keys.push(fc + ':' + (a + k * step))); });
       if (ts !== null) {
         // Lines with the same time stamp and different addresses belong to the same poll.
-        const keys = pairs.map(m => modiconKey(m[1]));
         if (!(cur && cur.t === ts && keys.every(k => !cur.vals.has(k)))) { push(); cur = { t: ts, vals: new Map() }; }
       }
-      for (const m of pairs) {
-        const key = modiconKey(m[1]); if (!key) continue;
-        if (!cur) cur = { t: null, vals: new Map() };
-        if (cur.vals.has(key)) { push(); cur = { t: null, vals: new Map() }; }
-        const v = parseVal(m[2] ?? m[3], disp);
-        if (v !== null) cur.vals.set(key, v);
-      }
-    }
+      groups.forEach(g => {
+        const [fc, a] = g.key.split(':').map(Number);
+        g.vals.forEach((tok, k) => {
+          const key = fc + ':' + (a + k * step);
+          if (!cur) cur = { t: null, vals: new Map() };
+          if (cur.vals.has(key)) { push(); cur = { t: null, vals: new Map() }; }
+          const v = parseVal(tok, vdisp);
+          if (v !== null) cur.vals.set(key, v);
+        });
+      });
+    });
     push();
-    return { mode: 'pairs', recs, addrKeys: true, names: [], errors };
+    return { mode: 'pairs', recs, addrKeys: true, names: [], errors, disp };
   }
   // delimited table
   const nonEmpty = lines.filter(l => l.trim() && !l.trim().startsWith('//'));
@@ -1593,7 +1750,7 @@ function evalCapture() {
   const node = C.node !== '' && nodes.includes(pi(C.node)) ? pi(C.node) : null;
   if (mapping === 'addr' && node !== null) chans = chans.filter(c => c.node === node);
   if (mapping === 'block') chans = block ? chans.filter(c => c.node === block.node && c.fcRead === block.fc && c.addr >= block.start && c.addr + c.words - 1 <= block.end) : [];
-  const eng = C.display === 'eng';
+  const eng = ['eng', 'flt', 'dbl'].includes(C.display);
   const valueOf = (ch, rec) => {
     if (mapping === 'name') {
       const k = nameIdx.get(ch.label.toLowerCase());
@@ -1650,6 +1807,7 @@ function renderCapture() {
     const okN = r.series.filter(s => s.st.n).length;
     info.push([okN ? 'ok' : 'warn', t('cap_mapped', t('map_' + r.mapping), okN, r.series.length - okN)]);
     if (C.demo) info.push(['warn', t('cap_demo_note')]);
+    if (C.converted) info.push(['ok', t('cap_converted', C.converted, C.convSamples)]);
   }
   $('#cap-info').innerHTML = info.map(([l, m]) => `<li class="${l}">${esc(m)}</li>`).join('');
   if (!r) { $('#cap-kpis').innerHTML = ''; $('#cap-body').innerHTML = ''; $('#cap-charts').innerHTML = ''; return; }
@@ -1854,7 +2012,7 @@ const rangeArr = (a, b) => { const out = []; for (let i = a; i <= b; i++) out.pu
 
 function defaultDiscovery() {
   return {
-    mode: 'script', nodeFrom: 1, nodeTo: 247, fcs: [3], probeAddr: 1, timeout: 300, delay: 20, msTimeout: 1000, scriptSetting: '9600 8N1',
+    mode: 'script', nodeFrom: 1, nodeTo: 247, fcs: [3], probeAddr: 1, timeout: 300, delay: 20, msTimeout: 5000, scriptSetting: '9600 8N1',
     bauds: [9600, 19200], formats: ['8N1', '8E1'], stopFirst: true, ident: true,
     devices: [], busLog: { fileName: '', lines: 0, matched: 0 }, lastRun: '',
     target: { node: '', setting: '', fcs: [3, 4], from: 1, to: 9999, block: 100, refine: 'adjacent' },
@@ -2246,6 +2404,7 @@ async function liveSample() {
 }
 function loadDiscoveryCapture(text, name) {
   const S = D(), parsed = parseCapture(text, 'auto');
+  S.sampleSource = /\bLOG N\d{3} FC/.test(text) ? 'script' : 'capture';
   S.samples = {};
   if (parsed.addrKeys) parsed.recs.forEach(rec => rec.vals.forEach((v, key) => { const [fc, a] = key.split(':').map(Number); addSample(fc, a, v); }));
   else {
@@ -2543,7 +2702,12 @@ function initDiscovery() {
   });
   $('#dsc-map-run').addEventListener('click', () => runLive(liveRangeScan));
   $('#dsc-sample-run').addEventListener('click', () => runLive(liveSample));
-  $('#dsc-cap-file').addEventListener('change', e => readFile(e.target, (text, name) => { loadDiscoveryCapture(text, name); save(); renderDiscovery(); }));
+  $('#dsc-cap-file').addEventListener('change', e => readFiles(e.target, list => { const c = captureFromFiles(list); loadDiscoveryCapture(c.text, c.fileName); save(); renderDiscovery(); }));
+  $('#dsc-log-script').addEventListener('click', () => {
+    const S = D(), chunks = validChunks();
+    if (!chunks.length) { alert(t('dsc_need_ranges')); return; }
+    download(`discovery_log_N${pad(S.rangeNode, 3)}.csv`, loggingScript(chunks.map(c => ({ node: S.rangeNode, fc: c.fc, start: c.start, len: c.len }))), 'text/csv');
+  });
   $('#dsc-guess-body').addEventListener('change', e => { const k = e.target.dataset.g; if (!k) return; D().guessSel[k] = e.target.checked; save(); $('#dsc-guess-all').checked = (derived.guesses || []).every(guessSelected); });
   $('#dsc-guess-all').addEventListener('change', e => { (derived.guesses || []).forEach(g => { D().guessSel[g.key] = e.target.checked; }); save(); renderGuesses(); });
   $('#dsc-add-map').addEventListener('click', addGuessesToMap);
@@ -2651,6 +2815,20 @@ function readFile(input, cb) {
   };
   rd.readAsText(f, 'utf-8');
 }
+/** Reads every selected file (ANSI fallback as in readFile) and passes [{name, text, lastModified}]. */
+function readFiles(input, cb) {
+  const files = Array.from(input.files || []); if (!files.length) return;
+  Promise.all(files.map(f => new Promise(res => {
+    const rd = new FileReader();
+    rd.onload = () => {
+      if (!String(rd.result).includes('\ufffd')) return res({ name: f.name, text: rd.result, lastModified: f.lastModified });
+      const rd2 = new FileReader();
+      rd2.onload = () => res({ name: f.name, text: rd2.result, lastModified: f.lastModified });
+      rd2.readAsText(f, 'windows-1250');
+    };
+    rd.readAsText(f, 'utf-8');
+  }))).then(list => { input.value = ''; cb(list); });
+}
 function applyI18n() {
   document.documentElement.lang = LANG;
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
@@ -2705,12 +2883,33 @@ function init() {
   }));
   $('#btn-dl-script').addEventListener('click', () => download($('#script-name').value || defaultScriptName(), buildScript(), 'text/csv'));
   $('#btn-copy-script').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText($('#script-out').value).then(() => alert(t('copied')), () => {}); });
+  $('#btn-dl-logscript').addEventListener('click', () => {
+    const blocks = scanBlocks();
+    if (!blocks.length) { alert(t('no_blocks')); return; }
+    download(defaultScriptName().replace('_script.csv', '_logging.csv'), loggingScript(blocks.map(b => ({ node: b.node, fc: b.fc, start: b.start, len: b.len }))), 'text/csv');
+  });
   $('#btn-dl-steps').addEventListener('click', () => download(defaultScriptName().replace('_script.csv', '_capture.txt'), stepsText()));
   $('#file-log').addEventListener('change', e => readFile(e.target, (text, name) => { state.log.text = text; state.log.fileName = name; save(); renderLog(); }));
+  $('#btn-log-points').addEventListener('click', () => {
+    const L = derived.log; if (!L || !L.structured) return;
+    let n = 0;
+    logSteps(L.blockList).forEach(r => {
+      if (r.node === null || ![1, 2, 3, 4, 5, 6, 15, 16].includes(r.fc)) return;
+      if (state.points.some(p => pi(p.node) === r.node && +p.fc === r.fc && modscanAddr(p) === r.addr)) return;
+      const bit = isBitFc(r.fc);
+      state.points.push(newPoint({ name: r.name || `N${r.node} ${modiconLabel(readFcOf(r.fc), r.addr)}`, node: r.node, fc: r.fc, address: addrForMode(r.addr, readFcOf(r.fc)), dtype: bit ? 'bool' : 'int16', count: String(r.qty || 1) }));
+      n++;
+    });
+    save(); renderLog(); alert(t('dsc_added', n));
+  });
   $('#btn-clear-log').addEventListener('click', () => { state.log = { fileName: '', text: '', overrides: {} }; save(); renderLog(); });
   $('#log-body').addEventListener('change', onLogInput);
   $('#log-body').addEventListener('input', e => { if (e.target.dataset.ov === 'comment') onLogInput(e); });
-  $('#file-cap').addEventListener('change', e => readFile(e.target, (text, name) => { Object.assign(state.capture, { text, fileName: name, demo: false, selected: {} }); save(); renderCapture(); }));
+  $('#file-cap').addEventListener('change', e => readFiles(e.target, list => {
+    const c = captureFromFiles(list);
+    Object.assign(state.capture, { text: c.text, fileName: c.fileName, demo: false, selected: {}, converted: c.converted, convSamples: c.samples });
+    save(); renderCapture();
+  }));
   $('#btn-demo-cap').addEventListener('click', () => { if (!state.points.length) state.points = demoPoints(); Object.assign(state.capture, { text: demoCapture(), fileName: 'demo_capture.txt', demo: true, display: 'auto', mapping: 'auto', selected: {} }); save(); renderMap(); renderCapture(); });
   $('#btn-clear-cap').addEventListener('click', () => { Object.assign(state.capture, { text: '', fileName: '', demo: false, selected: {} }); save(); renderCapture(); });
   $('#cap-body').addEventListener('change', e => { const k = e.target.dataset.sel; if (!k) return; state.capture.selected[k] = e.target.checked; save(); renderCharts($('#cap-charts'), derived.capture, true); });

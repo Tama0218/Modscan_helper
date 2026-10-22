@@ -24,6 +24,12 @@
 
 A projekt a böngészőben automatikusan mentődik, és JSON fájlba is menthető vagy onnan visszatölthető.
 
+## Valódi ModScan formátumok / Verified ModScan formats
+
+- A szkript címe 1-alapú: a `100`-as cím a protokollban `99` (`12,3,0,99,0,1,…`).
+- A *Test Loop Control → Log Errors to File* **csak a hibás lépéseket** írja a logba. A logban nem szereplő lépés sikeres, az üres log azt jelenti, hogy minden lépés sikeres volt. Ehhez a szkriptnek végig kell futnia (Count = 1).
+- Text Capture sor: `10:01:40 October 22, 2026 40129:    254`. Kommunikációs hiba: `40129: ** Device NOT CONNECTED! **`.
+
 ## Ismert korlátok / Known limitations
 
 A ModScan log- és Text Capture-fájljainak (a felderítő szkriptek logját is beleértve) pontos formátumát valódi mintafájlok alapján még pontosítani kell. A beolvasó addig heurisztikus, és a hozzárendelés kézzel állítható. Ugyanez igaz a szkript `DATA` mezőjének 32 bites egész és dupla pontosságú értékeire.

@@ -234,6 +234,7 @@ button.btn:disabled { opacity: .5; cursor: default; }
           <option value="avg" data-i18n="eval_avg"></option>
         </select></label>
     </div>
+    <div class="row" style="margin-top:10px"><label class="inline"><input type="checkbox" data-set="errorsOnly"><span data-i18n="set_errors_only"></span></label></div>
     <p class="hint" data-i18n="set_hint"></p>
   </section>
 </div>
@@ -289,6 +290,7 @@ button.btn:disabled { opacity: .5; cursor: default; }
       <span class="muted" id="dsc-bus-logname"></span>
     </div>
     <p class="hint only-script" id="dsc-combos"></p>
+    <div class="only-script"><div class="row"><label class="inline"><input type="checkbox" data-set="errorsOnly"><span data-i18n="set_errors_only"></span></label></div><details class="raw run-steps"><summary data-i18n="run_title"></summary><ol class="hint" data-steps="run_steps" style="padding-left:20px"></ol></details></div>
     <div class="row only-live">
       <button class="btn primary" id="dsc-bus-run" data-run data-i18n="dsc_run_bus"></button>
     </div>
@@ -429,6 +431,7 @@ button.btn:disabled { opacity: .5; cursor: default; }
       <button class="btn primary" id="btn-dl-script" data-i18n="btn_dl_script"></button>
       <button class="btn" id="btn-copy-script" data-i18n="btn_copy"></button>
     </div>
+    <details class="raw run-steps"><summary data-i18n="run_title"></summary><ol class="hint" data-steps="run_steps" style="padding-left:20px"></ol></details>
     <ul class="msg-list" id="gen-msgs"></ul>
     <textarea id="script-out" rows="16" readonly spellcheck="false"></textarea>
   </section>
@@ -457,6 +460,8 @@ button.btn:disabled { opacity: .5; cursor: default; }
       <button class="btn" id="btn-clear-log" data-i18n="btn_clear_data"></button>
       <span class="muted" id="log-file"></span>
     </div>
+    <div class="row"><label class="inline"><input type="checkbox" data-set="errorsOnly"><span data-i18n="set_errors_only"></span></label></div>
+    <p class="hint" data-i18n="errors_only_note"></p>
     <div class="kpis" id="log-kpis"></div>
     <div class="table-wrap">
       <table class="data">
@@ -602,6 +607,17 @@ const I18N = {
     v_pct: 'a % tűrés a ModScanben csak FC3/4 16 bites regiszterre és egész százalékra működik', v_bits32: 'egy adatmező legfeljebb 32 bitet tartalmazhat', v_scale: 'a skála nem lehet 0',
     v_ok: 'Nincs hiba, a szkript generálható.', row: '{0}. sor', ctl_auto_note: 'Auto ellenőrzés: {0}',
     no_points: 'Nincs pont a regisztertérképen.', no_blocks: 'Nincs olvasható pont.',
+    set_errors_only: 'A ModScan log csak a hibás lépéseket tartalmazza (Log Errors to File)',
+    errors_only_note: 'A ModScan a „Log Errors to File” beállítással csak a hibás lépéseket írja a fájlba, ezért a logban nem szereplő lépés sikeres. Ez csak akkor igaz, ha a szkript végigfutott (Count = 1, és nem szakítottad meg). Ha a teljes szkript hibátlan, a log üres is lehet: üres fájlt is betölthetsz.',
+    cap_errors: '{0} sor kommunikációs hibát jelez (pl. „Device NOT CONNECTED”).',
+    run_title: 'Szkript futtatása a ModScanben', run_steps: [
+      'Setup → Extended Options → Script Files: nyisd meg a letöltött .csv fájlt.',
+      'A Test Script ablakban kattints a <b>Loop</b> gombra.',
+      'Test Loop Control: pipáld be a <b>Log Errors to File?</b> opciót, és adj meg egy fájlnevet.',
+      'Kapcsold ki a <b>Loop Continuously?</b> opciót, a Count legyen <b>1</b>, hogy a szkript pontosan egyszer fusson le.',
+      'A Delay between Steps maradhat 200 ms (lassabb eszközöknél növeld). OK, majd várd meg, amíg végigfut.',
+      'A hibalog fájlt (akkor is, ha üres) töltsd be ide.'
+    ],
     dsc_title: 'Busz felderítés (discovery)', dsc_hint: 'Ismeretlen eszközök keresése a buszon, azonosításuk és a regisztereik feltérképezése. Két módban működik: ModScan szkripttel (soros és TCP buszon is), vagy élőben a böngészőből egy USB–RS485 átalakítón keresztül (Web Serial, csak RTU).',
     dsc_warn_master: 'Egy buszon csak egy master lehet! Felderítés közben a felügyeleti rendszer (DDC/BMS) ne kérdezze a buszt, különben ütközések és üzemzavar lehet.',
     dsc_warn_read: 'A felderítés csak olvasó funkciókódokat (01–04, 17, 43) használ. Írás és broadcast (Node 0) soha nem történik.',
@@ -616,7 +632,7 @@ const I18N = {
     dsc_setting_used: 'Használt soros beállítás', dsc_formats: 'Adatformátum', dsc_stopfirst: 'Álljon le az első beállításnál, ahol talált eszközt', dsc_ident_auto: 'Eszközazonosítás (FC43, FC17) a talált eszközökön',
     dsc_est_script: '{0} szkriptsor. Becsült futásidő legrosszabb esetben (ha senki nem válaszol): {1}.', dsc_est_live: '{0} kérés. Becsült idő legrosszabb esetben: {1}.',
     dsc_dl_script: 'Felderítő szkript letöltése', dsc_load_log: 'Log betöltése…', dsc_run_bus: 'Keresés indítása',
-    dsc_combos: 'Ha a soros beállítás ismeretlen, futtasd le a szkriptet a tipikus kombinációkkal: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Minden futás előtt add meg fent a használt beállítást. A szkript „R” (nem várunk választ) kódot használ, így a logban a FAIL jelenti, hogy egy eszköz válaszolt. TCP gateway esetén a 0B kivétel azt jelenti, hogy nincs ott eszköz.',
+    dsc_combos: 'Ha a soros beállítás ismeretlen, futtasd le a szkriptet a tipikus kombinációkkal: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Minden futás előtt add meg fent a használt beállítást. A szkript „R” (nem várunk választ) kódot használ, így a hibalogban szereplő lépés jelenti, hogy egy eszköz válaszolt. TCP gateway esetén a 0B kivétel azt jelenti, hogy nincs ott eszköz.',
     dsc_bus_found: '{0} eszköz, {1} / {2} sor párosítva',
     dsc_setting: 'Soros beállítás', dsc_rt: 'Válaszidő', dsc_vendor: 'Gyártó', dsc_product: 'Termék', dsc_version: 'Verzió', dsc_resp: 'válasz',
     dsc_to_map: 'Feltérképezés →', dsc_ident: 'Azonosítás', dsc_no_dev: 'Még nincs talált eszköz.', dsc_clear_dev: 'Eszközlista törlése', dsc_confirm_clear: 'Törlöd a talált eszközök listáját?',
@@ -713,6 +729,17 @@ const I18N = {
     v_pct: 'ModScan % tolerance only works for FC3/4 16-bit registers with a whole-number percentage', v_bits32: 'one data field can hold at most 32 bits', v_scale: 'scale cannot be 0',
     v_ok: 'No problems, the script can be generated.', row: 'Row {0}', ctl_auto_note: 'Auto check: {0}',
     no_points: 'The register map is empty.', no_blocks: 'No readable points.',
+    set_errors_only: 'The ModScan log only contains failed steps (Log Errors to File)',
+    errors_only_note: 'With "Log Errors to File" ModScan only writes failed steps, so a step missing from the log passed. This holds only if the script ran to the end (Count = 1, not interrupted). If the whole script passed the log may be empty – you can load an empty file.',
+    cap_errors: '{0} lines report a communication error (e.g. "Device NOT CONNECTED").',
+    run_title: 'Running the script in ModScan', run_steps: [
+      'Setup → Extended Options → Script Files: open the downloaded .csv file.',
+      'In the Test Script window click <b>Loop</b>.',
+      'Test Loop Control: tick <b>Log Errors to File?</b> and choose a file name.',
+      'Untick <b>Loop Continuously?</b> and set Count to <b>1</b> so the script runs exactly once.',
+      'Delay between Steps can stay at 200 ms (increase it for slow devices). Click OK and wait until it finishes.',
+      'Load the error log file here (even if it is empty).'
+    ],
     dsc_title: 'Bus discovery', dsc_hint: 'Find unknown devices on the bus, identify them and map their registers. Two modes: ModScan scripts (serial and TCP), or live from the browser through a USB–RS485 adapter (Web Serial, RTU only).',
     dsc_warn_master: 'Only one master per bus! Make sure the supervisory system (DDC/BMS) is not polling during discovery, otherwise collisions and disturbances can occur.',
     dsc_warn_read: 'Discovery only uses read function codes (01–04, 17, 43). It never writes and never broadcasts (Node 0).',
@@ -727,7 +754,7 @@ const I18N = {
     dsc_setting_used: 'Serial setting used', dsc_formats: 'Data format', dsc_stopfirst: 'Stop at the first setting where devices are found', dsc_ident_auto: 'Identify found devices (FC43, FC17)',
     dsc_est_script: '{0} script lines. Worst-case run time (nobody answers): {1}.', dsc_est_live: '{0} requests. Worst-case time: {1}.',
     dsc_dl_script: 'Download discovery script', dsc_load_log: 'Load log…', dsc_run_bus: 'Start scan',
-    dsc_combos: 'If the serial setting is unknown, run the script with the typical combinations: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Enter the setting used above before loading each log. The script uses the "R" (expect no response) code, so FAIL in the log means a device answered. Behind a TCP gateway, exception 0B means no device.',
+    dsc_combos: 'If the serial setting is unknown, run the script with the typical combinations: 9600 8N1, 9600 8E1, 19200 8N1, 19200 8E1, 38400 8N1, 9600 8N2. Enter the setting used above before loading each log. The script uses the "R" (expect no response) code, so a step that appears in the error log means a device answered. Behind a TCP gateway, exception 0B means no device.',
     dsc_bus_found: '{0} devices, {1} / {2} lines matched',
     dsc_setting: 'Serial setting', dsc_rt: 'Response time', dsc_vendor: 'Vendor', dsc_product: 'Product', dsc_version: 'Version', dsc_resp: 'answered',
     dsc_to_map: 'Map registers →', dsc_ident: 'Identify', dsc_no_dev: 'No devices found yet.', dsc_clear_dev: 'Clear device list', dsc_confirm_clear: 'Clear the list of found devices?',
@@ -773,7 +800,7 @@ function defaultState() {
   return {
     version: 1, lang: 'hu',
     project: { name: '', number: '', author: '', site: '', datetime: '', autoDate: true, notes: '' },
-    settings: { addrMode: 'modscan', wordOrder: 'ABCD', maxGap: 10, evalMode: 'all' },
+    settings: { addrMode: 'modscan', wordOrder: 'ABCD', maxGap: 10, evalMode: 'all', errorsOnly: true },
     points: [],
     log: { fileName: '', text: '', overrides: {} },
     capture: { fileName: '', text: '', display: 'auto', mapping: 'auto', block: '0', node: '', selected: {}, demo: false },
@@ -1223,8 +1250,12 @@ const FAIL_RE = /\b(fail(ed|ure)?|error|err|timeout|time-out|timed out|no respon
 function parseLog(text) {
   return matchLog(text, state.points.map((p, i) => ({ key: p.id, name: scriptName(p, i) })));
 }
-/** Matches log lines to script entries by test name and classifies them as pass / fail / unclear. */
-function matchLog(text, items) {
+/**
+ * Matches log lines to script entries by test name (or "Entry #n") and classifies them as pass / fail / unclear.
+ * With ModScan's "Log Errors to File" only failing steps are written, so every matched line is a failure
+ * and an entry missing from the log passed.
+ */
+function matchLog(text, items, errorsOnly = state.settings.errorsOnly) {
   const lines = text.split(/\r?\n/);
   const pts = items.map(x => ({ key: x.key, name: String(x.name).toLowerCase() })).filter(x => x.name);
   const byLen = [...pts].sort((a, b) => b.name.length - a.name.length);
@@ -1246,9 +1277,15 @@ function matchLog(text, items) {
         if ((after === undefined || !/[a-z0-9]/.test(after)) && (before === undefined || !/[a-z0-9]/.test(before))) { hit = x; pos = j; break; }
       }
     }
+    if (!hit) {
+      const em = line.match(/\bentry\s*#?\s*(\d+)\b/i);
+      const it = em && items[+em[1] - 1];
+      if (it) { hit = { key: it.key, name: '' }; pos = em.index; }
+    }
     if (!hit) continue;
     matched++;
     const r = res.get(hit.key);
+    if (errorsOnly) { r.fail++; if (r.lines.length < 6) r.lines.push(line.trim()); continue; }
     const rest = line.slice(0, pos) + ' ' + line.slice(pos + hit.name.length);
     let cls = classify(rest);
     if (!cls && li + 1 < lines.length) {
@@ -1260,7 +1297,7 @@ function matchLog(text, items) {
     if (cls) r[cls]++;
   }
   const status = new Map();
-  for (const [id, r] of res) status.set(id, r.fail ? 'fail' : r.unk ? 'unk' : r.pass ? 'pass' : r.lines.length ? 'unk' : 'notfound');
+  for (const [id, r] of res) status.set(id, errorsOnly ? (r.fail ? 'fail' : 'pass') : r.fail ? 'fail' : r.unk ? 'unk' : r.pass ? 'pass' : r.lines.length ? 'unk' : 'notfound');
   return { lines: lines.length, matched, res, status };
 }
 function scriptStatus(p) {
@@ -1283,7 +1320,7 @@ function kpiHtml(total, c) {
     <div class="kpi"><b class="muted">${c.other}</b><span>${esc(t('k_other'))}</span></div>`;
 }
 function renderLog() {
-  derived.log = state.log.text ? parseLog(state.log.text) : null;
+  derived.log = state.log.fileName ? parseLog(state.log.text) : null;
   $('#log-file').textContent = state.log.fileName ? state.log.fileName + (derived.log ? ' — ' + t('log_lines', derived.log.lines, derived.log.matched) : '') : '';
   const sts = state.points.map(scriptStatus);
   $('#log-kpis').innerHTML = (derived.log || Object.keys(state.log.overrides).length) && state.points.length ? kpiHtml(state.points.length, counts(sts)) : '';
@@ -1310,14 +1347,25 @@ function onLogInput(e) {
 }
 
 /* ===================== Capture parsing ===================== */
-const PAIR_RE = /\b(\d{5,6})\s*:\s*<\s*([^>]*?)\s*>/g;
+// "40101: <00215>" (display) or "40129:    254" (ModScan Text Capture)
+const PAIR_RE = /\b(\d{5,6}):[ \t]*(?:<[ \t]*([^>]*?)[ \t]*>|([-+]?[0-9A-Fa-f][0-9A-Fa-f.]*[Hh]?)(?![0-9A-Za-z:]))/g;
+const CAP_ERR_RE = /not connected|time-?out|exception|error|crc/i;
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, maj: 5, jun: 6, jul: 7, aug: 8, sep: 9, sze: 9, oct: 10, okt: 10, nov: 11, dec: 12 };
+const MDATE_RE = /([A-Za-z\u00C0-\u017F]{3,})\.?\s+(\d{1,2})\.?,?\s+(\d{4})|(\d{1,2})\.?\s+([A-Za-z\u00C0-\u017F]{3,})\.?,?\s+(\d{4})|(\d{4})\.?\s+([A-Za-z\u00C0-\u017F]{3,})\.?\s+(\d{1,2})/;
+const monthNo = w => MONTHS[String(w).normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 3).toLowerCase()];
 const DATE_RE = /(\d{4})[-.\/](\d{1,2})[-.\/](\d{1,2})\.?|(\d{1,2})[-.\/](\d{1,2})[-.\/](\d{2,4})/;
 const TIME_RE = /(\d{1,2}):(\d{2})(?::(\d{2})(?:[.,](\d{1,3}))?)?(?:\s*([AaPp][Mm]))?/;
 function parseStamp(s) {
   const d = s.match(DATE_RE), tm = s.match(TIME_RE);
-  if (!d && !tm) return null;
+  let md = d ? null : s.match(MDATE_RE);
+  if (md && !monthNo(md[1] || md[5] || md[8])) md = null;
+  if (!d && !tm && !md) return null;
   let Y = 1970, M = 1, D = 1;
-  if (d) {
+  if (md) {
+    if (md[1]) { M = monthNo(md[1]); D = +md[2]; Y = +md[3]; }
+    else if (md[5]) { D = +md[4]; M = monthNo(md[5]); Y = +md[6]; }
+    else { Y = +md[7]; M = monthNo(md[8]); D = +md[9]; }
+  } else if (d) {
     if (d[1]) { Y = +d[1]; M = +d[2]; D = +d[3]; }
     else { const a = +d[4], b = +d[5]; let c = +d[6]; if (c < 100) c += 2000; if (a > 12) { D = a; M = b; } else { M = a; D = b; } Y = c; }
   }
@@ -1331,7 +1379,7 @@ function parseStamp(s) {
 }
 function parseVal(s, disp) {
   s = String(s).trim(); if (!s) return null;
-  if (disp === 'hex' || (disp === 'auto' && /^(0x)?[0-9a-f]*[a-f][0-9a-f]*h?$/i.test(s))) {
+  if (disp === 'hex' || (disp === 'auto' && (/^(0x)?[0-9a-f]*[a-f][0-9a-f]*h?$/i.test(s) || /^[0-9a-f]+h$/i.test(s)))) {
     const h = s.replace(/^0x/i, '').replace(/h$/i, '');
     return /^[0-9a-f]+$/i.test(h) ? parseInt(h, 16) : null;
   }
@@ -1359,24 +1407,29 @@ function parseCapture(text, disp) {
   const lines = text.split(/\r?\n/);
   const pairLines = lines.filter(l => { PAIR_RE.lastIndex = 0; return PAIR_RE.test(l); }).length;
   if (pairLines > 0) {
-    const recs = []; let cur = null;
+    const recs = []; let cur = null, errors = 0;
     const push = () => { if (cur && cur.vals.size) recs.push(cur); };
     for (const line of lines) {
+      if (CAP_ERR_RE.test(line)) errors++;
       PAIR_RE.lastIndex = 0;
       const pairs = [...line.matchAll(PAIR_RE)];
       const restText = line.replace(PAIR_RE, ' ');
       const ts = /\d/.test(restText) ? parseStamp(restText) : null;
-      if (ts !== null) { push(); cur = { t: ts, vals: new Map() }; }
+      if (ts !== null) {
+        // Lines with the same time stamp and different addresses belong to the same poll.
+        const keys = pairs.map(m => modiconKey(m[1]));
+        if (!(cur && cur.t === ts && keys.every(k => !cur.vals.has(k)))) { push(); cur = { t: ts, vals: new Map() }; }
+      }
       for (const m of pairs) {
         const key = modiconKey(m[1]); if (!key) continue;
         if (!cur) cur = { t: null, vals: new Map() };
         if (cur.vals.has(key)) { push(); cur = { t: null, vals: new Map() }; }
-        const v = parseVal(m[2], disp);
+        const v = parseVal(m[2] ?? m[3], disp);
         if (v !== null) cur.vals.set(key, v);
       }
     }
     push();
-    return { mode: 'pairs', recs, addrKeys: true, names: [] };
+    return { mode: 'pairs', recs, addrKeys: true, names: [], errors };
   }
   // delimited table
   const nonEmpty = lines.filter(l => l.trim() && !l.trim().startsWith('//'));
@@ -1504,6 +1557,7 @@ function renderCapture() {
     if (P.mode === 'pairs') info.push(['ok', t('cap_fmt_pairs', P.recs.length)]);
     else if (P.mode === 'table') info.push(['ok', t('cap_fmt_table', P.delim === '\t' ? 'TAB' : P.delim === ' ' ? '␣' : P.delim, P.cols, P.recs.length)]);
     else info.push(['err', t('cap_fmt_none')]);
+    if (P.errors) info.push(['warn', t('cap_errors', P.errors)]);
     if (P.recs.length) info.push(r.xIsTime ? ['ok', t('cap_time_yes', fmtTime(r.xs[0], true), fmtTime(r.xs[r.xs.length - 1], true))] : ['warn', t('cap_time_no')]);
     const okN = r.series.filter(s => s.st.n).length;
     info.push([okN ? 'ok' : 'warn', t('cap_mapped', t('map_' + r.mapping), okN, r.series.length - okN)]);
@@ -1646,10 +1700,14 @@ function lineChart(g, r, interactive, W) {
     const anchor = k === 0 ? 'start' : k === nt - 1 ? 'end' : 'middle';
     svg += `<text x="${sx(x).toFixed(1)}" y="${H - 10}" text-anchor="${anchor}">${esc(fx(x))}</text>`;
   }
+  // Break lines where the capture paused (step > 3× the median sample interval).
+  const steps = xs.slice(1).map((x, i) => x - xs[i]).sort((a, b) => a - b);
+  const gapLimit = r.xIsTime && steps.length >= 3 ? steps[steps.length >> 1] * 3 : Infinity;
   const ends = [];
   g.series.forEach(s => {
     let d = '', pen = false, prevY = null, last = null;
     s.ys.forEach((v, i) => {
+      if (i > 0 && xs[i] - xs[i - 1] > gapLimit) pen = false;
       if (v === null) { pen = false; return; }
       const X = sx(xs[i]).toFixed(1), Y = sy(v).toFixed(1);
       if (!pen) d += `M${X},${Y}`;
@@ -2093,7 +2151,7 @@ function loadDiscoveryCapture(text, name) {
     const ch = validChunks()[pi($('#dsc-cap-chunk').value) || 0];
     if (ch) parsed.recs.forEach(rec => rec.vals.forEach((v, key) => addSample(ch.fc, ch.start + (+key.slice(1)), v)));
   }
-  S.sampleFile = name;
+  S.sampleFile = name; S.sampleErrors = parsed.errors || 0;
 }
 
 /* ---- type guessing ---- */
@@ -2257,7 +2315,7 @@ function renderGuesses() {
   const S = D();
   const g = derived.guesses = guessTypes();
   const nSamples = Math.max(0, ...Object.values(S.samples).map(a => a.length));
-  $('#dsc-sample-info').innerHTML = Object.keys(S.samples).length ? `<li class="ok">${esc(t('dsc_sinfo', Object.keys(S.samples).length, nSamples) + (S.sampleFile && S.mode === 'script' ? ' — ' + S.sampleFile : ''))}</li>` + (nSamples < 3 ? `<li class="warn">${esc(t('dsc_sfew'))}</li>` : '') : '';
+  $('#dsc-sample-info').innerHTML = Object.keys(S.samples).length ? `<li class="ok">${esc(t('dsc_sinfo', Object.keys(S.samples).length, nSamples) + (S.sampleFile && S.mode === 'script' ? ' — ' + S.sampleFile : ''))}</li>` + (nSamples < 3 ? `<li class="warn">${esc(t('dsc_sfew'))}</li>` : '') + (S.sampleErrors && S.mode === 'script' ? `<li class="warn">${esc(t('cap_errors', S.sampleErrors))}</li>` : '') : '';
   const val = (x, d) => (x === undefined ? '' : esc(fmtNum(x)));
   $('#dsc-guess-body').innerHTML = g.length ? g.map(x => `<tr><td><input type="checkbox" data-g="${x.key}"${guessSelected(x) ? ' checked' : ''}></td>
     <td class="mono">${modiconLabel(x.fc, x.addr)}${x.count > 1 ? '…' + modiconLabel(x.fc, x.addr + x.count - 1) : x.dtype === 'float32' || x.dtype === 'uint32' ? '…' + modiconLabel(x.fc, x.addr + 1) : ''}</td><td>${pad(x.fc, 2)}</td>
@@ -2284,7 +2342,7 @@ function renderDiscovery() {
   const combos = S.bauds.length * S.formats.length;
   $('#dsc-estimate').textContent = S.mode === 'live'
     ? t('dsc_est_live', nodes * nfc * combos, fmtDuration(nodes * nfc * combos * (liveTimeout() + liveDelay() + 5)))
-    : t('dsc_est_script', nodes * nfc, fmtDuration(nodes * nfc * (pi(S.msTimeout) || 1000)));
+    : t('dsc_est_script', nodes * nfc, fmtDuration(nodes * nfc * ((pi(S.msTimeout) || 1000) + 200)));
   $('#dsc-combos').textContent = t('dsc_combos');
   $('#dsc-bus-logname').textContent = S.busLog.fileName ? `${S.busLog.fileName} — ${t('dsc_bus_found', S.busLog.found ?? 0, S.busLog.matched, S.busLog.lines)}` : '';
   renderDevices(); renderRangeInfo(); renderGuesses(); renderIdentTool();
@@ -2411,7 +2469,7 @@ function renderReport() {
   const P = state.project, R = state.report;
   if (P.autoDate) { P.datetime = nowLocalInput(); const el = $('[data-proj="datetime"]'); if (el) el.value = P.datetime; save(); }
   const dt = P.datetime ? new Intl.DateTimeFormat(locale(), { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(P.datetime)) : '';
-  derived.log = state.log.text ? parseLog(state.log.text) : null;
+  derived.log = state.log.fileName ? parseLog(state.log.text) : null;
   derived.capture = evalCapture();
   const hasScript = !!derived.log || Object.keys(state.log.overrides).length > 0;
   const scriptSts = state.points.map(scriptStatus);
@@ -2492,11 +2550,12 @@ function readFile(input, cb) {
 function applyI18n() {
   document.documentElement.lang = LANG;
   $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-steps]').forEach(el => { el.innerHTML = t(el.dataset.steps).map(s => `<li>${s}</li>`).join(''); });
   $$('.lang-switch button').forEach(b => b.classList.toggle('active', b.dataset.lang === LANG));
 }
 function fillForms() {
   $$('[data-proj]').forEach(el => { const v = state.project[el.dataset.proj]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; });
-  $$('[data-set]').forEach(el => { el.value = state.settings[el.dataset.set]; });
+  $$('[data-set]').forEach(el => { if (el.type === 'checkbox') el.checked = !!state.settings[el.dataset.set]; else el.value = state.settings[el.dataset.set]; });
   $$('[data-rep]').forEach(el => { el.checked = !!state.report[el.dataset.rep]; });
   $('[data-proj="datetime"]').disabled = !!state.project.autoDate;
   if (state.project.autoDate) $('[data-proj="datetime"]').value = nowLocalInput();
@@ -2527,7 +2586,7 @@ function init() {
     if (el.dataset.proj === 'autoDate') fillForms();
     save();
   }));
-  $$('[data-set]').forEach(el => el.addEventListener('change', () => { state.settings[el.dataset.set] = el.value; save(); renderMap(); refreshActive(); }));
+  $$('[data-set]').forEach(el => el.addEventListener('change', () => { state.settings[el.dataset.set] = el.type === 'checkbox' ? el.checked : el.value; save(); fillForms(); renderMap(); refreshActive(); }));
   $$('[data-rep]').forEach(el => el.addEventListener('change', () => { state.report[el.dataset.rep] = el.checked; save(); renderReport(); }));
   $$('[data-cap]').forEach(el => el.addEventListener('change', () => { state.capture[el.dataset.cap] = el.value; save(); renderCapture(); }));
   $('#map-body').addEventListener('input', onMapInput);

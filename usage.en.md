@@ -16,12 +16,11 @@ The technical description is in [`README.md`](README.md).
 0. [Getting started](#0-getting-started)
 1. [Project tab](#1-project-tab)
 2. [Discovery tab](#2-discovery-tab)
-3. [Register map tab](#3-register-map-tab)
-4. [Generate tab](#4-generate-tab)
-5. [Evaluate tab](#5-evaluate-tab)
-6. [Report tab](#6-report-tab)
-7. [Typical workflows](#7-typical-workflows)
-8. [Troubleshooting and FAQ](#8-troubleshooting-and-faq)
+3. [Register map tab](#3-register-map-tab) – templates, editor, script generation
+4. [Evaluate tab](#4-evaluate-tab)
+5. [Report tab](#5-report-tab)
+6. [Typical workflows](#6-typical-workflows)
+7. [Troubleshooting and FAQ](#7-troubleshooting-and-faq)
 
 ---
 
@@ -37,7 +36,7 @@ The technical description is in [`README.md`](README.md).
   - **Open project…:** loads a previously saved `.json` project.
   - **New project:** clears everything (save first if needed).
 - **Help:** this guide is also available on the **Usage / Help** tab. The **? Help** button next to a section title jumps to the matching chapter; the **← Back** button at the top of the help returns to where you came from.
-- **Tabs:** work flows from left to right: *Project → Discovery → Register map → Generate → Evaluate → Report*. Any tab can be opened at any time.
+- **Tabs:** work flows from left to right: *Project → Discovery → Register map → Evaluate → Report*. Any tab can be opened at any time.
 - The yellow number on the **Register map** tab shows the number of errors and warnings in the map.
 
 > **Safety:** a Modbus bus can only have one master at a time. While ModScan or this program polls the bus, the supervisory system (DDC/BMS) must not communicate, otherwise collisions and disturbances can occur.
@@ -193,7 +192,7 @@ Several samples are read from the valid registers and their data types are estim
 <!-- help:map -->
 ## 3. Register map tab
 
-List the points to read or write here. The test script, the Text Capture plan and the logging script are generated from it, and measurements are evaluated against it.
+List the points to read or write here. From top to bottom the tab contains the **factory device templates**, the **register map** editor, then the **test script**, **Text Capture plan** and **logging script** generated from the map. Measurements are evaluated against the map as well.
 
 <!-- help:map-templates -->
 ### Factory device templates
@@ -264,9 +263,9 @@ Notes:
 
 Red (error) and yellow (warning) messages below the table point out problems, e.g. invalid address, request too long, FC06 for a 32-bit value, missing value to write or duplicate name.
 
----
+### Scripts and poll plan
 
-## 4. Generate tab
+The ModScan scripts are generated below the register map, on the same tab. All three are built from the current table and are updated automatically while you edit.
 
 <!-- help:gen-script -->
 ### ModScan test script
@@ -285,7 +284,7 @@ The table lists how many ModScan documents to open and with which settings (Devi
 2. For each block: **File → New**, then set Device Id, Point Type, Address and Length.
 3. **Setup → Display Options → Decimal** (or Hex). 32/64-bit values are decoded by this program.
 4. **Setup → Text Capture**: file name. Stop with **Capture Off**.
-5. Load the file(s) on tab 5.
+5. Load the file(s) on tab 4 (Evaluate).
 
 <!-- help:gen-logging -->
 ### Data logging script (for charts)
@@ -296,13 +295,13 @@ ModScan scripts only log errors, so a normal script cannot be charted. The loggi
 2. **Connection → Connect**, **Setup → Extended → Run Script**, **Loop**.
 3. Tick **Log Errors to File?** (file name) and **Loop Continuously?**. Set **Delay between Steps** to the desired sample interval divided by the number of steps.
 4. Stop collecting with **End**.
-5. Load the log on tab 5 under **Continuous measurement**.
+5. Load the log on tab 4 (Evaluate) under **Continuous measurement**.
 
 A request without an answer appears as a gap in the chart. On TCP ModScan drops the connection after a time-out and logging stops. The log file grows quickly (about 12 lines per step); the tab shows an estimate.
 
 ---
 
-## 5. Evaluate tab
+## 4. Evaluate tab
 
 <!-- help:eval-log -->
 ### Script run result (log)
@@ -357,7 +356,7 @@ A request without an answer appears as a gap in the chart. On TCP ModScan drops 
 ---
 
 <!-- help:report -->
-## 6. Report tab
+## 5. Report tab
 
 1. Choose the content of the report:
    - Discovery;
@@ -380,13 +379,13 @@ In automatic mode the date is the time the report was generated.
 ---
 
 <!-- help:workflows -->
-## 7. Typical workflows
+## 6. Typical workflows
 
 ### A) Acceptance test of a known device with a report
 
 1. **Project:** project data; address entry mode according to the vendor documentation.
 2. **Register map:** add the points (or import a CSV) with expected values and tolerances.
-3. **Generate:** download the script and run it in ModScan (Count = 1, Log Errors to File).
+3. **Register map → ModScan test script:** download the script and run it in ModScan (Count = 1, Log Errors to File).
 4. **Evaluate:** load the error log; add manual results and comments where needed.
 5. If a trend is needed too: Text Capture or the logging script, then load it under *Continuous measurement*.
 6. **Report:** save the PDF.
@@ -403,7 +402,7 @@ In automatic mode the date is the time the report was generated.
 ### C) Trending (charts)
 
 1. **Register map:** the points to measure.
-2. **Generate:** Text Capture plan or logging script.
+2. **Register map:** the Text Capture plan or the logging script at the bottom of the tab.
 3. Collect in ModScan for as long as needed.
 4. **Evaluate → Continuous measurement:** load the file(s) and choose the curves.
 5. **Report:** measurement statistics and charts.
@@ -411,7 +410,7 @@ In automatic mode the date is the time the report was generated.
 ---
 
 <!-- help:faq -->
-## 8. Troubleshooting and FAQ
+## 7. Troubleshooting and FAQ
 
 **After loading the log I see no results for the points.**
 The register map points do not match the steps of the log (the log comes from another script). The *Log content* table shows the log anyway. **Create points from the log** builds points from it.

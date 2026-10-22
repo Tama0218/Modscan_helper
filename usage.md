@@ -16,12 +16,11 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
 0. [Indítás és alapok](#0-indítás-és-alapok)
 1. [Projekt lap](#1-projekt-lap)
 2. [Felderítés lap](#2-felderítés-lap)
-3. [Regisztertérkép lap](#3-regisztertérkép-lap)
-4. [Generálás lap](#4-generálás-lap)
-5. [Kiértékelés lap](#5-kiértékelés-lap)
-6. [Riport lap](#6-riport-lap)
-7. [Tipikus munkafolyamatok](#7-tipikus-munkafolyamatok)
-8. [Hibaelhárítás és GYIK](#8-hibaelhárítás-és-gyik)
+3. [Regisztertérkép lap](#3-regisztertérkép-lap) – sablonok, szerkesztő, szkriptgenerálás
+4. [Kiértékelés lap](#4-kiértékelés-lap)
+5. [Riport lap](#5-riport-lap)
+6. [Tipikus munkafolyamatok](#6-tipikus-munkafolyamatok)
+7. [Hibaelhárítás és GYIK](#7-hibaelhárítás-és-gyik)
 
 ---
 
@@ -37,7 +36,7 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
   - **Projekt megnyitása…:** egy korábban mentett `.json` projekt betöltése.
   - **Új projekt:** mindent töröl (előtte érdemes menteni).
 - **Súgó:** ez az útmutató a program **Használat / Súgó** lapján is olvasható. A lapokon a címek melletti **? Súgó** gomb a megfelelő fejezethez ugrik, a súgó tetején lévő **← Vissza** gomb pedig visszavisz oda, ahonnan jöttél.
-- **Lapok:** a munka balról jobbra halad: *Projekt → Felderítés → Regisztertérkép → Generálás → Kiértékelés → Riport*. Bármelyik lap bármikor elérhető.
+- **Lapok:** a munka balról jobbra halad: *Projekt → Felderítés → Regisztertérkép → Kiértékelés → Riport*. Bármelyik lap bármikor elérhető.
 - A **Regisztertérkép** fülön megjelenő sárga szám a térkép hibáinak és figyelmeztetéseinek számát mutatja.
 
 > **Biztonság:** egy Modbus buszon egyszerre csak egy master lehet. Ha a ModScan vagy ez a program kérdezi a buszt, a felügyeleti rendszer (DDC/BMS) ne kommunikáljon közben, különben ütközések és üzemzavar lehetnek.
@@ -193,7 +192,7 @@ Az érvényes regiszterekből több mintát vesz a program, és megbecsüli az a
 <!-- help:map -->
 ## 3. Regisztertérkép lap
 
-Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a tesztszkript, a Text Capture terv és az adatgyűjtő szkript, és ez alapján értékeli ki a program a méréseket.
+Itt sorolod fel a lekérdezendő vagy írandó pontokat. A lap felépítése fentről lefelé: **gyári eszközsablonok**, a **regisztertérkép** szerkesztője, majd a térképből készülő **tesztszkript**, **Text Capture terv** és **adatgyűjtő szkript**. A program a méréseket is a térkép alapján értékeli ki.
 
 <!-- help:map-templates -->
 ### Gyári eszközsablonok
@@ -264,9 +263,9 @@ Tudnivalók:
 
 A táblázat alatt piros (hiba) és sárga (figyelmeztetés) üzenetek jelzik a problémákat, pl. érvénytelen cím, túl hosszú lekérdezés, 06-os kód 32 bites értékhez, hiányzó írandó érték vagy ismétlődő név.
 
----
+### Szkriptek és lekérdezési terv
 
-## 4. Generálás lap
+A regisztertérkép alatt, ugyanezen a lapon készülnek a ModScan szkriptek. Mindhárom a táblázat aktuális tartalmából készül, és szerkesztés közben automatikusan frissül.
 
 <!-- help:gen-script -->
 ### ModScan tesztszkript
@@ -285,7 +284,7 @@ A táblázat felsorolja, hány ModScan dokumentumot kell megnyitni, és milyen b
 2. Minden blokkhoz: **File → New**, majd a Device Id, Point Type, Address és Length beállítása.
 3. **Setup → Display Options → Decimal** (vagy Hex). A 32/64 bites értékeket a program dekódolja.
 4. **Setup → Text Capture**: fájlnév. Leállítás: **Capture Off**.
-5. A fájl(oka)t az 5. lapon töltsd be.
+5. A fájl(oka)t a 4. Kiértékelés lapon töltsd be.
 
 <!-- help:gen-logging -->
 ### Adatgyűjtő szkript (grafikonhoz)
@@ -296,13 +295,13 @@ A ModScan szkriptje csak a hibákat naplózza, ezért egy normál szkriptből ne
 2. **Connection → Connect**, **Setup → Extended → Run Script**, **Loop**.
 3. Kapcsold be a **Log Errors to File?** (fájlnév) és a **Loop Continuously?** opciót. A **Delay between Steps** legyen a kívánt mintavételi idő osztva a lépések számával.
 4. A gyűjtést az **End** gombbal állítsd le.
-5. Az 5. lapon a **Folyamatos mérés** részben töltsd be a logot.
+5. A 4. Kiértékelés lapon a **Folyamatos mérés** részben töltsd be a logot.
 
 Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. TCP-n egy timeout után a ModScan bontja a kapcsolatot, és a gyűjtés leáll. A logfájl gyorsan nő (lépésenként kb. 12 sor), a becsült méretet a lap kiírja.
 
 ---
 
-## 5. Kiértékelés lap
+## 4. Kiértékelés lap
 
 <!-- help:eval-log -->
 ### Szkript futtatási eredmény (log)
@@ -357,7 +356,7 @@ Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. T
 ---
 
 <!-- help:report -->
-## 6. Riport lap
+## 5. Riport lap
 
 1. Válaszd ki a riport tartalmát:
    - Felderítés;
@@ -380,13 +379,13 @@ A dátum automatikus módban a riport készítésének időpontja.
 ---
 
 <!-- help:workflows -->
-## 7. Tipikus munkafolyamatok
+## 6. Tipikus munkafolyamatok
 
 ### A) Ismert eszköz átvételi vizsgálata jegyzőkönyvvel
 
 1. **Projekt:** projektadatok, címzési mód a gyártói dokumentáció szerint.
 2. **Regisztertérkép:** a pontok felvétele (vagy CSV import), elvárt értékekkel és tűréssel.
-3. **Generálás:** szkript letöltése, futtatás a ModScanben (Count = 1, Log Errors to File).
+3. **Regisztertérkép → ModScan tesztszkript:** szkript letöltése, futtatás a ModScanben (Count = 1, Log Errors to File).
 4. **Kiértékelés:** a hibalog betöltése, szükség esetén kézi eredmény és megjegyzés.
 5. Ha trend is kell: Text Capture vagy adatgyűjtő szkript, majd betöltés a *Folyamatos mérés* részbe.
 6. **Riport:** PDF mentése.
@@ -403,7 +402,7 @@ A dátum automatikus módban a riport készítésének időpontja.
 ### C) Trendelés (grafikon)
 
 1. **Regisztertérkép:** a mérendő pontok.
-2. **Generálás:** Text Capture terv vagy adatgyűjtő szkript.
+2. **Regisztertérkép:** a lap alján a Text Capture terv vagy az adatgyűjtő szkript.
 3. Gyűjtés a ModScanben a kívánt ideig.
 4. **Kiértékelés → Folyamatos mérés:** a fájl(ok) betöltése, a görbék kiválasztása.
 5. **Riport:** mérési statisztika és grafikonok.
@@ -411,7 +410,7 @@ A dátum automatikus módban a riport készítésének időpontja.
 ---
 
 <!-- help:faq -->
-## 8. Hibaelhárítás és GYIK
+## 7. Hibaelhárítás és GYIK
 
 **A log betöltése után nem látok eredményt a pontoknál.**
 A regisztertérkép pontjai nem egyeznek a log lépéseivel (más szkriptből származik a log). A *Log tartalma* táblázat ettől függetlenül mutatja a log tartalmát. A **Pontok létrehozása a logból** gombbal pontokat készíthetsz belőle.

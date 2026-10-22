@@ -40,7 +40,7 @@ Az `index.html` három fő részből áll:
 
 1. **`<style>`** – design tokenek (CSS custom property-k), világos és sötét téma, a táblázatok és űrlapok stílusa, grafikon-stílusok, riport (`.page`, `.report`) és `@media print` szabályok.
 2. **HTML** – fejléc (projekt mentés/megnyitás, nyelvváltó), fülsor (`nav#tabs`) és hét `div.tab-panel`:
-   `#tab-project`, `#tab-disc`, `#tab-map`, `#tab-gen`, `#tab-eval`, `#tab-report`, `#tab-help`.
+   `#tab-project`, `#tab-disc`, `#tab-map`, `#tab-eval`, `#tab-report`, `#tab-help`. A szkriptgenerálás kártyái (tesztszkript, Text Capture terv, adatgyűjtő szkript) a `#tab-map` alján vannak.
    A fő script előtt két `<script type="text/markdown">` blokk (`#help-hu`, `#help-en`) tartalmazza a beágyazott súgót.
 3. **`<script>`** – egyetlen, nem modul jellegű script. Szakaszait `/* ===== … ===== */` kommentek választják el:
 
@@ -52,7 +52,7 @@ Az `index.html` három fő részből áll:
 | Validation | `validatePoints()` – a regisztertérkép hibái és figyelmeztetései |
 | Register map UI | táblázat renderelése, eseménykezelés, CSV import/export, demóadatok |
 | Scan blocks | `scanBlocks()` – pontok összevonása lekérdezési blokkokká |
-| Generate tab | tesztszkript, Text Capture terv, adatgyűjtő szkript |
+| Generate tab | `renderGen()`: tesztszkript, Text Capture terv, adatgyűjtő szkript a Regisztertérkép lap alján; az `updateMapMsgs()` minden szerkesztés után frissíti |
 | Script log parsing | ModScan hibalog beolvasása, párosítás, kiértékelés |
 | Capture parsing | Text Capture és tagolt táblázat beolvasása, dekódolás, csatornák |
 | Formatting / Charts | szám- és időformázás, saját SVG vonaldiagram |
@@ -305,7 +305,7 @@ A Regisztertérkép lap tetején a **Gyári eszközsablonok** kártya egy gyárt
 - **Új beépített eszköz felvétele:**
   1. A gyártói regisztertáblából vedd fel a legfontosabb pontokat a fenti formátumban, a dokumentum sorszámával (`no`) és forrásával.
   2. Ellenőrizd az `addrBase`-t: a Huawei táblázat protokollcímeket ad (30000 → ModScan 30001).
-  3. Teszteld: a sablon betöltése után a Generálás lap szkriptje és a ModScan cím oszlop mutatja a végleges címeket.
+  3. Teszteld: a sablon betöltése után a Regisztertérkép lap alján lévő szkript és a ModScan cím oszlop mutatja a végleges címeket.
 - A Huawei SUN2000MA sablon csak a dokumentumban szereplő adatokat tartalmazza (No.1–10, 118–120, 123–126, 135–155, 157, 161). A SmartLogger saját regiszterei (pl. erőművi összesítők) egy külön Huawei dokumentumban vannak.
 
 ---

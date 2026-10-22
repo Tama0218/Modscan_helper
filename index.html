@@ -221,7 +221,6 @@ h2.with-help > span { flex: 1; }
   <button data-tab="project" class="active" data-i18n="tab_project"></button>
   <button data-tab="disc" data-i18n="tab_disc"></button>
   <button data-tab="map"><span data-i18n="tab_map"></span><span class="badge" id="badge-map" hidden></span></button>
-  <button data-tab="gen" data-i18n="tab_gen"></button>
   <button data-tab="eval" data-i18n="tab_eval"></button>
   <button data-tab="report" data-i18n="tab_report"></button>
   <button data-tab="help" data-i18n="tab_help"></button>
@@ -472,10 +471,8 @@ h2.with-help > span { flex: 1; }
     <p class="muted" id="map-empty" data-i18n="map_empty"></p>
     <ul class="msg-list" id="map-msgs"></ul>
   </section>
-</div>
 
-<!-- GENERATE -->
-<div class="tab-panel" id="tab-gen">
+  <!-- script generation from the register map (formerly the "Generate" tab) -->
   <section class="card">
     <h2 class="with-help"><span data-i18n="gen_script_title"></span><button type="button" class="help-link no-print" data-help="gen-script"></button></h2>
     <p class="hint" data-i18n="gen_script_hint"></p>
@@ -485,7 +482,6 @@ h2.with-help > span { flex: 1; }
       <button class="btn" id="btn-copy-script" data-i18n="btn_copy"></button>
     </div>
     <details class="raw run-steps"><summary><span data-i18n="run_title"></span> <button type="button" class="help-link no-print" data-help="disc-run"></button></summary><ol class="hint" data-steps="run_steps" style="padding-left:20px"></ol></details>
-    <ul class="msg-list" id="gen-msgs"></ul>
     <textarea id="script-out" rows="16" readonly spellcheck="false"></textarea>
   </section>
   <section class="card">
@@ -639,12 +635,11 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
 0. [Indítás és alapok](#0-indítás-és-alapok)
 1. [Projekt lap](#1-projekt-lap)
 2. [Felderítés lap](#2-felderítés-lap)
-3. [Regisztertérkép lap](#3-regisztertérkép-lap)
-4. [Generálás lap](#4-generálás-lap)
-5. [Kiértékelés lap](#5-kiértékelés-lap)
-6. [Riport lap](#6-riport-lap)
-7. [Tipikus munkafolyamatok](#7-tipikus-munkafolyamatok)
-8. [Hibaelhárítás és GYIK](#8-hibaelhárítás-és-gyik)
+3. [Regisztertérkép lap](#3-regisztertérkép-lap) – sablonok, szerkesztő, szkriptgenerálás
+4. [Kiértékelés lap](#4-kiértékelés-lap)
+5. [Riport lap](#5-riport-lap)
+6. [Tipikus munkafolyamatok](#6-tipikus-munkafolyamatok)
+7. [Hibaelhárítás és GYIK](#7-hibaelhárítás-és-gyik)
 
 ---
 
@@ -660,7 +655,7 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
   - **Projekt megnyitása…:** egy korábban mentett `.json` projekt betöltése.
   - **Új projekt:** mindent töröl (előtte érdemes menteni).
 - **Súgó:** ez az útmutató a program **Használat / Súgó** lapján is olvasható. A lapokon a címek melletti **? Súgó** gomb a megfelelő fejezethez ugrik, a súgó tetején lévő **← Vissza** gomb pedig visszavisz oda, ahonnan jöttél.
-- **Lapok:** a munka balról jobbra halad: *Projekt → Felderítés → Regisztertérkép → Generálás → Kiértékelés → Riport*. Bármelyik lap bármikor elérhető.
+- **Lapok:** a munka balról jobbra halad: *Projekt → Felderítés → Regisztertérkép → Kiértékelés → Riport*. Bármelyik lap bármikor elérhető.
 - A **Regisztertérkép** fülön megjelenő sárga szám a térkép hibáinak és figyelmeztetéseinek számát mutatja.
 
 > **Biztonság:** egy Modbus buszon egyszerre csak egy master lehet. Ha a ModScan vagy ez a program kérdezi a buszt, a felügyeleti rendszer (DDC/BMS) ne kommunikáljon közben, különben ütközések és üzemzavar lehetnek.
@@ -816,7 +811,7 @@ Az érvényes regiszterekből több mintát vesz a program, és megbecsüli az a
 <!-- help:map -->
 ## 3. Regisztertérkép lap
 
-Itt sorolod fel a lekérdezendő vagy írandó pontokat. Ebből készül a tesztszkript, a Text Capture terv és az adatgyűjtő szkript, és ez alapján értékeli ki a program a méréseket.
+Itt sorolod fel a lekérdezendő vagy írandó pontokat. A lap felépítése fentről lefelé: **gyári eszközsablonok**, a **regisztertérkép** szerkesztője, majd a térképből készülő **tesztszkript**, **Text Capture terv** és **adatgyűjtő szkript**. A program a méréseket is a térkép alapján értékeli ki.
 
 <!-- help:map-templates -->
 ### Gyári eszközsablonok
@@ -887,9 +882,9 @@ Tudnivalók:
 
 A táblázat alatt piros (hiba) és sárga (figyelmeztetés) üzenetek jelzik a problémákat, pl. érvénytelen cím, túl hosszú lekérdezés, 06-os kód 32 bites értékhez, hiányzó írandó érték vagy ismétlődő név.
 
----
+### Szkriptek és lekérdezési terv
 
-## 4. Generálás lap
+A regisztertérkép alatt, ugyanezen a lapon készülnek a ModScan szkriptek. Mindhárom a táblázat aktuális tartalmából készül, és szerkesztés közben automatikusan frissül.
 
 <!-- help:gen-script -->
 ### ModScan tesztszkript
@@ -908,7 +903,7 @@ A táblázat felsorolja, hány ModScan dokumentumot kell megnyitni, és milyen b
 2. Minden blokkhoz: **File → New**, majd a Device Id, Point Type, Address és Length beállítása.
 3. **Setup → Display Options → Decimal** (vagy Hex). A 32/64 bites értékeket a program dekódolja.
 4. **Setup → Text Capture**: fájlnév. Leállítás: **Capture Off**.
-5. A fájl(oka)t az 5. lapon töltsd be.
+5. A fájl(oka)t a 4. Kiértékelés lapon töltsd be.
 
 <!-- help:gen-logging -->
 ### Adatgyűjtő szkript (grafikonhoz)
@@ -919,13 +914,13 @@ A ModScan szkriptje csak a hibákat naplózza, ezért egy normál szkriptből ne
 2. **Connection → Connect**, **Setup → Extended → Run Script**, **Loop**.
 3. Kapcsold be a **Log Errors to File?** (fájlnév) és a **Loop Continuously?** opciót. A **Delay between Steps** legyen a kívánt mintavételi idő osztva a lépések számával.
 4. A gyűjtést az **End** gombbal állítsd le.
-5. Az 5. lapon a **Folyamatos mérés** részben töltsd be a logot.
+5. A 4. Kiértékelés lapon a **Folyamatos mérés** részben töltsd be a logot.
 
 Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. TCP-n egy timeout után a ModScan bontja a kapcsolatot, és a gyűjtés leáll. A logfájl gyorsan nő (lépésenként kb. 12 sor), a becsült méretet a lap kiírja.
 
 ---
 
-## 5. Kiértékelés lap
+## 4. Kiértékelés lap
 
 <!-- help:eval-log -->
 ### Szkript futtatási eredmény (log)
@@ -980,7 +975,7 @@ Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. T
 ---
 
 <!-- help:report -->
-## 6. Riport lap
+## 5. Riport lap
 
 1. Válaszd ki a riport tartalmát:
    - Felderítés;
@@ -1003,13 +998,13 @@ A dátum automatikus módban a riport készítésének időpontja.
 ---
 
 <!-- help:workflows -->
-## 7. Tipikus munkafolyamatok
+## 6. Tipikus munkafolyamatok
 
 ### A) Ismert eszköz átvételi vizsgálata jegyzőkönyvvel
 
 1. **Projekt:** projektadatok, címzési mód a gyártói dokumentáció szerint.
 2. **Regisztertérkép:** a pontok felvétele (vagy CSV import), elvárt értékekkel és tűréssel.
-3. **Generálás:** szkript letöltése, futtatás a ModScanben (Count = 1, Log Errors to File).
+3. **Regisztertérkép → ModScan tesztszkript:** szkript letöltése, futtatás a ModScanben (Count = 1, Log Errors to File).
 4. **Kiértékelés:** a hibalog betöltése, szükség esetén kézi eredmény és megjegyzés.
 5. Ha trend is kell: Text Capture vagy adatgyűjtő szkript, majd betöltés a *Folyamatos mérés* részbe.
 6. **Riport:** PDF mentése.
@@ -1026,7 +1021,7 @@ A dátum automatikus módban a riport készítésének időpontja.
 ### C) Trendelés (grafikon)
 
 1. **Regisztertérkép:** a mérendő pontok.
-2. **Generálás:** Text Capture terv vagy adatgyűjtő szkript.
+2. **Regisztertérkép:** a lap alján a Text Capture terv vagy az adatgyűjtő szkript.
 3. Gyűjtés a ModScanben a kívánt ideig.
 4. **Kiértékelés → Folyamatos mérés:** a fájl(ok) betöltése, a görbék kiválasztása.
 5. **Riport:** mérési statisztika és grafikonok.
@@ -1034,7 +1029,7 @@ A dátum automatikus módban a riport készítésének időpontja.
 ---
 
 <!-- help:faq -->
-## 8. Hibaelhárítás és GYIK
+## 7. Hibaelhárítás és GYIK
 
 **A log betöltése után nem látok eredményt a pontoknál.**
 A regisztertérkép pontjai nem egyeznek a log lépéseivel (más szkriptből származik a log). A *Log tartalma* táblázat ettől függetlenül mutatja a log tartalmát. A **Pontok létrehozása a logból** gombbal pontokat készíthetsz belőle.
@@ -1082,12 +1077,11 @@ The technical description is in [`README.md`](README.md).
 0. [Getting started](#0-getting-started)
 1. [Project tab](#1-project-tab)
 2. [Discovery tab](#2-discovery-tab)
-3. [Register map tab](#3-register-map-tab)
-4. [Generate tab](#4-generate-tab)
-5. [Evaluate tab](#5-evaluate-tab)
-6. [Report tab](#6-report-tab)
-7. [Typical workflows](#7-typical-workflows)
-8. [Troubleshooting and FAQ](#8-troubleshooting-and-faq)
+3. [Register map tab](#3-register-map-tab) – templates, editor, script generation
+4. [Evaluate tab](#4-evaluate-tab)
+5. [Report tab](#5-report-tab)
+6. [Typical workflows](#6-typical-workflows)
+7. [Troubleshooting and FAQ](#7-troubleshooting-and-faq)
 
 ---
 
@@ -1103,7 +1097,7 @@ The technical description is in [`README.md`](README.md).
   - **Open project…:** loads a previously saved `.json` project.
   - **New project:** clears everything (save first if needed).
 - **Help:** this guide is also available on the **Usage / Help** tab. The **? Help** button next to a section title jumps to the matching chapter; the **← Back** button at the top of the help returns to where you came from.
-- **Tabs:** work flows from left to right: *Project → Discovery → Register map → Generate → Evaluate → Report*. Any tab can be opened at any time.
+- **Tabs:** work flows from left to right: *Project → Discovery → Register map → Evaluate → Report*. Any tab can be opened at any time.
 - The yellow number on the **Register map** tab shows the number of errors and warnings in the map.
 
 > **Safety:** a Modbus bus can only have one master at a time. While ModScan or this program polls the bus, the supervisory system (DDC/BMS) must not communicate, otherwise collisions and disturbances can occur.
@@ -1259,7 +1253,7 @@ Several samples are read from the valid registers and their data types are estim
 <!-- help:map -->
 ## 3. Register map tab
 
-List the points to read or write here. The test script, the Text Capture plan and the logging script are generated from it, and measurements are evaluated against it.
+List the points to read or write here. From top to bottom the tab contains the **factory device templates**, the **register map** editor, then the **test script**, **Text Capture plan** and **logging script** generated from the map. Measurements are evaluated against the map as well.
 
 <!-- help:map-templates -->
 ### Factory device templates
@@ -1330,9 +1324,9 @@ Notes:
 
 Red (error) and yellow (warning) messages below the table point out problems, e.g. invalid address, request too long, FC06 for a 32-bit value, missing value to write or duplicate name.
 
----
+### Scripts and poll plan
 
-## 4. Generate tab
+The ModScan scripts are generated below the register map, on the same tab. All three are built from the current table and are updated automatically while you edit.
 
 <!-- help:gen-script -->
 ### ModScan test script
@@ -1351,7 +1345,7 @@ The table lists how many ModScan documents to open and with which settings (Devi
 2. For each block: **File → New**, then set Device Id, Point Type, Address and Length.
 3. **Setup → Display Options → Decimal** (or Hex). 32/64-bit values are decoded by this program.
 4. **Setup → Text Capture**: file name. Stop with **Capture Off**.
-5. Load the file(s) on tab 5.
+5. Load the file(s) on tab 4 (Evaluate).
 
 <!-- help:gen-logging -->
 ### Data logging script (for charts)
@@ -1362,13 +1356,13 @@ ModScan scripts only log errors, so a normal script cannot be charted. The loggi
 2. **Connection → Connect**, **Setup → Extended → Run Script**, **Loop**.
 3. Tick **Log Errors to File?** (file name) and **Loop Continuously?**. Set **Delay between Steps** to the desired sample interval divided by the number of steps.
 4. Stop collecting with **End**.
-5. Load the log on tab 5 under **Continuous measurement**.
+5. Load the log on tab 4 (Evaluate) under **Continuous measurement**.
 
 A request without an answer appears as a gap in the chart. On TCP ModScan drops the connection after a time-out and logging stops. The log file grows quickly (about 12 lines per step); the tab shows an estimate.
 
 ---
 
-## 5. Evaluate tab
+## 4. Evaluate tab
 
 <!-- help:eval-log -->
 ### Script run result (log)
@@ -1423,7 +1417,7 @@ A request without an answer appears as a gap in the chart. On TCP ModScan drops 
 ---
 
 <!-- help:report -->
-## 6. Report tab
+## 5. Report tab
 
 1. Choose the content of the report:
    - Discovery;
@@ -1446,13 +1440,13 @@ In automatic mode the date is the time the report was generated.
 ---
 
 <!-- help:workflows -->
-## 7. Typical workflows
+## 6. Typical workflows
 
 ### A) Acceptance test of a known device with a report
 
 1. **Project:** project data; address entry mode according to the vendor documentation.
 2. **Register map:** add the points (or import a CSV) with expected values and tolerances.
-3. **Generate:** download the script and run it in ModScan (Count = 1, Log Errors to File).
+3. **Register map → ModScan test script:** download the script and run it in ModScan (Count = 1, Log Errors to File).
 4. **Evaluate:** load the error log; add manual results and comments where needed.
 5. If a trend is needed too: Text Capture or the logging script, then load it under *Continuous measurement*.
 6. **Report:** save the PDF.
@@ -1469,7 +1463,7 @@ In automatic mode the date is the time the report was generated.
 ### C) Trending (charts)
 
 1. **Register map:** the points to measure.
-2. **Generate:** Text Capture plan or logging script.
+2. **Register map:** the Text Capture plan or the logging script at the bottom of the tab.
 3. Collect in ModScan for as long as needed.
 4. **Evaluate → Continuous measurement:** load the file(s) and choose the curves.
 5. **Report:** measurement statistics and charts.
@@ -1477,7 +1471,7 @@ In automatic mode the date is the time the report was generated.
 ---
 
 <!-- help:faq -->
-## 8. Troubleshooting and FAQ
+## 7. Troubleshooting and FAQ
 
 **After loading the log I see no results for the points.**
 The register map points do not match the steps of the log (the log comes from another script). The *Log content* table shows the log anyway. **Create points from the log** builds points from it.
@@ -1513,7 +1507,7 @@ const I18N = {
   hu: {
     app_sub: 'szkriptgenerátor és kiértékelő',
     btn_new: 'Új projekt', btn_open: 'Projekt megnyitása…', btn_save: 'Projekt mentése',
-    tab_project: '1. Projekt', tab_disc: '2. Felderítés', tab_map: '3. Regisztertérkép', tab_gen: '4. Generálás', tab_eval: '5. Kiértékelés', tab_report: '6. Riport',
+    tab_project: '1. Projekt', tab_disc: '2. Felderítés', tab_map: '3. Regisztertérkép', tab_eval: '4. Kiértékelés', tab_report: '5. Riport',
     proj_title: 'Projektadatok', proj_hint: 'Ezek az adatok a riport első oldalára kerülnek. A projekt automatikusan mentődik a böngészőben, de a „Projekt mentése” gombbal fájlba is elmentheted.',
     f_name: 'Projekt neve', f_number: 'Projektszám', f_author: 'Készítette', f_site: 'Helyszín / berendezés', f_datetime: 'Dátum / idő',
     f_autodate: 'Automatikus (riport készítésekor az aktuális idő)', f_notes: 'Megjegyzés',
@@ -1535,7 +1529,7 @@ const I18N = {
     ctl_auto: 'Auto', ctl_T: 'T – adat ellenőrzés', ctl_pct: '% – tűrés (FC3/4, 16 bit)', ctl_D: 'D – csak darabszám', ctl_R: 'R – nincs válasz',
     ctl_1: '1 – kivétel 01', ctl_2: '2 – kivétel 02', ctl_4: '4 – kivétel 04', ctl_6: '6 – kivétel 06', ctl_C: 'C – hibás CRC',
     act_up: 'Fel', act_down: 'Le', act_dup: 'Másolás', act_del: 'Törlés',
-    gen_script_title: 'ModScan tesztszkript', gen_script_hint: 'A ModScan Setup → Extended → Run Script menüjében futtatható CSV. A nevek ékezet nélkül kerülnek bele, mert a régi ModScan nem kezeli az ékezetes karaktereket. Futtatáskor a logot mentsd szöveges fájlba, és az 5. lapon töltsd vissza.',
+    gen_script_title: 'ModScan tesztszkript', gen_script_hint: 'A ModScan Setup → Extended → Run Script menüjében futtatható CSV. A nevek ékezet nélkül kerülnek bele, mert a régi ModScan nem kezeli az ékezetes karaktereket. Futtatáskor a logot mentsd szöveges fájlba, és a 4. Kiértékelés lapon töltsd vissza.',
     gen_filename: 'Fájlnév', btn_dl_script: 'Szkript letöltése', btn_copy: 'Másolás vágólapra', copied: 'Vágólapra másolva.',
     gen_scan_title: 'Folyamatos lekérdezés (Text Capture) – ModScan dokumentumok', gen_scan_hint: 'Trendeléshez a pontokból a program összefüggő lekérdezési blokkokat képez. Mindegyikhez nyiss egy ModScan dokumentumot ezekkel a beállításokkal, és indítsd el a Text Capture-t.',
     b_type: 'Pont típus', b_addr: 'Kezdőcím (Address)', b_len: 'Hossz (Length)', b_points: 'Tartalmazott pontok',
@@ -1545,7 +1539,7 @@ const I18N = {
       'Minden fenti blokkhoz: File → New, majd add meg a Device Id, MODBUS Point Type, Address és Length értékeket.',
       'Setup → Display Options: válaszd a <b>Decimal</b> (vagy Hex) megjelenítést, hogy a nyers regiszterek kerüljenek a fájlba. A 32/64 bites értékeket ez a program dekódolja.',
       'Setup → Text Capture: adj meg egy fájlnevet. A gyűjtés a Capture Off paranccsal áll le.',
-      'A kész txt fájlt az 5. Kiértékelés lapon töltsd be.'
+      'A kész txt fájlt a 4. Kiértékelés lapon töltsd be.'
     ],
     log_title: 'Szkript futtatási eredmény (log)', log_hint: 'Töltsd be a ModScan szkript hibalogját (Run Script → Loop → Log Errors to File). Minden hibás lépésnél látszik az ok és a kapott válasz (kivételkód, timeout vagy adat). A logban nem szereplő lépés sikeres. Az eredményt kézzel felülírhatod és megjegyzést fűzhetsz hozzá; ezek is bekerülnek a riportba.',
     btn_load_log: 'Log betöltése…', btn_clear_data: 'Adatok törlése', raw_preview: 'Nyers fájl előnézet',
@@ -1581,12 +1575,12 @@ const I18N = {
     no_points: 'Nincs pont a regisztertérképen.', no_blocks: 'Nincs olvasható pont.',
     disp_flt: 'Float (ModScan lebegőpontos kijelzés)', disp_dbl: 'Double (ModScan 64 bites kijelzés)',
     cap_converted: '{0} szkript hibalogot alakítottam mérési adattá ({1} mintavétel). A dátumot a fájl módosítási idejéből számoltam.',
-    gen_log_title: 'Adatgyűjtő szkript (grafikonhoz)', gen_log_hint: 'A ModScan csak a hibás lépéseket naplózza. Ez a szkript minden lekérdezést „R” (nem várunk választ) kóddal küld, így a ModScan minden választ – az adattal és időbélyeggel együtt – „hibaként” beír a logba. A logot az 5. lapon a „Folyamatos mérés” részbe töltsd be, és grafikon készül belőle. A lekérdezési blokkok ugyanazok, mint a Text Capture-nél.',
+    gen_log_title: 'Adatgyűjtő szkript (grafikonhoz)', gen_log_hint: 'A ModScan csak a hibás lépéseket naplózza. Ez a szkript minden lekérdezést „R” (nem várunk választ) kóddal küld, így a ModScan minden választ – az adattal és időbélyeggel együtt – „hibaként” beír a logba. A logot a 4. Kiértékelés lapon a „Folyamatos mérés” részbe töltsd be, és grafikon készül belőle. A lekérdezési blokkok ugyanazok, mint a Text Capture-nél.',
     log_steps: [
       'Connection → Connect: csatlakozz a buszhoz (a szkript csak csatlakoztatott állapotban fut).',
       'Setup → Extended → Run Script: nyisd meg az adatgyűjtő .csv fájlt, majd kattints a <b>Loop</b> gombra.',
       'Test Loop Control: <b>Log Errors to File?</b> bekapcsolva (fájlnév), <b>Loop Continuously?</b> bekapcsolva, a <b>Delay between Steps</b> legyen a kívánt mintavételi idő osztva a lépések számával.',
-      'A gyűjtést az <b>End</b> gombbal állítsd le, majd a logfájlt töltsd be az 5. lapon a „Folyamatos mérés” részbe (több fájl is kijelölhető egyszerre).',
+      'A gyűjtést az <b>End</b> gombbal állítsd le, majd a logfájlt töltsd be a 4. Kiértékelés lapon a „Folyamatos mérés” részbe (több fájl is kijelölhető egyszerre).',
       'Ha egy lépésre nem jön válasz, az kimarad (lyuk a grafikonon). Modbus TCP-n a ModScan timeout után bontja a kapcsolatot, ilyenkor a gyűjtés leáll.'
     ],
     gen_log_est: '{0} lépés körönként. Lépésenként kb. 12 sor kerül a logba, ezért 1 s mintavételnél óránként kb. {0} × 1,4 MB-tal számolj.',
@@ -1666,7 +1660,7 @@ const I18N = {
   en: {
     app_sub: 'script generator & evaluator',
     btn_new: 'New project', btn_open: 'Open project…', btn_save: 'Save project',
-    tab_project: '1. Project', tab_disc: '2. Discovery', tab_map: '3. Register map', tab_gen: '4. Generate', tab_eval: '5. Evaluate', tab_report: '6. Report',
+    tab_project: '1. Project', tab_disc: '2. Discovery', tab_map: '3. Register map', tab_eval: '4. Evaluate', tab_report: '5. Report',
     proj_title: 'Project data', proj_hint: 'This data goes on the first page of the report. The project is saved in the browser automatically; use "Save project" to keep a file copy.',
     f_name: 'Project name', f_number: 'Project number', f_author: 'Prepared by', f_site: 'Site / equipment', f_datetime: 'Date / time',
     f_autodate: 'Automatic (current time when the report is generated)', f_notes: 'Notes',
@@ -1688,7 +1682,7 @@ const I18N = {
     ctl_auto: 'Auto', ctl_T: 'T – verify data', ctl_pct: '% – tolerance (FC3/4, 16 bit)', ctl_D: 'D – quantity only', ctl_R: 'R – no response',
     ctl_1: '1 – exception 01', ctl_2: '2 – exception 02', ctl_4: '4 – exception 04', ctl_6: '6 – exception 06', ctl_C: 'C – bad CRC',
     act_up: 'Up', act_down: 'Down', act_dup: 'Duplicate', act_del: 'Delete',
-    gen_script_title: 'ModScan test script', gen_script_hint: 'A CSV you can run from ModScan Setup → Extended → Run Script. Names are written without accents because the old ModScan cannot handle accented characters. Save the run log to a text file and load it on tab 5.',
+    gen_script_title: 'ModScan test script', gen_script_hint: 'A CSV you can run from ModScan Setup → Extended → Run Script. Names are written without accents because the old ModScan cannot handle accented characters. Save the run log to a text file and load it on tab 4 (Evaluate).',
     gen_filename: 'File name', btn_dl_script: 'Download script', btn_copy: 'Copy to clipboard', copied: 'Copied to clipboard.',
     gen_scan_title: 'Continuous polling (Text Capture) – ModScan documents', gen_scan_hint: 'For trending, the points are merged into contiguous poll blocks. Open one ModScan document per block with these settings and start Text Capture.',
     b_type: 'Point type', b_addr: 'Start address', b_len: 'Length', b_points: 'Contained points',
@@ -1698,7 +1692,7 @@ const I18N = {
       'For each block above: File → New, then enter Device Id, MODBUS Point Type, Address and Length.',
       'Setup → Display Options: choose <b>Decimal</b> (or Hex) so raw registers are captured. This tool decodes 32/64-bit values.',
       'Setup → Text Capture: enter a file name. Stop collecting with Capture Off.',
-      'Load the resulting txt file on tab 5 (Evaluate).'
+      'Load the resulting txt file on tab 4 (Evaluate).'
     ],
     log_title: 'Script run result (log)', log_hint: 'Load the ModScan script error log (Run Script → Loop → Log Errors to File). Every failed step shows its reason and the received answer (exception code, time-out or data). Steps missing from the log passed. You can override the result and add a comment; both go into the report.',
     btn_load_log: 'Load log…', btn_clear_data: 'Clear data', raw_preview: 'Raw file preview',
@@ -1734,12 +1728,12 @@ const I18N = {
     no_points: 'The register map is empty.', no_blocks: 'No readable points.',
     disp_flt: 'Float (ModScan floating point display)', disp_dbl: 'Double (ModScan 64-bit display)',
     cap_converted: '{0} script error log(s) converted to measurement data ({1} samples). The date is taken from the file modification time.',
-    gen_log_title: 'Data logging script (for charts)', gen_log_hint: 'ModScan only logs failed steps. This script sends every request with control code "R" (expect no response), so ModScan writes every answer – with its data and a time stamp – to the error log. Load that log on tab 5 under "Continuous measurement" to chart it. The poll blocks are the same as for Text Capture.',
+    gen_log_title: 'Data logging script (for charts)', gen_log_hint: 'ModScan only logs failed steps. This script sends every request with control code "R" (expect no response), so ModScan writes every answer – with its data and a time stamp – to the error log. Load that log on tab 4 (Evaluate) under "Continuous measurement" to chart it. The poll blocks are the same as for Text Capture.',
     log_steps: [
       'Connection → Connect: connect to the bus (scripts only run while connected).',
       'Setup → Extended → Run Script: open the logging .csv file, then click <b>Loop</b>.',
       'Test Loop Control: tick <b>Log Errors to File?</b> (file name) and <b>Loop Continuously?</b>; set <b>Delay between Steps</b> to the desired sample interval divided by the number of steps.',
-      'Stop with <b>End</b>, then load the log file on tab 5 under "Continuous measurement" (several files can be selected at once).',
+      'Stop with <b>End</b>, then load the log file on tab 4 (Evaluate) under "Continuous measurement" (several files can be selected at once).',
       'A step without an answer is skipped (gap in the chart). On Modbus TCP ModScan drops the connection after a time-out and logging stops.'
     ],
     gen_log_est: '{0} steps per round. Each step writes about 12 lines, so at 1 s sampling expect roughly {0} × 1.4 MB per hour.',
@@ -2115,6 +2109,7 @@ function renderMap() {
 }
 function updateMapMsgs(msgs) {
   msgs = msgs || validatePoints();
+  renderGen();
   renderMsgs($('#map-msgs'), state.points.length ? msgs : []);
   if (!state.points.length) $('#map-msgs').innerHTML = '';
   const b = $('#badge-map');
@@ -2441,8 +2436,6 @@ function scanBlocks() {
 
 /* ===================== Generate tab ===================== */
 function renderGen() {
-  const msgs = validatePoints();
-  if (!state.points.length) $('#gen-msgs').innerHTML = `<li class="warn">${esc(t('no_points'))}</li>`; else renderMsgs($('#gen-msgs'), msgs);
   $('#script-out').value = state.points.length ? buildScript() : '';
   if (!$('#script-name').value) $('#script-name').value = defaultScriptName();
   const blocks = scanBlocks();
@@ -4140,7 +4133,6 @@ function refreshActive() {
   if (activeTab === 'help') renderHelp();
   if (activeTab === 'disc') renderDiscovery();
   if (activeTab === 'map') { renderMap(); renderTemplates(); }
-  if (activeTab === 'gen') renderGen();
   if (activeTab === 'eval') { renderLog(); renderCapture(); }
   if (activeTab === 'report') renderReport();
 }

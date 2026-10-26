@@ -52,7 +52,7 @@ Az `index.html` három fő részből áll:
 | Validation | `validatePoints()` – a regisztertérkép hibái és figyelmeztetései |
 | Register map UI | táblázat renderelése, eseménykezelés, CSV import/export, demóadatok |
 | Scan blocks | `scanBlocks()` – pontok összevonása lekérdezési blokkokká |
-| Generate tab | `renderGen()`: tesztszkript, Text Capture terv, adatgyűjtő szkript a Regisztertérkép lap alján; az `updateMapMsgs()` minden szerkesztés után frissíti |
+| Generate tab | `renderGen()`: tesztszkript, Text Capture terv, adatgyűjtő szkript a 3. (Adatgyűjtő script generátor) lap alján; az `updateMapMsgs()` minden szerkesztés után frissíti |
 | Script log parsing | ModScan hibalog beolvasása, párosítás, kiértékelés |
 | Capture parsing | Text Capture és tagolt táblázat beolvasása, dekódolás, csatornák |
 | Formatting / Charts | szám- és időformázás, saját SVG vonaldiagram |
@@ -271,7 +271,7 @@ Mindegyik javaslathoz bizonyosság (magas / közepes / alacsony) és indoklás t
 
 ## Eszközsablonok
 
-A Regisztertérkép lap tetején a **Gyári eszközsablonok** kártya egy gyártói eszköz legfontosabb regisztereit tölti be egy kattintással. A beépített sablonok a `DEVICE_TEMPLATES` tömbben vannak (az `index.html` „Device templates” szakasza):
+A 3. Adatgyűjtő script generátor lap tetején a **Gyári eszközsablonok** kártya egy gyártói eszköz legfontosabb regisztereit tölti be egy kattintással. A beépített sablonok a `DEVICE_TEMPLATES` tömbben vannak (az `index.html` „Device templates” szakasza):
 
 ```js
 {
@@ -299,13 +299,13 @@ A Regisztertérkép lap tetején a **Gyári eszközsablonok** kártya egy gyárt
   - `unit`, `wo`;
   - `hu`/`en` (rövid leírás, a pont *Leírás* mezőjébe kerül a `No.` számmal);
   - `chart: false` (alapból ne kerüljön grafikonra).
-- Az `applyTemplate()` a címet a felhasználó címzési módjára alakítja (`addrForMode`), és a 32 bites típusokra beírja a sablon szósorrendjét. Hozzáadás módban a már meglévő Node/FC/cím kimarad.
+- Az `applyTemplate()` a címet a felhasználó címzési módjára alakítja (`addrForMode`), és a 32 bites típusokra beírja a sablon szósorrendjét. A pontnév a `tplName()` szerint `settings.tplPrefix + name + settings.tplSuffix`, így több azonos eszköz (pl. két SmartLogger) is megkülönböztethető. Hozzáadás módban csak az azonos Node/FC/cím **és** azonos nevű pont marad ki.
 - A grafikon-beállítás a ponton tárolódik (`p.chart`). A `capture.selected` csak a felhasználó kézi ki- és bekapcsolását rögzíti.
 - **Saját sablonok:** `localStorage['modscanHelper.templates']` (projekttől független), ModScan címekkel (`addrBase: 1`). A `templateFromMap()` a jelenlegi térképből készít ilyet. Importálni és exportálni ugyanebben a JSON formátumban lehet, így egy exportált saját sablon szó szerint bemásolható a `DEVICE_TEMPLATES` tömbbe is.
 - **Új beépített eszköz felvétele:**
   1. A gyártói regisztertáblából vedd fel a legfontosabb pontokat a fenti formátumban, a dokumentum sorszámával (`no`) és forrásával.
   2. Ellenőrizd az `addrBase`-t: a Huawei táblázat protokollcímeket ad (30000 → ModScan 30001).
-  3. Teszteld: a sablon betöltése után a Regisztertérkép lap alján lévő szkript és a ModScan cím oszlop mutatja a végleges címeket.
+  3. Teszteld: a sablon betöltése után a 3. (Adatgyűjtő script generátor) lap alján lévő szkript és a ModScan cím oszlop mutatja a végleges címeket.
 - A Huawei SUN2000MA sablon csak a dokumentumban szereplő adatokat tartalmazza (No.1–10, 118–120, 123–126, 135–155, 157, 161). A SmartLogger saját regiszterei (pl. erőművi összesítők) egy külön Huawei dokumentumban vannak.
 
 ---

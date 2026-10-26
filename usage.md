@@ -14,11 +14,11 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
 ## Tartalom
 
 0. [Indítás és alapok](#0-indítás-és-alapok)
-1. [Projekt lap](#1-projekt-lap)
-2. [Felderítés lap](#2-felderítés-lap)
-3. [Regisztertérkép lap](#3-regisztertérkép-lap) – sablonok, szerkesztő, szkriptgenerálás
-4. [Kiértékelés lap](#4-kiértékelés-lap)
-5. [Riport lap](#5-riport-lap)
+1. [Projekt adatok](#1-projekt-adatok)
+2. [Felderítő script-ek](#2-felderítő-script-ek)
+3. [Adatgyűjtő script generátor](#3-adatgyűjtő-script-generátor) – sablonok, regisztertérkép, szkriptgenerálás
+4. [Adatgyűjtő script kiértékelő](#4-adatgyűjtő-script-kiértékelő)
+5. [Riport / PDF export](#5-riport--pdf-export)
 6. [Tipikus munkafolyamatok](#6-tipikus-munkafolyamatok)
 7. [Hibaelhárítás és GYIK](#7-hibaelhárítás-és-gyik)
 
@@ -36,14 +36,14 @@ A technikai leírás a [`README.md`](README.md) fájlban van.
   - **Projekt megnyitása…:** egy korábban mentett `.json` projekt betöltése.
   - **Új projekt:** mindent töröl (előtte érdemes menteni).
 - **Súgó:** ez az útmutató a program **Használat / Súgó** lapján is olvasható. A lapokon a címek melletti **? Súgó** gomb a megfelelő fejezethez ugrik, a súgó tetején lévő **← Vissza** gomb pedig visszavisz oda, ahonnan jöttél.
-- **Lapok:** a munka balról jobbra halad: *Projekt → Felderítés → Regisztertérkép → Kiértékelés → Riport*. Bármelyik lap bármikor elérhető.
-- A **Regisztertérkép** fülön megjelenő sárga szám a térkép hibáinak és figyelmeztetéseinek számát mutatja.
+- **Lapok:** a munka balról jobbra halad: *Projekt adatok → Felderítő script-ek → Adatgyűjtő script generátor → Adatgyűjtő script kiértékelő → Riport / PDF export*. Bármelyik lap bármikor elérhető.
+- Az **Adatgyűjtő script generátor** fülön megjelenő sárga szám a térkép hibáinak és figyelmeztetéseinek számát mutatja.
 
 > **Biztonság:** egy Modbus buszon egyszerre csak egy master lehet. Ha a ModScan vagy ez a program kérdezi a buszt, a felügyeleti rendszer (DDC/BMS) ne kommunikáljon közben, különben ütközések és üzemzavar lehetnek.
 
 ---
 
-## 1. Projekt lap
+## 1. Projekt adatok
 
 <!-- help:project-data -->
 ### Projektadatok
@@ -79,7 +79,7 @@ Ezek az adatok a riport első oldalára kerülnek.
 ---
 
 <!-- help:disc -->
-## 2. Felderítés lap
+## 2. Felderítő script-ek
 
 Ismeretlen eszközök keresése a buszon, azonosításuk, a regisztereik feltérképezése és az adattípusok becslése. A felderítés **csak olvas**: írás és broadcast nem történik.
 
@@ -190,7 +190,7 @@ Az érvényes regiszterekből több mintát vesz a program, és megbecsüli az a
 ---
 
 <!-- help:map -->
-## 3. Regisztertérkép lap
+## 3. Adatgyűjtő script generátor
 
 Itt sorolod fel a lekérdezendő vagy írandó pontokat. A lap felépítése fentről lefelé: **gyári eszközsablonok**, a **regisztertérkép** szerkesztője, majd a térképből készülő **tesztszkript**, **Text Capture terv** és **adatgyűjtő szkript**. A program a méréseket is a térkép alapján értékeli ki.
 
@@ -201,13 +201,14 @@ Ismert eszközöknél nem kell kézzel felvinni a regisztereket: a sablon egy ka
 
 1. **Eszköz:** válaszd ki a listából (pl. *Huawei – SUN2000MA inverter (SmartLogger)*). Alatta látszik a forrásdokumentum és a fontos tudnivalók (címzés, szósorrend).
 2. **Node:** az eszköz címe a buszon. SmartLoggeren keresztül ez az inverter SmartLoggerben beállított logikai címe.
-3. **Csoportok:** pipáld ki, mely regisztercsoportok kellenek (pl. *Azonosítás*, *Fő mérések és állapot*, *AC hálózat*, *Energia*). Zárójelben a pontok száma látszik.
-4. **Csere:** bekapcsolva a sablon a jelenlegi térkép helyére kerül; kikapcsolva a pontok hozzáadódnak (a már meglévő címek kimaradnak). Így több eszközt (több Node-ot) is felvehetsz egymás után.
-5. **Betöltés a regisztertérképre.** A pontok ezután a táblázatban szabadon szerkeszthetők.
+3. **Név előtag / utótag** (opcionális): a betöltött pontok neve elé, illetve mögé kerül (pl. `SL1_Active power`, `Active power_B`). Így két azonos eszköz (pl. két SmartLogger) pontjai is megkülönböztethetők, és a log is a helyes eszközhöz párosul. *A sablon pontjai* előnézet már a végleges neveket mutatja.
+4. **Csoportok:** pipáld ki, mely regisztercsoportok kellenek (pl. *Azonosítás*, *Fő mérések és állapot*, *AC hálózat*, *Energia*). Zárójelben a pontok száma látszik.
+5. **Csere:** bekapcsolva a sablon a jelenlegi térkép helyére kerül; kikapcsolva a pontok hozzáadódnak. Csak az azonos nevű és azonos című pont marad ki, így más Node-dal vagy más előtaggal ugyanaz a sablon többször is felvehető.
+6. **Betöltés a regisztertérképre.** A pontok ezután a táblázatban szabadon szerkeszthetők.
 
 Tudnivalók:
 
-- A címeket a program a *Projekt* lapon beállított címzési módra alakítja, a skálát (pl. 0,001) és az egységet a gyártói dokumentáció „gain” értékéből számolja.
+- A címeket a program a *Projekt adatok* lapon beállított címzési módra alakítja, a skálát (pl. 0,001) és az egységet a gyártói dokumentáció „gain” értékéből számolja.
 - A szöveges regiszterek (pl. *Model*, *SN*, *Firmware version*) **str** típusúak: a mérés táblázatában és a riportban szövegként jelennek meg, grafikonra nem kerülnek.
 - Az azonosító adatok, a riasztás-bitmezők és az időbélyegek alapból nem kerülnek grafikonra. A mértékegység nélküli értékek (pl. teljesítménytényező, eszközállapot, hibakód) külön diagramot kapnak.
 - A **Huawei SUN2000MA** sablon tartalmazza a No.1–10 azonosító adatokat és a No.146–155 fő méréseket (hatásos és meddő teljesítmény, teljesítménytényező, frekvencia, hatásfok, belső hőmérséklet, szigetelési ellenállás, állapot, hibakód, indítási idő), valamint az AC, DC, energia és riasztás regisztereket. Ellenőrzésként a No.1 *Model* olvasható szöveget ad (pl. „SUN2000-…”); ha nem, a címek elcsúsztak.
@@ -235,11 +236,11 @@ Tudnivalók:
 | Név | a pont neve. A szkriptbe ékezet nélkül kerül, és egyedinek kell lennie, mert a log a név alapján párosul. |
 | Node | a slave címe (1–247) |
 | FC | funkciókód: 01 Coil, 02 Input Status, 03 Holding Register, 04 Input Register; írás: 05, 06, 15, 16 |
-| Cím | a Projekt lapon beállított formátumban |
+| Cím | a Projekt adatok lapon beállított formátumban |
 | ModScan cím | számolt érték (pl. 40100…40101), ellenőrzésre |
 | Típus | bool (csak bit FC-hez), int16, uint16, int32, uint32, float32, float64, str (szöveg, regiszterenként 2 karakter) |
 | Db | hány egymás utáni érték (bitnél a bitek száma, szövegnél a regiszterek száma) |
-| Szósorr. | 32/64 bites típusnál ABCD vagy CDAB; „alap.” = a Projekt lapon beállított |
+| Szósorr. | 32/64 bites típusnál ABCD vagy CDAB; „alap.” = a Projekt adatok lapon beállított |
 | Skála, Offset | mérnöki érték = nyers × skála + offset (pl. 0,1 → tizedfok) |
 | Egység | pl. °C, %, kWh |
 | Elvárt / írandó | olvasásnál az elvárt, írásnál a beírandó érték **mérnöki egységben**. Több érték `;` jellel választható el (pl. `0;0;1;0`). Tizedesvessző is használható. |
@@ -284,7 +285,7 @@ A táblázat felsorolja, hány ModScan dokumentumot kell megnyitni, és milyen b
 2. Minden blokkhoz: **File → New**, majd a Device Id, Point Type, Address és Length beállítása.
 3. **Setup → Display Options → Decimal** (vagy Hex). A 32/64 bites értékeket a program dekódolja.
 4. **Setup → Text Capture**: fájlnév. Leállítás: **Capture Off**.
-5. A fájl(oka)t a 4. Kiértékelés lapon töltsd be.
+5. A fájl(oka)t a 4. Adatgyűjtő script kiértékelő lapon töltsd be.
 
 <!-- help:gen-logging -->
 ### Adatgyűjtő szkript (grafikonhoz)
@@ -295,13 +296,13 @@ A ModScan szkriptje csak a hibákat naplózza, ezért egy normál szkriptből ne
 2. **Connection → Connect**, **Setup → Extended → Run Script**, **Loop**.
 3. Kapcsold be a **Log Errors to File?** (fájlnév) és a **Loop Continuously?** opciót. A **Delay between Steps** legyen a kívánt mintavételi idő osztva a lépések számával.
 4. A gyűjtést az **End** gombbal állítsd le.
-5. A 4. Kiértékelés lapon a **Folyamatos mérés** részben töltsd be a logot.
+5. A 4. Adatgyűjtő script kiértékelő lapon a **Folyamatos mérés** részben töltsd be a logot.
 
 Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. TCP-n egy timeout után a ModScan bontja a kapcsolatot, és a gyűjtés leáll. A logfájl gyorsan nő (lépésenként kb. 12 sor), a becsült méretet a lap kiírja.
 
 ---
 
-## 4. Kiértékelés lap
+## 4. Adatgyűjtő script kiértékelő
 
 <!-- help:eval-log -->
 ### Szkript futtatási eredmény (log)
@@ -345,7 +346,7 @@ Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. T
    - **kommunikációs hibák száma** (pl. „Device NOT CONNECTED”);
    - időtartam;
    - hány pontra talált adatot.
-5. **Statisztika:** pontonként mintaszám, min, max, átlag és utolsó érték, valamint az eredmény az elvárt érték és a tűrés alapján (a kiértékelés módja a Projekt lapon állítható).
+5. **Statisztika:** pontonként mintaszám, min, max, átlag és utolsó érték, valamint az eredmény az elvárt érték és a tűrés alapján (a kiértékelés módja a Projekt adatok lapon állítható).
 6. **Grafikonok:**
    - mértékegységenként egy diagram; a bitek külön, lépcsős diagramon jelennek meg;
    - a *Grafikon* oszlopban ki-be kapcsolhatod a görbéket;
@@ -356,7 +357,7 @@ Ha egy lekérdezésre nem jön válasz, az a grafikonon lyukként jelenik meg. T
 ---
 
 <!-- help:report -->
-## 5. Riport lap
+## 5. Riport / PDF export
 
 1. Válaszd ki a riport tartalmát:
    - Felderítés;
@@ -383,29 +384,29 @@ A dátum automatikus módban a riport készítésének időpontja.
 
 ### A) Ismert eszköz átvételi vizsgálata jegyzőkönyvvel
 
-1. **Projekt:** projektadatok, címzési mód a gyártói dokumentáció szerint.
-2. **Regisztertérkép:** a pontok felvétele (vagy CSV import), elvárt értékekkel és tűréssel.
-3. **Regisztertérkép → ModScan tesztszkript:** szkript letöltése, futtatás a ModScanben (Count = 1, Log Errors to File).
-4. **Kiértékelés:** a hibalog betöltése, szükség esetén kézi eredmény és megjegyzés.
+1. **Projekt adatok:** projektadatok, címzési mód a gyártói dokumentáció szerint.
+2. **Adatgyűjtő script generátor:** a pontok felvétele (vagy gyári sablon) (vagy CSV import), elvárt értékekkel és tűréssel.
+3. **Adatgyűjtő script generátor → ModScan tesztszkript:** szkript letöltése, futtatás a ModScanben (Count = 1, Log Errors to File).
+4. **Adatgyűjtő script kiértékelő:** a hibalog betöltése, szükség esetén kézi eredmény és megjegyzés.
 5. Ha trend is kell: Text Capture vagy adatgyűjtő szkript, majd betöltés a *Folyamatos mérés* részbe.
-6. **Riport:** PDF mentése.
+6. **Riport / PDF export:** PDF mentése.
 
 ### B) Ismeretlen eszköz a buszon
 
-1. **Felderítés → Eszközkeresés:** keresd meg a node-ot (és élő módban a soros beállítást).
+1. **Felderítő script-ek → Eszközkeresés:** keresd meg a node-ot (és élő módban a soros beállítást).
 2. **Azonosítás:** gyártó és típus (FC43 / FC17).
 3. **Feltérképezés:** az érvényes címtartományok meghatározása.
 4. **Mintavétel és típusbecslés:** a hasznos regiszterek felvétele a regisztertérképre.
-5. **Regisztertérkép:** a pontok átnevezése, a skálák és egységek pontosítása a dokumentáció alapján.
+5. **Adatgyűjtő script generátor:** a pontok átnevezése, a skálák és egységek pontosítása a dokumentáció alapján.
 6. Folytatás az A) munkafolyamat szerint.
 
 ### C) Trendelés (grafikon)
 
-1. **Regisztertérkép:** a mérendő pontok.
-2. **Regisztertérkép:** a lap alján a Text Capture terv vagy az adatgyűjtő szkript.
+1. **Adatgyűjtő script generátor:** a mérendő pontok.
+2. **Adatgyűjtő script generátor:** a lap alján a Text Capture terv vagy az adatgyűjtő szkript.
 3. Gyűjtés a ModScanben a kívánt ideig.
-4. **Kiértékelés → Folyamatos mérés:** a fájl(ok) betöltése, a görbék kiválasztása.
-5. **Riport:** mérési statisztika és grafikonok.
+4. **Adatgyűjtő script kiértékelő → Folyamatos mérés:** a fájl(ok) betöltése, a görbék kiválasztása.
+5. **Riport / PDF export:** mérési statisztika és grafikonok.
 
 ---
 
@@ -416,7 +417,7 @@ A dátum automatikus módban a riport készítésének időpontja.
 A regisztertérkép pontjai nem egyeznek a log lépéseivel (más szkriptből származik a log). A *Log tartalma* táblázat ettől függetlenül mutatja a log tartalmát. A **Pontok létrehozása a logból** gombbal pontokat készíthetsz belőle.
 
 **Minden érték „egy címmel arrébb” van.**
-A *Projekt* lapon állítsd át a **címek megadási módját** (1-alapú vagy 0-alapú).
+A *Projekt adatok* lapon állítsd át a **címek megadási módját** (1-alapú vagy 0-alapú).
 
 **A 32 bites érték értelmetlen (pl. 1,2e-38 vagy óriási szám).**
 Rossz a szósorrend: a pontnál állítsd *CDAB*-ra (vagy *ABCD*-re).

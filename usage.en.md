@@ -14,11 +14,11 @@ The technical description is in [`README.md`](README.md).
 ## Contents
 
 0. [Getting started](#0-getting-started)
-1. [Project tab](#1-project-tab)
-2. [Discovery tab](#2-discovery-tab)
-3. [Register map tab](#3-register-map-tab) – templates, editor, script generation
-4. [Evaluate tab](#4-evaluate-tab)
-5. [Report tab](#5-report-tab)
+1. [Project data](#1-project-data)
+2. [Discovery scripts](#2-discovery-scripts)
+3. [Data collection script generator](#3-data-collection-script-generator) – templates, register map, script generation
+4. [Data collection script evaluator](#4-data-collection-script-evaluator)
+5. [Report / PDF export](#5-report--pdf-export)
 6. [Typical workflows](#6-typical-workflows)
 7. [Troubleshooting and FAQ](#7-troubleshooting-and-faq)
 
@@ -36,14 +36,14 @@ The technical description is in [`README.md`](README.md).
   - **Open project…:** loads a previously saved `.json` project.
   - **New project:** clears everything (save first if needed).
 - **Help:** this guide is also available on the **Usage / Help** tab. The **? Help** button next to a section title jumps to the matching chapter; the **← Back** button at the top of the help returns to where you came from.
-- **Tabs:** work flows from left to right: *Project → Discovery → Register map → Evaluate → Report*. Any tab can be opened at any time.
-- The yellow number on the **Register map** tab shows the number of errors and warnings in the map.
+- **Tabs:** work flows from left to right: *Project data → Discovery scripts → Data collection script generator → Data collection script evaluator → Report / PDF export*. Any tab can be opened at any time.
+- The yellow number on the **Data collection script generator** tab shows the number of errors and warnings in the map.
 
 > **Safety:** a Modbus bus can only have one master at a time. While ModScan or this program polls the bus, the supervisory system (DDC/BMS) must not communicate, otherwise collisions and disturbances can occur.
 
 ---
 
-## 1. Project tab
+## 1. Project data
 
 <!-- help:project-data -->
 ### Project data
@@ -79,7 +79,7 @@ This data goes on the first page of the report.
 ---
 
 <!-- help:disc -->
-## 2. Discovery tab
+## 2. Discovery scripts
 
 Find unknown devices on the bus, identify them, map their registers and estimate the data types. Discovery **only reads**: it never writes and never broadcasts.
 
@@ -190,7 +190,7 @@ Several samples are read from the valid registers and their data types are estim
 ---
 
 <!-- help:map -->
-## 3. Register map tab
+## 3. Data collection script generator
 
 List the points to read or write here. From top to bottom the tab contains the **factory device templates**, the **register map** editor, then the **test script**, **Text Capture plan** and **logging script** generated from the map. Measurements are evaluated against the map as well.
 
@@ -201,13 +201,14 @@ For known devices the registers do not have to be entered by hand: a template lo
 
 1. **Device:** choose it from the list (e.g. *Huawei – SUN2000MA inverter (SmartLogger)*). The source document and important notes (addressing, word order) are shown below.
 2. **Node:** the address of the device on the bus. Through a SmartLogger this is the logical address of the inverter set in the SmartLogger.
-3. **Groups:** tick the register groups you need (e.g. *Identification*, *Main measurements and status*, *AC grid*, *Energy*). The number of points is shown in brackets.
-4. **Replace:** when ticked the template replaces the current map; otherwise the points are added (addresses already present are skipped). This way several devices (several nodes) can be added one after the other.
-5. **Load onto the register map.** The points can then be edited freely in the table.
+3. **Name prefix / suffix** (optional): added in front of or after the names of the loaded points (e.g. `SL1_Active power`, `Active power_B`). This keeps the points of two identical devices (e.g. two SmartLoggers) apart, and the log is matched to the right device. The *Points of the template* preview already shows the final names.
+4. **Groups:** tick the register groups you need (e.g. *Identification*, *Main measurements and status*, *AC grid*, *Energy*). The number of points is shown in brackets.
+5. **Replace:** when ticked the template replaces the current map; otherwise the points are added. Only a point with the same name and address is skipped, so the same template can be added several times with another node or prefix.
+6. **Load onto the register map.** The points can then be edited freely in the table.
 
 Notes:
 
-- Addresses are converted to the address entry mode set on the *Project* tab; the scale (e.g. 0.001) and the unit come from the "gain" of the vendor document.
+- Addresses are converted to the address entry mode set on the *Project data* tab; the scale (e.g. 0.001) and the unit come from the "gain" of the vendor document.
 - Text registers (e.g. *Model*, *SN*, *Firmware version*) have the **str** type: they appear as text in the measurement table and the report, never on charts.
 - Identifiers, alarm bit fields and time stamps are left off the charts by default. Values without a unit (e.g. power factor, device status, error code) get a chart of their own.
 - The **Huawei SUN2000MA** template contains the identification data No.1–10 and the main measurements No.146–155 (active and reactive power, power factor, frequency, efficiency, internal temperature, insulation resistance, status, error code, startup time), plus AC, DC, energy and alarm registers. As a check, No.1 *Model* returns readable text (e.g. "SUN2000-…"); if not, the addresses are shifted.
@@ -235,11 +236,11 @@ Notes:
 | Name | name of the point. Written to the script without accents; must be unique, because the log is matched by name. |
 | Node | slave address (1–247) |
 | FC | function code: 01 Coil, 02 Input Status, 03 Holding Register, 04 Input Register; write: 05, 06, 15, 16 |
-| Address | in the format chosen on the Project tab |
+| Address | in the format chosen on the Project data tab |
 | ModScan addr. | calculated value (e.g. 40100…40101) for checking |
 | Type | bool (bit function codes only), int16, uint16, int32, uint32, float32, float64, str (text, two characters per register) |
 | Qty | number of consecutive values (number of bits for bit types, number of registers for text) |
-| Word ord. | ABCD or CDAB for 32/64-bit types; "default" = the setting on the Project tab |
+| Word ord. | ABCD or CDAB for 32/64-bit types; "default" = the setting on the Project data tab |
 | Scale, Offset | engineering value = raw × scale + offset (e.g. 0.1 → tenths of a degree) |
 | Unit | e.g. °C, %, kWh |
 | Expected / write | for reads the expected value, for writes the value to write, **in engineering units**. Separate several values with `;` (e.g. `0;0;1;0`). A decimal comma is accepted. |
@@ -272,7 +273,7 @@ The ModScan scripts are generated below the register map, on the same tab. All t
 
 - The script generated from the register map is shown here. The **File name** can be changed.
 - **Download script** / **Copy to clipboard**.
-- The steps to run it are listed under *Running the script in ModScan* (see the [Discovery tab](#running-a-script-in-modscan)).
+- The steps to run it are listed under *Running the script in ModScan* (see the [Discovery scripts tab](#running-a-script-in-modscan)).
 - For a test report Count = 1 is recommended, so every step runs exactly once.
 
 <!-- help:gen-capture -->
@@ -284,7 +285,7 @@ The table lists how many ModScan documents to open and with which settings (Devi
 2. For each block: **File → New**, then set Device Id, Point Type, Address and Length.
 3. **Setup → Display Options → Decimal** (or Hex). 32/64-bit values are decoded by this program.
 4. **Setup → Text Capture**: file name. Stop with **Capture Off**.
-5. Load the file(s) on tab 4 (Evaluate).
+5. Load the file(s) on tab 4 (Data collection script evaluator).
 
 <!-- help:gen-logging -->
 ### Data logging script (for charts)
@@ -295,13 +296,13 @@ ModScan scripts only log errors, so a normal script cannot be charted. The loggi
 2. **Connection → Connect**, **Setup → Extended → Run Script**, **Loop**.
 3. Tick **Log Errors to File?** (file name) and **Loop Continuously?**. Set **Delay between Steps** to the desired sample interval divided by the number of steps.
 4. Stop collecting with **End**.
-5. Load the log on tab 4 (Evaluate) under **Continuous measurement**.
+5. Load the log on tab 4 (Data collection script evaluator) under **Continuous measurement**.
 
 A request without an answer appears as a gap in the chart. On TCP ModScan drops the connection after a time-out and logging stops. The log file grows quickly (about 12 lines per step); the tab shows an estimate.
 
 ---
 
-## 4. Evaluate tab
+## 4. Data collection script evaluator
 
 <!-- help:eval-log -->
 ### Script run result (log)
@@ -345,7 +346,7 @@ A request without an answer appears as a gap in the chart. On TCP ModScan drops 
    - **number of communication errors** (e.g. "Device NOT CONNECTED");
    - duration;
    - how many points have data.
-5. **Statistics:** sample count, min, max, average and last value per point, and the result from the expected value and tolerance (the evaluation mode is set on the Project tab).
+5. **Statistics:** sample count, min, max, average and last value per point, and the result from the expected value and tolerance (the evaluation mode is set on the Project data tab).
 6. **Charts:**
    - one chart per unit; bits are shown separately as step lines;
    - switch curves on and off in the *Chart* column;
@@ -356,7 +357,7 @@ A request without an answer appears as a gap in the chart. On TCP ModScan drops 
 ---
 
 <!-- help:report -->
-## 5. Report tab
+## 5. Report / PDF export
 
 1. Choose the content of the report:
    - Discovery;
@@ -383,29 +384,29 @@ In automatic mode the date is the time the report was generated.
 
 ### A) Acceptance test of a known device with a report
 
-1. **Project:** project data; address entry mode according to the vendor documentation.
-2. **Register map:** add the points (or import a CSV) with expected values and tolerances.
-3. **Register map → ModScan test script:** download the script and run it in ModScan (Count = 1, Log Errors to File).
-4. **Evaluate:** load the error log; add manual results and comments where needed.
+1. **Project data:** project data; address entry mode according to the vendor documentation.
+2. **Data collection script generator:** add the points (or a factory template) (or import a CSV) with expected values and tolerances.
+3. **Data collection script generator → ModScan test script:** download the script and run it in ModScan (Count = 1, Log Errors to File).
+4. **Data collection script evaluator:** load the error log; add manual results and comments where needed.
 5. If a trend is needed too: Text Capture or the logging script, then load it under *Continuous measurement*.
-6. **Report:** save the PDF.
+6. **Report / PDF export:** save the PDF.
 
 ### B) Unknown device on the bus
 
-1. **Discovery → Device scan:** find the node (and, in live mode, the serial setting).
+1. **Discovery scripts → Device scan:** find the node (and, in live mode, the serial setting).
 2. **Identification:** vendor and model (FC43 / FC17).
 3. **Register mapping:** determine the valid address ranges.
 4. **Sampling and type guessing:** add the useful registers to the register map.
-5. **Register map:** rename the points and set scales and units from the documentation.
+5. **Data collection script generator:** rename the points and set scales and units from the documentation.
 6. Continue with workflow A).
 
 ### C) Trending (charts)
 
-1. **Register map:** the points to measure.
-2. **Register map:** the Text Capture plan or the logging script at the bottom of the tab.
+1. **Data collection script generator:** the points to measure.
+2. **Data collection script generator:** the Text Capture plan or the logging script at the bottom of the tab.
 3. Collect in ModScan for as long as needed.
-4. **Evaluate → Continuous measurement:** load the file(s) and choose the curves.
-5. **Report:** measurement statistics and charts.
+4. **Data collection script evaluator → Continuous measurement:** load the file(s) and choose the curves.
+5. **Report / PDF export:** measurement statistics and charts.
 
 ---
 
@@ -416,7 +417,7 @@ In automatic mode the date is the time the report was generated.
 The register map points do not match the steps of the log (the log comes from another script). The *Log content* table shows the log anyway. **Create points from the log** builds points from it.
 
 **Every value is "one address off".**
-Change the **address entry mode** on the *Project* tab (1-based or 0-based).
+Change the **address entry mode** on the *Project data* tab (1-based or 0-based).
 
 **A 32-bit value is meaningless (e.g. 1.2e-38 or a huge number).**
 The word order is wrong: set the point to *CDAB* (or *ABCD*).
